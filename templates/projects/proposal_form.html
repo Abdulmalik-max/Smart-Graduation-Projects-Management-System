@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Submit Project Proposal | Mashrooi{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h4 class="fw-bold text-primary mb-0">
+                    {% if instance %}Modify & Resubmit Proposal{% else %}Submit Graduation Project Proposal{% endif %}
+                </h4>
+                <span class="badge bg-secondary">Team: {{ team.name }}</span>
+            </div>
+            {% if window %}
+            <p class="small text-muted mb-4">
+                Submission Deadline: <strong>{{ window.proposal_deadline|date:"Y-m-d H:i" }}</strong> |
+                Active Members: <strong>{{ team.approved_members_count }}</strong>
+            </p>
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a href="{% url 'projects:team_dashboard' %}" class="btn btn-light">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-4 fw-semibold">
+                        <i class="bi bi-send-check me-1"></i> Submit Proposal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

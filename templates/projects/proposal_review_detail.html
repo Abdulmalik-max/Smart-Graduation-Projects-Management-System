@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Review Proposal | Mashrooi{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card p-4">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="badge bg-primary">{{ proposal.domain }}</span>
+                <span class="badge bg-secondary">{{ proposal.get_status_display }}</span>
+            </div>
+            <h4 class="fw-bold">{{ proposal.title }}</h4>
+            <p class="text-muted small">
+                Team: <strong>{{ proposal.team.name }}</strong> |
+                Leader: {{ proposal.team.leader.full_name }} |
+                Submitted: {{ proposal.submitted_at|date:"Y-m-d H:i" }}
+            </p>
+            <hr>
+            <h6 class="fw-bold">Abstract & Scope</h6>
+            <p style="white-space: pre-line;">{{ proposal.abstract }}</p>
+
+            <h6 class="fw-bold mt-4">Supporting Attachments</h6>
+            <ul class="list-group list-group-flush">
+                {% for att in proposal.attachments.all %}
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                    <span><i class="bi bi-file-earmark-text me-2"></i>{{ att.file_name }}</span>
+                    <a href="{{ att.file.url }}" class="btn btn-sm btn-outline-primary" download>Download</a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Quick AI Plagiarism Summary -->
+        {% if proposal.plagiarism_report %}
+        <div class="card p-3 mb-3 border-start border-4 {% if proposal.plagiarism_report.is_flagged %}border-danger{% else %}border-success{% endif %}">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="small text-muted">AI Similarity Score (UC-16)</div>
+                    <div class="fs-4 fw-bold">{{ proposal.plagiarism_report.overall_similarity|floatformat:1 }}%</div>
+                </div>
+                <a href="{% url 'projects:plagiarism_report' proposal.proposal_id %}" class="btn btn-sm btn-outline-secondary">
+                    Full Report
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Review Decision Form (Approve / Request Revision / Reject) -->
+        <div class="card p-4">
+            <h5 class="fw-bold mb-3">Review Decision</h5>
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ field.label }}</label>
+                        {{ field }}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-success w-100 fw-semibold">
+                    Submit Decision & Notify Team
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

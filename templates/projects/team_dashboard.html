@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}Team Management | Mashrooi{% endblock %}
+{% block content %}
+
+{% if team %}
+<!-- STUDENT IS IN A TEAM (Display Existing Team) -->
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <span class="badge bg-primary mb-2">Team Code: {{ team.team_code }}</span>
+                    <h4 class="fw-bold mb-1">{{ team.name }}</h4>
+                    <p class="text-muted small mb-0">{{ team.description|default:"No description provided." }}</p>
+                </div>
+                {% if user == team.leader %}
+                    <a href="{% url 'projects:submit_proposal' %}" class="btn btn-success">
+                        <i class="bi bi-file-earmark-plus me-1"></i> Submit Proposal (UC-06)
+                    </a>
+                {% endif %}
+            </div>
+
+            <hr>
+            <h6 class="fw-bold mb-3">Team Members ({{ team.approved_members_count }}/5)</h6>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Student ID</th>
+                            <th>Role in Team</th>
+                            <th>Status</th>
+                            {% if user == team.leader or user.role == 'COORDINATOR' %}
+                            <th class="text-end">Manage</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in team.memberships.all %}
+                        <tr>
+                            <td class="fw-semibold">{{ m.user.full_name }}</td>
+                            <td>{{ m.user.student_id|default:"—" }}</td>
+                            <td>
+                                {% if m.user == team.leader %}
+                                    <span class="badge bg-warning text-dark"><i class="bi bi-star-fill me-1"></i>Team Leader</span>
+                                {% else %}
+                                    <span class="badge bg-light text-dark">Member</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge {% if m.status == 'APPROVED' %}bg-success{% else %}bg-secondary{% endif %}">
+                                    {{ m.get_status_display }}
+                                </span>
+                            </td>
+                            {% if user == team.leader or user.role == 'COORDINATOR' %}
+                            <td class="text-end">
+                                <form method="post" action="{% url 'projects:manage_team_member' team.team_id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="user_id" value="{{ m.user.user_id }}">
+                                    {% if m.status == 'PENDING' %}
+                                        <button type="submit" name="action" value="approve_member" class="btn btn-sm btn-success">Approve</button>
+                                    {% elif m.user != team.leader %}
+                                        <button type="submit" name="action" value="assign_leader" class="btn btn-sm btn-outline-primary" title="Designate as Team Leader">
+                                            Make Leader
+                                        </button>
+                                        <button type="submit" name="action" value="remove_member" class="btn btn-sm btn-outline-danger">
+                                            Remove
+                                        </button>
+                                    {% endif %}
+                                </form>
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Team Proposals Status & Revision History -->
+        <div class="card p-4">
+            <h5 class="fw-bold mb-3">Submitted Project Proposals</h5>
+            {% for prop in team.proposals.all %}
+                <div class="border rounded p-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <h6 class="fw-bold mb-0">{{ prop.title }}</h6>
+                        <span class="badge {% if prop.status == 'APPROVED' %}bg-success{% elif prop.status == 'REVISION_REQUIRED' %}bg-warning text-dark{% elif prop.status == 'REJECTED' %}bg-danger{% else %}bg-info text-dark{% endif %}">
+                            {{ prop.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="small text-muted mb-2">Domain: {{ prop.domain }} | Submitted: {{ prop.submitted_at|date:"Y-m-d H:i" }}</div>
+                    <p class="small mb-2">{{ prop.abstract|truncatewords:35 }}</p>
+                    {% if prop.review_comment %}
+                        <div class="alert alert-secondary small py-2 mb-2">
+                            <strong>Reviewer Feedback:</strong> {{ prop.review_comment }}
+                        </div>
+                    {% endif %}
+                    {% if prop.status == 'REVISION_REQUIRED' and user == team.leader %}
+                        <a href="{% url 'projects:resubmit_proposal' prop.proposal_id %}" class="btn btn-sm btn-warning fw-semibold">
+                            <i class="bi bi-pencil-square me-1"></i> Modify & Resubmit Proposal
+                        </a>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p class="text-muted small mb-0">No proposals submitted yet. Note: At least 2 team members are required to submit.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Add Team Member Card -->
+    <div class="col-lg-4">
+        <div class="card p-4">
+            <h6 class="fw-bold mb-2">Share Team Invitation Code</h6>
+            <div class="bg-light p-3 rounded text-center mb-3">
+                <span class="fs-4 fw-bold text-primary font-monospace">{{ team.team_code }}</span>
+                <div class="small text-muted">Teammates can join immediately using this code.</div>
+            </div>
+            {% if user == team.leader %}
+            <hr>
+            <h6 class="fw-bold mb-2">Add Member Directly</h6>
+            <form method="post" action="{% url 'projects:manage_team_member' team.team_id %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_member">
+                <div class="mb-3">
+                    {{ add_member_form.student_identifier.label_tag }}
+                    {{ add_member_form.student_identifier }}
+                </div>
+                <button type="submit" class="btn btn-primary w-100 btn-sm">Add Student to Team</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- STUDENT IS NOT IN A TEAM YET (Figure 10: Create or Join Team) -->
+<div class="row g-4">
+    <!-- Create New Team (UC-05) -->
+    <div class="col-md-6">
+        <div class="card p-4 h-100">
+            <h5 class="fw-bold text-primary mb-1"><i class="bi bi-people-fill me-2"></i>Create a New Team (UC-05)</h5>
+            <p class="text-muted small mb-3">Create a team to receive a unique team code and become the Team Leader.</p>
+            <form method="post" action="{% url 'projects:create_team' %}">
+                {% csrf_token %}
+                {% for field in create_form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small">{{ field.errors|striptags }}</div>{% endif %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary w-100 fw-semibold">Create Team</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Join Team via Code or Search -->
+    <div class="col-md-6">
+        <div class="card p-4 mb-4">
+            <h5 class="fw-bold text-success mb-1"><i class="bi bi-key-fill me-2"></i>Join Team with Code</h5>
+            <p class="text-muted small mb-3">Enter the unique code shared by your Team Leader.</p>
+            <form method="post" action="{% url 'projects:join_team' %}" class="row g-2">
+                {% csrf_token %}
+                <div class="col-8">{{ join_form.team_code }}</div>
+                <div class="col-4">
+                    <button type="submit" class="btn btn-success w-100 fw-semibold">Join Team</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card p-4">
+            <h6 class="fw-bold mb-2">Search Available Teams</h6>
+            <form method="get" class="d-flex gap-2 mb-3">
+                <input type="text" name="q" value="{{ request.GET.q }}" class="form-control form-control-sm" placeholder="Search team name...">
+                <button type="submit" class="btn btn-sm btn-secondary">Search</button>
+            </form>
+            <div class="list-group list-group-flush">
+                {% for avail in available_teams %}
+                <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                    <div>
+                        <div class="fw-semibold">{{ avail.name }}</div>
+                        <small class="text-muted">Leader: {{ avail.leader.full_name }} ({{ avail.approved_members_count }}/5)</small>
+                    </div>
+                    <form method="post" action="{% url 'projects:join_team' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="request_team_id" value="{{ avail.team_id }}">
+                        <button type="submit" class="btn btn-sm btn-outline-primary">Request to Join</button>
+                    </form>
+                </div>
+                {% empty %}
+                <div class="text-muted small">No open teams found.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

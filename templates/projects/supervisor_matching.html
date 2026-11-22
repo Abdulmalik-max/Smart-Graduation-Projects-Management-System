@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}AI Supervisor Matching | Mashrooi{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h4 class="fw-bold mb-0">AI-Based Supervisor Matching & Assignment (UC-07)</h4>
+        <p class="text-muted small mb-0">
+            Proposal: <strong>{{ proposal.title }}</strong> ({{ proposal.domain }})
+        </p>
+    </div>
+    <a href="?refresh=1" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-stars me-1"></i> Recalculate AI Matches
+    </a>
+</div>
+
+{% if proposal.project and proposal.project.supervisor %}
+<div class="alert alert-success d-flex justify-content-between align-items-center">
+    <div>
+        <i class="bi bi-person-check-fill me-2"></i>
+        Currently Assigned Supervisor: <strong>{{ proposal.project.supervisor.full_name }}</strong>
+        ({{ proposal.project.supervisor.get_academic_degree_display }})
+    </div>
+    <span class="badge bg-success">Project Status: {{ proposal.project.get_status_display }}</span>
+</div>
+{% endif %}
+
+<!-- AI Suggested Supervisors Table -->
+<div class="card p-4 mb-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-cpu text-primary me-2"></i>AI Recommended Supervisors</h5>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Rank</th>
+                    <th>Supervisor & Degree</th>
+                    <th>Expertise Domains</th>
+                    <th>Semantic Match</th>
+                    <th>Workload Availability</th>
+                    <th>Composite AI Score</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in suggestions %}
+                <tr>
+                    <td><span class="badge bg-dark">#{{ forloop.counter }}</span></td>
+                    <td>
+                        <div class="fw-bold">{{ item.supervisor.full_name }}</div>
+                        <span class="badge bg-info text-dark">{{ item.supervisor.get_academic_degree_display }}</span>
+                    </td>
+                    <td class="small text-muted" style="max-width: 260px;">{{ item.supervisor.expertise|default:"General CS/IS" }}</td>
+                    <td><span class="fw-semibold">{{ item.semantic_score }}%</span></td>
+                    <td style="min-width: 150px;">
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-success" style="width: {{ item.workload_score }}%"></div>
+                        </div>
+                        <small class="text-muted">{{ item.workload_score }}% Capacity Free</small>
+                    </td>
+                    <td>
+                        <span class="badge {% if item.final_match_score >= 70 %}bg-success{% elif item.final_match_score >= 50 %}bg-primary{% else %}bg-secondary{% endif %} fs-6">
+                            {{ item.final_match_score }}%
+                        </span>
+                    </td>
+                    <td>
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="supervisor_id" value="{{ item.supervisor.user_id }}">
+                            <input type="hidden" name="is_ai_recommended" value="true">
+                            <button type="submit" class="btn btn-sm btn-success">
+                                <i class="bi bi-check2-circle me-1"></i> Confirm
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted">
+                        No available supervisors found with open workload capacity.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Coordinator Manual Override Card -->
+<div class="card p-4">
+    <h6 class="fw-bold mb-2">Manual Coordinator Override</h6>
+    <p class="text-muted small mb-3">
+        If needed, you may override the AI recommendation and manually assign or reassign any active supervisor.
+    </p>
+    <form method="post" class="row g-2 align-items-center">
+        {% csrf_token %}
+        <input type="hidden" name="is_ai_recommended" value="false">
+        <div class="col-md-8">
+            <select name="supervisor_id" class="form-select" required>
+                <option value="">-- Select Supervisor to Assign / Override --</option>
+                {% for sup in all_supervisors %}
+                    <option value="{{ sup.user_id }}">
+                        {{ sup.full_name }} ({{ sup.get_academic_degree_display }}) — Load: {{ sup.current_load }}/{{ sup.max_supervision_load }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-warning w-100 fw-semibold">
+                Override & Assign Supervisor
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

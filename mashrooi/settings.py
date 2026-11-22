@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'accounts.apps.AccountsConfig',
+    'projects.apps.ProjectsConfig',
 ]
 
 
@@ -70,7 +71,7 @@ WSGI_APPLICATION = 'mashrooi.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'test',
+        'NAME': 'mashrooi',
         'USER' : 'postgres',
         'PASSWORD' : '#Abdulmalik2582003;',
         'HOST' : 'localhost',
