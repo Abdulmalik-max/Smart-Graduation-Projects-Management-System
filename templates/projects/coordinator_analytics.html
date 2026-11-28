@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Coordinator Analytics & Archive | Mashrooi{% endblock %}
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card p-4 bg-primary text-white">
+            <div class="small">Total Projects Managed</div>
+            <div class="display-5 fw-bold">{{ total_projects }}</div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card p-4">
+            <h5 class="fw-bold mb-3">Supervisor Workload Distribution</h5>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Supervisor</th>
+                            <th>Academic Degree</th>
+                            <th>Active Load / Max Capacity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sup in supervisor_workloads %}
+                        <tr>
+                            <td class="fw-semibold">{{ sup.full_name }}</td>
+                            <td>{{ sup.get_academic_degree_display }}</td>
+                            <td>
+                                <span class="badge {% if sup.assigned_count >= sup.max_supervision_load %}bg-danger{% else %}bg-success{% endif %}">
+                                    {{ sup.assigned_count }} / {{ sup.max_supervision_load }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Digital Archive Table (UC-13) -->
+<div class="card p-4">
+    <h4 class="fw-bold mb-3"><i class="bi bi-archive-fill me-2"></i>Searchable Digital Archive (UC-13)</h4>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Project Title</th>
+                    <th>Team Name</th>
+                    <th>Supervisor</th>
+                    <th>Completed Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in archived_projects %}
+                <tr>
+                    <td class="fw-semibold">{{ p.proposal.title }}</td>
+                    <td>{{ p.team.name }}</td>
+                    <td>{{ p.supervisor.full_name|default:"—" }}</td>
+                    <td>{{ p.ended_at|date:"Y-m-d"|default:"—" }}</td>
+                    <td><span class="badge bg-secondary">Archived (Read-Only)</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted">No archived projects found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

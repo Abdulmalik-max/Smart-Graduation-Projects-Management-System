@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Milestones & Tasks | Mashrooi{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h4 class="fw-bold mb-0">Milestones & Task Tracking</h4>
+        <p class="text-muted small mb-0">
+            Project: <strong>{{ project.proposal.title }}</strong> | Team: {{ project.team.name }}
+        </p>
+    </div>
+    <a href="{% url 'projects:document_workspace' project.project_id %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-folder2-open me-1"></i> Open Document Workspace
+    </a>
+</div>
+
+<!-- Weighted Project Progress Bar -->
+<div class="card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="fw-bold">Overall Weighted Project Progress</span>
+        <span class="badge bg-primary fs-6">{{ overall_progress }}% Completed</span>
+    </div>
+    <div class="progress" style="height: 14px;">
+        <div class="progress-bar progress-bar-striped progress-bar-animated bg-success"
+            role="progressbar" style="width: {{ overall_progress }}%;">
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Milestones & Tasks List -->
+    <div class="col-lg-8">
+        {% for m in milestones %}
+        <div class="card p-4 mb-3 border-start border-4 {% if m.is_overdue %}border-danger{% elif m.status == 'COMPLETED' %}border-success{% else %}border-primary{% endif %}">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <h5 class="fw-bold mb-1">{{ m.title }}</h5>
+                    <span class="badge bg-dark me-1">Weight: {{ m.weight }}%</span>
+                    <span class="badge {% if m.is_overdue %}bg-danger{% elif m.status == 'COMPLETED' %}bg-success{% else %}bg-info text-dark{% endif %}">
+                        {% if m.is_overdue %}Overdue{% else %}{{ m.get_status_display }}{% endif %}
+                    </span>
+                    <span class="small text-muted ms-2"><i class="bi bi-calendar-event me-1"></i>Due: {{ m.due_date|date:"Y-m-d" }}</span>
+                </div>
+                <div class="text-end">
+                    <span class="fw-bold text-primary">{{ m.completion_percentage }}%</span>
+                    <div class="small text-muted">Tasks Done</div>
+                </div>
+            </div>
+            {% if m.description %}
+                <p class="small text-muted mb-3">{{ m.description }}</p>
+            {% endif %}
+
+            <!-- Tasks Table inside Milestone -->
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Task</th>
+                            <th>Assigned To</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in m.tasks.all %}
+                        <tr>
+                            <td class="fw-semibold">{{ t.title }}</td>
+                            <td class="small">{{ t.assigned_to.full_name|default:"Unassigned" }}</td>
+                            <td class="small">{{ t.due_date|date:"Y-m-d"|default:"—" }}</td>
+                            <td style="width: 180px;">
+                                <form method="post" class="d-flex gap-1">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="update_task_status">
+                                    <input type="hidden" name="task_id" value="{{ t.task_id }}">
+                                    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                                        {% for val, label in task_statuses %}
+                                            <option value="{{ val }}" {% if t.status == val %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-muted small text-center">No tasks created for this milestone yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% empty %}
+        <div class="card p-4 text-center text-muted">
+            No milestones defined yet. The assigned supervisor can add project milestones with due dates and weights.
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Sidebar Forms: Supervisor Add Milestone & Student Add Task -->
+    <div class="col-lg-4">
+        {% if user.role == 'SUPERVISOR' or user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
+        <div class="card p-4 mb-4">
+            <h6 class="fw-bold text-primary mb-3"><i class="bi bi-flag-fill me-1"></i>Add Project Milestone (Supervisor)</h6>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_milestone">
+                {% for field in milestone_form %}
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small">{{ field.errors|striptags }}</div>{% endif %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary w-100 btn-sm mt-2 fw-semibold">Save Milestone & Notify Team</button>
+            </form>
+        </div>
+        {% endif %}
+
+        <div class="card p-4">
+            <h6 class="fw-bold text-success mb-3"><i class="bi bi-check2-square me-1"></i>Add Task to Milestone</h6>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_task">
+                {% for field in task_form %}
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small">{{ field.errors|striptags }}</div>{% endif %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-success w-100 btn-sm mt-2 fw-semibold">Create Task</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

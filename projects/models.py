@@ -4,6 +4,8 @@ import uuid
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
+from django.core.exceptions import ValidationError
+from django.db.models import Sum
 
 def generate_unique_team_code(length=8):
     alphabet = string.ascii_uppercase + string.digits
@@ -218,6 +220,217 @@ class Project(models.Model):
         return self.proposal.title
 
 
+class Milestone(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Pending"
+        IN_PROGRESS = "IN_PROGRESS", "In Progress"
+        COMPLETED = "COMPLETED", "Completed"
+        OVERDUE = "OVERDUE", "Overdue"
+
+    milestone_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="milestones")
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    weight = models.FloatField(help_text="Percentage weight of total project (e.g., 20.0)")
+    due_date = models.DateField()
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["due_date"]
+
+    @property
+    def is_overdue(self):
+        return (
+            self.status != self.Status.COMPLETED
+            and self.due_date < timezone.now().date()
+        )
+
+    @property
+    def completion_percentage(self):
+        total_tasks = self.tasks.count()
+        if total_tasks == 0:
+            return 100.0 if self.status == self.Status.COMPLETED else 0.0
+        completed_tasks = self.tasks.filter(status=Task.Status.DONE).count()
+        return round((completed_tasks / total_tasks) * 100.0, 1)
+
+    def update_status(self):
+        total = self.tasks.count()
+        if total > 0:
+            done_count = self.tasks.filter(status=Task.Status.DONE).count()
+            in_prog_count = self.tasks.filter(status=Task.Status.IN_PROGRESS).count()
+            if done_count == total:
+                self.status = self.Status.COMPLETED
+            elif done_count > 0 or in_prog_count > 0:
+                self.status = (
+                    self.Status.OVERDUE
+                    if self.due_date < timezone.now().date()
+                    else self.Status.IN_PROGRESS
+                )
+            else:
+                self.status = (
+                    self.Status.OVERDUE
+                    if self.due_date < timezone.now().date()
+                    else self.Status.PENDING
+                )
+            self.save(update_fields=["status"])
+
+    def __str__(self):
+        return f"{self.title} ({self.weight}%)"
+
+
+class Task(models.Model):
+    class Status(models.TextChoices):
+        TODO = "TODO", "To Do"
+        IN_PROGRESS = "IN_PROGRESS", "In Progress"
+        DONE = "DONE", "Done"
+
+    task_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    milestone = models.ForeignKey(Milestone, on_delete=models.CASCADE, related_name="tasks")
+    assigned_to = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="assigned_tasks",
+    )
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    due_date = models.DateField(null=True, blank=True)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.TODO)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def update_status(self, new_status):
+        self.status = new_status
+        self.save(update_fields=["status"])
+        self.milestone.update_status()
+
+    def __str__(self):
+        return f"{self.title} [{self.get_status_display()}]"
+
+
+class Document(models.Model):
+    class DocType(models.TextChoices):
+        PROPOSAL_DOC = "PROPOSAL_DOC", "Proposal Document"
+        CHAPTER_DRAFT = "CHAPTER_DRAFT", "Chapter Draft"
+        PROGRESS_REPORT = "PROGRESS_REPORT", "Progress Report"
+        FINAL_THESIS = "FINAL_THESIS", "Final Graduation Report"
+
+    document_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    project = models.ForeignKey(
+        Project, on_delete=models.CASCADE, related_name="documents"
+    )
+    milestone = models.ForeignKey(
+        Milestone,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="documents",
+    )
+    title = models.CharField(max_length=255)
+    document_type = models.CharField(
+        max_length=30, choices=DocType.choices, default=DocType.FINAL_THESIS
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="created_documents",
+    )
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def latest_version(self):
+        return self.versions.order_by("-version_number").first()
+
+    def create_version(self, uploaded_file, uploaded_by, version_notes=""):
+        last_ver = self.latest_version
+        next_number = (last_ver.version_number + 1) if last_ver else 1
+        return DocumentVersion.objects.create(
+            document=self,
+            version_number=next_number,
+            file=uploaded_file,
+            version_notes=version_notes,
+            uploaded_by=uploaded_by,
+        )
+
+    def __str__(self):
+        return f"{self.title} ({self.get_document_type_display()})"
+
+
+class DocumentVersion(models.Model):
+    version_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    document = models.ForeignKey(
+        Document, on_delete=models.CASCADE, related_name="versions"
+    )
+    version_number = models.PositiveIntegerField(default=1)
+    file = models.FileField(upload_to="project_docs/%Y/%m/")
+    version_notes = models.TextField(blank=True)
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="uploaded_versions",
+    )
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-version_number"]
+        unique_together = ("document", "version_number")
+
+    def __str__(self):
+        return f"{self.document.title} - v{self.version_number}"
+
+
+class Feedback(models.Model):
+    feedback_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    document_version = models.ForeignKey(
+        DocumentVersion, on_delete=models.CASCADE, related_name="feedbacks"
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="feedbacks"
+    )
+    parent_feedback = models.ForeignKey(
+        "self",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="replies",
+    )
+    comment = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"Feedback by {self.user.full_name} on v{self.document_version.version_number}"
+
+
+class DocumentQualityReport(models.Model):
+    """
+        - Stores Automated Documentation Quality Evaluation results.
+    """
+    quality_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    document_version = models.OneToOneField(
+        DocumentVersion, on_delete=models.CASCADE, related_name="quality_report"
+    )
+    quality_score = models.FloatField(default=0.0, help_text="Score from 0.0 to 100.0")
+    is_compliant = models.BooleanField(default=False, help_text="True if score >= 75%")
+    section_checks = models.JSONField(
+        default=list, help_text="Checklist of required front-matter and chapter sections"
+    )
+    formatting_checks = models.JSONField(
+        default=list, help_text="Checklist of margins, headings, tables, and figures"
+    )
+    feedback_summary = models.JSONField(
+        default=list, help_text="Actionable recommendations for missing or unformatted items"
+    )
+    evaluated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Quality Score: {self.quality_score:.1f}% for {self.document_version}"
+
 class PlagiarismReport(models.Model):
     """
         - Stores similarity check results and highlighted matches.
@@ -283,3 +496,95 @@ class SupervisorAssignment(models.Model):
         max_length=20, choices=Status.choices, default=Status.ASSIGNED
     )
     assigned_at = models.DateTimeField(auto_now_add=True)
+
+
+
+class EvaluationRubric(models.Model):
+    """Defines rubric criteria set by the Coordinator for UC-10."""
+    rubric_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    academic_year = models.CharField(max_length=20, default="2026-2027")
+    title = models.CharField(max_length=200, default="Standard Graduation Project Rubric")
+    criteria = models.JSONField(
+        default=list,
+        help_text="List of criteria with name, max_score, and description (e.g. Documentation, Implementation, Presentation, Q&A)"
+    )
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.title} ({self.academic_year})"
+
+
+class Evaluation(models.Model):
+    """Implements Evaluation from Class Diagram (Fig. 7), ERD (Fig. 13), and UC-10."""
+    evaluation_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    project = models.ForeignKey(
+        Project, on_delete=models.CASCADE, related_name="evaluations"
+    )
+    evaluator = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="submitted_evaluations"
+    )
+    scores = models.JSONField(
+        default=dict, help_text="Mapping of criterion name to awarded score"
+    )
+    total_score = models.FloatField(default=0.0)
+    comments = models.TextField(blank=True)
+    evaluated_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("project", "evaluator")
+
+    def calculate_total(self):
+        """Class Diagram (Fig. 7) method: computes sum of criterion scores."""
+        if isinstance(self.scores, dict):
+            self.total_score = float(sum(float(v) for v in self.scores.values() if v))
+        self.save(update_fields=["total_score"])
+
+    def __str__(self):
+        return f"Evaluation for {self.project} by {self.evaluator.full_name}: {self.total_score}"
+
+
+class DefenseCommittee(models.Model):
+    """Implements Defense Committee assignment from Class Diagram (Fig. 7) & ERD (Fig. 13)."""
+    defense_committee_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    defense = models.ForeignKey(
+        "Defense", on_delete=models.CASCADE, related_name="committee_members"
+    )
+    member = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="defense_assignments"
+    )
+    role_in_committee = models.CharField(max_length=50, default="Examiner Member")
+
+    class Meta:
+        unique_together = ("defense", "member")
+
+
+class Defense(models.Model):
+    """Implements Defense and conflict-free scheduling from Class Diagram (Fig. 7), ERD (Fig. 13), UC-11 & UC-18."""
+    defense_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    project = models.OneToOneField(
+        Project, on_delete=models.CASCADE, related_name="defense_schedule"
+    )
+    defense_date = models.DateField()
+    defense_time = models.TimeField()
+    room = models.CharField(max_length=100, help_text="e.g. Lab 3, Faculty of Computer Science")
+    status = models.CharField(
+        max_length=30,
+        choices=[
+            ("SCHEDULED", "Scheduled (مجدولة)"),
+            ("RESCHEDULED", "Rescheduled (أعيد جدولتها)"),
+            ("COMPLETED", "Completed (منتهية)"),
+            ("CANCELLED", "Cancelled (ملغاة)")
+        ],
+        default="SCHEDULED"
+    )
+    scheduled_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="scheduled_defenses"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Defense for {self.project} on {self.defense_date} at {self.defense_time} in {self.room}"

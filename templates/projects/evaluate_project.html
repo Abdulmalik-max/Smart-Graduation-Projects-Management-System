@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Rubric Evaluation | Mashrooi{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card p-4">
+            <h4 class="fw-bold text-primary mb-1">Rubric-Based Project Evaluation (UC-10)</h4>
+            <p class="text-muted small mb-4">Project: <strong>{{ project.proposal.title }}</strong> | Evaluator: {{ request.user.full_name }}</p>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small">{{ field.errors|striptags }}</div>{% endif %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-success w-100 py-2 fw-semibold mt-3">
+                    <i class="bi bi-award-fill me-1"></i> Submit Rubric Scores & Calculate Total
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

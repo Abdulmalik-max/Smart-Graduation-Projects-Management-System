@@ -2,10 +2,16 @@ import os
 from django import forms
 from accounts.forms import BootstrapFormMixin
 from accounts.models import User
-from .models import Proposal, Team
+from .models import Proposal, Team , Document, Feedback, Milestone, Task, TeamMember , Defense
+from django.db.models import Sum
+from django.utils import timezone
+
 
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".doc"}
 MAX_FILE_SIZE_MB = 10
+
+ALLOWED_DOC_EXTENSIONS = {".docx", ".pdf"}
+MAX_DOC_SIZE_MB = 15
 
 
 class MultipleFileInput(forms.ClearableFileInput):
@@ -59,6 +65,149 @@ class AddMemberByStudentIdForm(BootstrapFormMixin, forms.Form):
         label="Student ID or University Email",
         widget=forms.TextInput(attrs={"placeholder": "e.g., 24160126@su.edu.ye"}),
     )
+
+
+class MilestoneForm(BootstrapFormMixin, forms.ModelForm):
+    """
+        - Supervisor defines milestone with title, description, due date, and weight.
+    """
+    class Meta:
+        model = Milestone
+        fields = ["title", "description", "due_date", "weight"]
+        widgets = {
+            "title": forms.TextInput(attrs={"placeholder": "e.g., Chapter 3: Requirements & UML Modeling"}),
+            "description": forms.Textarea(attrs={"rows": 2, "placeholder": "Deliverables expected..."}),
+            "due_date": forms.DateInput(attrs={"type": "date"}),
+            "weight": forms.NumberInput(attrs={"min": 1, "max": 100, "step": "0.5", "placeholder": "25.0"}),
+        }
+
+    def __init__(self, *args, project=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.project = project
+
+    def clean_due_date(self):
+        due_date = self.cleaned_data.get("due_date")
+        # Resolves UC-08 Outstanding Issue: "Due date in past"
+        if due_date and due_date < timezone.now().date():
+            raise forms.ValidationError("Due date cannot be in the past.")
+        return due_date
+
+    def clean_weight(self):
+        weight = self.cleaned_data.get("weight", 0.0)
+        if weight <= 0 or weight > 100:
+            raise forms.ValidationError("Weight must be between 1% and 100%.")
+        if self.project:
+            existing_weight = (
+                self.project.milestones.exclude(pk=self.instance.pk)
+                .aggregate(total=Sum("weight"))
+                .get("total")
+                or 0.0
+            )
+            if existing_weight + weight > 100.0:
+                remaining = max(0.0, 100.0 - existing_weight)
+                raise forms.ValidationError(
+                    f"Total milestone weights cannot exceed 100%. Remaining available weight: {remaining:.1f}%."
+                )
+        return weight
+
+
+class TaskForm(BootstrapFormMixin, forms.ModelForm):
+    """
+        - Student creates a task under a milestone.
+    """
+    class Meta:
+        model = Task
+        fields = ["milestone", "title", "assigned_to", "due_date", "description"]
+        widgets = {
+            "title": forms.TextInput(attrs={"placeholder": "e.g., Draw Class Diagram & ERD"}),
+            "due_date": forms.DateInput(attrs={"type": "date"}),
+            "description": forms.Textarea(attrs={"rows": 2}),
+        }
+
+    def __init__(self, *args, project=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if project:
+            self.fields["milestone"].queryset = project.milestones.all()
+            team_user_ids = project.team.memberships.filter(
+                status=TeamMember.Status.APPROVED
+            ).values_list("user_id", flat=True)
+            self.fields["assigned_to"].queryset = User.objects.filter(user_id__in=team_user_ids)
+
+
+class DocumentVersionUploadForm(BootstrapFormMixin, forms.Form):
+    """
+        - Student uploads a new document or a new version of an existing document.
+    """
+    existing_document = forms.ModelChoiceField(
+        queryset=Document.objects.none(),
+        required=False,
+        empty_label="-- Create New Document Container --",
+        label="Target Document (Leave blank to create a new document)",
+    )
+    title = forms.CharField(
+        max_length=255,
+        required=False,
+        label="New Document Title",
+        widget=forms.TextInput(attrs={"placeholder": "e.g., Mashrooi Final Graduation Report"}),
+    )
+    document_type = forms.ChoiceField(
+        choices=Document.DocType.choices,
+        required=False,
+        label="Document Type",
+    )
+    milestone = forms.ModelChoiceField(
+        queryset=Milestone.objects.none(),
+        required=False,
+        label="Linked Milestone (Optional)",
+    )
+    file = forms.FileField(
+        label="Document File (.docx recommended for Template Quality Check, or .pdf)"
+    )
+    version_notes = forms.CharField(
+        label="Version Notes (UC-09)",
+        widget=forms.Textarea(
+            attrs={"rows": 3, "placeholder": "Describe what was added or fixed in this version..."}
+        ),
+        required=True,
+    )
+
+    def __init__(self, *args, project=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if project:
+            self.fields["existing_document"].queryset = project.documents.all()
+            self.fields["milestone"].queryset = project.milestones.all()
+
+    def clean_file(self):
+        uploaded_file = self.cleaned_data.get("file")
+        if uploaded_file:
+            ext = os.path.splitext(uploaded_file.name)[1].lower()
+            if ext not in ALLOWED_DOC_EXTENSIONS:
+                raise forms.ValidationError("File type not allowed. Upload a .docx or .pdf file.")
+            if uploaded_file.size > MAX_DOC_SIZE_MB * 1024 * 1024:
+                raise forms.ValidationError(f"File size exceeds the {MAX_DOC_SIZE_MB}MB limit.")
+        return uploaded_file
+
+    def clean(self):
+        cleaned = super().clean()
+        if not cleaned.get("existing_document") and not cleaned.get("title"):
+            self.add_error("title", "Provide a title when uploading a brand-new document.")
+        return cleaned
+
+
+class FeedbackForm(BootstrapFormMixin, forms.ModelForm):
+    """
+        - Supervisor or Student adds threaded feedback comments.
+    """
+    parent_feedback_id = forms.UUIDField(required=False, widget=forms.HiddenInput())
+
+    class Meta:
+        model = Feedback
+        fields = ["comment"]
+        widgets = {
+            "comment": forms.Textarea(
+                attrs={"rows": 2, "placeholder": "Write feedback or reply to thread..."}
+            )
+        }
 
 
 class ProposalSubmissionForm(BootstrapFormMixin, forms.ModelForm):
@@ -125,3 +274,60 @@ class ProposalReviewForm(BootstrapFormMixin, forms.Form):
         ),
         required=True,
     )
+
+
+class RubricEvaluationForm(forms.Form):
+    """UC-10: Committee member enters scores for each criterion and general comments."""
+    def __init__(self, *args, rubric_criteria=None, initial_scores=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.rubric_criteria = rubric_criteria or []
+        initial_scores = initial_scores or {}
+
+        for criterion in self.rubric_criteria:
+            name = criterion["name"]
+            max_score = float(criterion.get("max_score", 25))
+            field_label = f"{name} (Max: {max_score})"
+            self.fields[name] = forms.FloatField(
+                label=field_label,
+                min_value=0.0,
+                max_value=max_score,
+                initial=initial_scores.get(name, 0.0),
+                widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.5"})
+            )
+
+        self.fields["comments"] = forms.CharField(
+            label="Evaluation Comments & Recommendations",
+            required=False,
+            widget=forms.Textarea(attrs={"class": "form-control", "rows": 3, "placeholder": "Detailed feedback..."})
+        )
+
+
+class DefenseSchedulingForm(BootstrapFormMixin, forms.ModelForm):
+    """Coordinator sets defense date, time, room, and assigns committee members."""
+    rooms_choices = [
+        ("Lab 3 - CS Faculty", "Lab 3 - Computer Science Faculty"),
+        ("Lab 4 - IT Faculty", "Lab 4 - Information Technology Faculty"),
+        ("Conference Hall A", "Conference Hall A"),
+        ("Seminar Room 102", "Seminar Room 102"),
+    ]
+    room = forms.ChoiceField(choices=rooms_choices)
+    committee_members = forms.ModelMultipleChoiceField(
+        queryset=User.objects.none(),
+        widget=forms.CheckboxSelectMultiple,
+        label="Assign Committee Members (Min 2-3)",
+    )
+
+    class Meta:
+        model = Defense
+        fields = ["defense_date", "defense_time", "room"]
+        widgets = {
+            "defense_date": forms.DateInput(attrs={"type": "date"}),
+            "defense_time": forms.TimeInput(attrs={"type": "time"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["committee_members"].queryset = User.objects.filter(
+            role__in=[User.Role.COMMITTEE, User.Role.SUPERVISOR],
+            status=User.Status.ACTIVE
+        ).order_by("full_name")

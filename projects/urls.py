@@ -4,13 +4,13 @@ from . import views
 app_name = "projects"
 
 urlpatterns = [
-    # Team Formation & Member Management
+    # Team Formation and Member Management
     path("team/", views.team_dashboard_view, name="team_dashboard"),
     path("team/create/", views.create_team_view, name="create_team"),
     path("team/join/", views.join_team_view, name="join_team"),
     path("team/<uuid:team_id>/manage/", views.manage_team_member_view, name="manage_team_member"),
 
-    # Proposal Submission & Resubmission (UC-06, Figure 12)
+    # Proposal Submission and Resubmission
     path("proposals/submit/", views.submit_proposal_view, name="submit_proposal"),
     path(
         "proposals/<uuid:proposal_id>/resubmit/",
@@ -18,11 +18,30 @@ urlpatterns = [
         name="resubmit_proposal",
     ),
 
-    # Coordinator & Supervisor
+    # Coordinator and Supervisor
     path("proposals/", views.proposal_list_view, name="proposal_list"),
     path("proposals/<uuid:proposal_id>/review/", views.review_proposal_view, name="review_proposal"),
 
-    # AI Plagiarism & AI Supervisor Matching
+    # Milestones and Task Tracking
+    path(
+        "<uuid:project_id>/milestones/",
+        views.milestones_dashboard_view,
+        name="milestones_dashboard",
+    ),
+
+    # Document Versioning, Threaded Feedback and Template Quality Evaluation
+    path(
+        "<uuid:project_id>/documents/",
+        views.document_workspace_view,
+        name="document_workspace",
+    ),
+    path(
+        "documents/version/<uuid:version_id>/quality-report/",
+        views.quality_report_detail_view,
+        name="quality_report_detail",
+    ),
+
+    # AI Plagiarism and AI Supervisor Matching
     path(
         "proposals/<uuid:proposal_id>/plagiarism/",
         views.plagiarism_report_view,
@@ -33,4 +52,13 @@ urlpatterns = [
         views.supervisor_matching_view,
         name="supervisor_matching",
     ),
+    # Rubric-Based Evaluation
+    path("<uuid:project_id>/evaluate/", views.evaluate_project_view, name="evaluate_project"),
+
+    # Conflict-Free Defense Scheduling
+    path("<uuid:project_id>/schedule-defense/", views.schedule_defense_view, name="schedule_defense"),
+
+    # Project Archiving & Coordinator Analytics Dashboard
+    path("<uuid:project_id>/archive/", views.archive_project_view, name="archive_project"),
+    path("coordinator/analytics/", views.coordinator_analytics_view, name="coordinator_analytics"),
 ]
