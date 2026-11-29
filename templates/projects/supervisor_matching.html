@@ -1,81 +1,102 @@
 {% extends "base.html" %}
-{% block title %}AI Supervisor Matching | Mashrooi{% endblock %}
+{% load i18n %}
+
+{% block title %}{% trans "Supervisor Matching | Mashrooi" %}{% endblock %}
+
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-end ms-page-header gap-2">
     <div>
-        <h4 class="fw-bold mb-0">AI-Based Supervisor Matching & Assignment (UC-07)</h4>
-        <p class="text-muted small mb-0">
-            Proposal: <strong>{{ proposal.title }}</strong> ({{ proposal.domain }})
+        <h1 class="h4 fw-bold text-primary mb-1">{% trans "Supervisor Matching & Assignment" %}</h1>
+        <p class="text-secondary small mb-0">
+            {% trans "Proposal:" %} <strong>{{ proposal.title }}</strong> ({{ proposal.domain }})
         </p>
     </div>
-    <a href="?refresh=1" class="btn btn-outline-primary btn-sm">
-        <i class="bi bi-stars me-1"></i> Recalculate AI Matches
-    </a>
+    <div class="d-flex flex-wrap gap-2">
+        {% if proposal.project %}
+            <a href="{% url 'projects:milestones_dashboard' proposal.project.project_id %}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-flag me-1"></i>{% trans "Milestones" %}
+            </a>
+            <a href="{% url 'projects:document_workspace' proposal.project.project_id %}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-folder2-open me-1"></i>{% trans "Documents" %}
+            </a>
+            <a href="{% url 'projects:schedule_defense' proposal.project.project_id %}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-calendar-event me-1"></i>{% trans "Schedule Defense" %}
+            </a>
+        {% endif %}
+        <a href="?refresh=1" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-arrow-repeat me-1"></i>{% trans "Recalculate Matches" %}
+        </a>
+    </div>
 </div>
 
 {% if proposal.project and proposal.project.supervisor %}
-<div class="alert alert-success d-flex justify-content-between align-items-center">
+<div class="alert ms-alert alert-success d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>
-        <i class="bi bi-person-check-fill me-2"></i>
-        Currently Assigned Supervisor: <strong>{{ proposal.project.supervisor.full_name }}</strong>
+        <i class="bi bi-person-check me-2"></i>
+        {% trans "Assigned Supervisor:" %} <strong>{{ proposal.project.supervisor.full_name }}</strong>
         ({{ proposal.project.supervisor.get_academic_degree_display }})
     </div>
-    <span class="badge bg-success">Project Status: {{ proposal.project.get_status_display }}</span>
+    <span class="badge-soft badge-soft-success">{{ proposal.project.get_status_display }}</span>
 </div>
 {% endif %}
 
-<!-- AI Suggested Supervisors Table -->
-<div class="card p-4 mb-4">
-    <h5 class="fw-bold mb-3"><i class="bi bi-cpu text-primary me-2"></i>AI Recommended Supervisors</h5>
+<!-- Recommended Supervisors Table -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h2 class="h6 fw-bold text-primary mb-0">{% trans "Recommended Supervisors" %}</h2>
+    </div>
     <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead class="table-light">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead>
                 <tr>
-                    <th>Rank</th>
-                    <th>Supervisor & Degree</th>
-                    <th>Expertise Domains</th>
-                    <th>Semantic Match</th>
-                    <th>Workload Availability</th>
-                    <th>Composite AI Score</th>
-                    <th>Action</th>
+                    <th>{% trans "Rank" %}</th>
+                    <th>{% trans "Supervisor & Degree" %}</th>
+                    <th>{% trans "Expertise Domains" %}</th>
+                    <th>{% trans "Semantic Match" %}</th>
+                    <th>{% trans "Workload Availability" %}</th>
+                    <th>{% trans "Composite Score" %}</th>
+                    <th class="text-end">{% trans "Action" %}</th>
                 </tr>
             </thead>
             <tbody>
                 {% for item in suggestions %}
                 <tr>
-                    <td><span class="badge bg-dark">#{{ forloop.counter }}</span></td>
+                    <td class="tabular-nums"><span class="badge-soft badge-soft-neutral">#{{ forloop.counter }}</span></td>
                     <td>
-                        <div class="fw-bold">{{ item.supervisor.full_name }}</div>
-                        <span class="badge bg-info text-dark">{{ item.supervisor.get_academic_degree_display }}</span>
+                        <div class="fw-semibold">{{ item.supervisor.full_name }}</div>
+                        <span class="badge-soft badge-soft-info mt-1">{{ item.supervisor.get_academic_degree_display }}</span>
                     </td>
-                    <td class="small text-muted" style="max-width: 260px;">{{ item.supervisor.expertise|default:"General CS/IS" }}</td>
-                    <td><span class="fw-semibold">{{ item.semantic_score }}%</span></td>
+                    <td class="text-secondary" style="max-width: 260px;">{{ item.supervisor.expertise|default:_("General CS/IS") }}</td>
+                    <td class="fw-semibold tabular-nums">{{ item.semantic_score }}%</td>
                     <td style="min-width: 150px;">
-                        <div class="progress" style="height: 8px;">
-                            <div class="progress-bar bg-success" style="width: {{ item.workload_score }}%"></div>
+                        <div class="progress ms-progress mb-1">
+                            <div class="progress-bar" style="width: {{ item.workload_score }}%"></div>
                         </div>
-                        <small class="text-muted">{{ item.workload_score }}% Capacity Free</small>
+                        <small class="text-secondary tabular-nums">{{ item.workload_score }}% {% trans "Capacity Free" %}</small>
                     </td>
-                    <td>
-                        <span class="badge {% if item.final_match_score >= 70 %}bg-success{% elif item.final_match_score >= 50 %}bg-primary{% else %}bg-secondary{% endif %} fs-6">
+                    <td class="tabular-nums">
+                        <span class="badge-soft {% if item.final_match_score >= 70 %}badge-soft-success{% elif item.final_match_score >= 50 %}badge-soft-primary{% else %}badge-soft-neutral{% endif %}">
                             {{ item.final_match_score }}%
                         </span>
                     </td>
-                    <td>
-                        <form method="post">
+                    <td class="text-end">
+                        <form method="post" class="m-0">
                             {% csrf_token %}
                             <input type="hidden" name="supervisor_id" value="{{ item.supervisor.user_id }}">
                             <input type="hidden" name="is_ai_recommended" value="true">
-                            <button type="submit" class="btn btn-sm btn-success">
-                                <i class="bi bi-check2-circle me-1"></i> Confirm
+                            <button type="submit" class="btn btn-sm btn-primary">
+                                <i class="bi bi-check2-circle me-1"></i>{% trans "Confirm" %}
                             </button>
                         </form>
                     </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="7" class="text-center text-muted">
-                        No available supervisors found with open workload capacity.
+                    <td colspan="7">
+                        <div class="ms-empty-state">
+                            <i class="bi bi-person-x"></i>
+                            <div class="small">{% trans "No available supervisors found with open workload capacity." %}</div>
+                        </div>
                     </td>
                 </tr>
                 {% endfor %}
@@ -85,29 +106,33 @@
 </div>
 
 <!-- Coordinator Manual Override Card -->
-<div class="card p-4">
-    <h6 class="fw-bold mb-2">Manual Coordinator Override</h6>
-    <p class="text-muted small mb-3">
-        If needed, you may override the AI recommendation and manually assign or reassign any active supervisor.
-    </p>
-    <form method="post" class="row g-2 align-items-center">
-        {% csrf_token %}
-        <input type="hidden" name="is_ai_recommended" value="false">
-        <div class="col-md-8">
-            <select name="supervisor_id" class="form-select" required>
-                <option value="">-- Select Supervisor to Assign / Override --</option>
-                {% for sup in all_supervisors %}
-                    <option value="{{ sup.user_id }}">
-                        {{ sup.full_name }} ({{ sup.get_academic_degree_display }}) — Load: {{ sup.current_load }}/{{ sup.max_supervision_load }}
-                    </option>
-                {% endfor %}
-            </select>
-        </div>
-        <div class="col-md-4">
-            <button type="submit" class="btn btn-warning w-100 fw-semibold">
-                Override & Assign Supervisor
-            </button>
-        </div>
-    </form>
+<div class="card">
+    <div class="card-header">
+        <h2 class="h6 fw-bold text-primary mb-0">{% trans "Manual Coordinator Override" %}</h2>
+    </div>
+    <div class="card-body p-4">
+        <p class="text-secondary small mb-3">
+            {% trans "Assign or reassign any active supervisor directly if manual adjustment is required." %}
+        </p>
+        <form method="post" class="row g-2 align-items-center">
+            {% csrf_token %}
+            <input type="hidden" name="is_ai_recommended" value="false">
+            <div class="col-md-8">
+                <select name="supervisor_id" class="form-select" required aria-label="{% trans 'Select supervisor' %}">
+                    <option value="">{% trans "Select supervisor to assign..." %}</option>
+                    {% for sup in all_supervisors %}
+                        <option value="{{ sup.user_id }}">
+                            {{ sup.full_name }} ({{ sup.get_academic_degree_display }}) — {{ sup.current_load }}/{{ sup.max_supervision_load }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-outline-primary w-100 fw-semibold">
+                    {% trans "Override & Assign Supervisor" %}
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
 {% endblock %}

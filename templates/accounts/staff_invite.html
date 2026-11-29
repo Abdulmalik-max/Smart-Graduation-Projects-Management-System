@@ -1,17 +1,19 @@
 {% extends "base.html" %}
-{% block title %}دعوة كادر أكاديمي | مشروعي — جامعة صنعاء{% endblock %}
+{% load i18n %}
+
+{% block title %}{% trans "Invite Academic Staff | Mashrooi — Sana'a University" %}{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center py-3">
     <div class="col-md-10 col-lg-8">
-        <div class="card rounded-1">
-            <div class="card-header su-header py-3">
-                <h1 class="h5 fw-bold mb-0">دعوة عضو كادر أكاديمي</h1>
+        <div class="card">
+            <div class="card-header ms-card-header-brand py-3">
+                <h1 class="h5 fw-bold mb-0">{% trans "Invite Academic Staff Member" %}</h1>
             </div>
 
             <div class="card-body p-4">
                 {% if form.non_field_errors %}
-                    <div class="alert alert-danger small py-2 mb-3" role="alert">
+                    <div class="alert ms-alert alert-danger py-2 mb-3" role="alert">
                         {% for error in form.non_field_errors %}
                             <div>{{ error }}</div>
                         {% endfor %}
@@ -23,12 +25,12 @@
                     <div class="row g-3">
                         {% for field in form %}
                             <div class="col-md-6">
-                                <label class="form-label small fw-semibold" for="{{ field.id_for_label }}">
+                                <label class="form-label" for="{{ field.id_for_label }}">
                                     {{ field.label }}
                                 </label>
                                 {{ field }}
                                 {% if field.help_text %}
-                                    <div class="form-text small">{{ field.help_text }}</div>
+                                    <div class="form-text">{{ field.help_text }}</div>
                                 {% endif %}
                                 {% if field.errors %}
                                     <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
@@ -38,9 +40,9 @@
                     </div>
 
                     <div class="border-top mt-4 pt-3 d-flex justify-content-between align-items-center gap-2">
-                        <a href="{% url 'user_list' %}" class="btn btn-outline-secondary btn-sm px-3">إلغاء</a>
+                        <a href="{% url 'user_list' %}" class="btn btn-outline-secondary btn-sm px-3">{% trans "Cancel" %}</a>
                         <button type="submit" class="btn btn-primary px-4 fw-semibold">
-                            إرسال الدعوة
+                            {% trans "Send Invitation" %}
                         </button>
                     </div>
                 </form>

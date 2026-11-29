@@ -1,67 +1,72 @@
 {% extends "base.html" %}
-{% block title %}سجل العمليات | مشروعي — جامعة صنعاء{% endblock %}
+{% load i18n %}
+
+{% block title %}{% trans "Audit Log | Mashrooi — Sana'a University" %}{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-end border-bottom pb-3 mb-4 gap-2">
+<div class="d-flex flex-wrap justify-content-between align-items-end ms-page-header gap-2">
     <div>
-        <h1 class="h4 fw-bold text-primary mb-1">سجل العمليات والتدقيق</h1>
-        <p class="text-secondary small mb-0">توثيق الأنشطة الإدارية والأكاديمية المنفذة في النظام.</p>
+        <h1 class="h4 fw-bold text-primary mb-1">{% trans "Activity & Audit Log" %}</h1>
+        <p class="text-secondary small mb-0">{% trans "Record of administrative and academic actions executed in the system." %}</p>
     </div>
     {% if request.GET.user or request.GET.action %}
-    <a href="{% url 'audit_log' %}" class="btn btn-outline-secondary btn-sm">إعادة ضبط</a>
+    <a href="{% url 'audit_log' %}" class="btn btn-outline-secondary btn-sm">{% trans "Reset" %}</a>
     {% endif %}
 </div>
 
-<div class="card rounded-1 mb-4">
+<div class="card mb-4">
     <div class="card-body py-3">
         <form method="get" class="row g-2 align-items-end">
             <div class="col-md-5">
-                <label class="form-label small fw-semibold mb-1" for="filterUser">المستخدم</label>
+                <label class="form-label mb-1" for="filterUser">{% trans "User" %}</label>
                 <input type="text" id="filterUser" name="user" value="{{ request.GET.user }}"
-                    class="form-control form-control-sm" placeholder="البريد الإلكتروني أو الاسم...">
+                    class="form-control form-control-sm" placeholder="{% trans 'Email or full name...' %}">
             </div>
             <div class="col-md-5">
-                <label class="form-label small fw-semibold mb-1" for="filterAction">نوع العملية</label>
+                <label class="form-label mb-1" for="filterAction">{% trans "Action Type" %}</label>
                 <input type="text" id="filterAction" name="action" value="{{ request.GET.action }}"
-                    class="form-control form-control-sm" placeholder="مثال: STUDENT_REGISTERED, USER_LOGIN">
+                    class="form-control form-control-sm" placeholder="STUDENT_REGISTERED, USER_LOGIN">
             </div>
             <div class="col-md-2">
-                <button type="submit" class="btn btn-primary btn-sm w-100">تصفية</button>
+                <button type="submit" class="btn btn-primary btn-sm w-100">{% trans "Filter" %}</button>
             </div>
         </form>
     </div>
 </div>
 
-<div class="card rounded-1">
+<div class="card">
     <div class="table-responsive">
-        <table class="table table-sm table-bordered table-hover align-middle mb-0 small">
-            <thead class="table-light">
+        <table class="table table-sm table-hover align-middle mb-0 small">
+            <thead>
                 <tr>
-                    <th class="text-nowrap">التاريخ والوقت</th>
-                    <th>المستخدم</th>
-                    <th class="text-nowrap">العملية</th>
-                    <th>الكيان</th>
-                    <th class="text-nowrap">عنوان IP</th>
+                    <th class="text-nowrap">{% trans "Date & Time" %}</th>
+                    <th>{% trans "User" %}</th>
+                    <th class="text-nowrap">{% trans "Action" %}</th>
+                    <th>{% trans "Entity" %}</th>
+                    <th class="text-nowrap">{% trans "IP Address" %}</th>
                 </tr>
             </thead>
             <tbody>
                 {% for log in logs %}
                 <tr>
-                    <td class="text-secondary font-monospace text-nowrap">{{ log.created_at|date:"Y-m-d H:i:s" }}</td>
-                    <td class="fw-semibold">{{ log.user.email|default:"النظام" }}</td>
+                    <td class="text-secondary font-monospace text-nowrap tabular-nums">{{ log.created_at|date:"Y-m-d H:i:s" }}</td>
+                    <td class="fw-semibold">{{ log.user.email|default:_("System") }}</td>
                     <td class="text-nowrap">
-                        <span class="badge text-bg-light border font-monospace">{{ log.action }}</span>
+                        <span class="badge-soft badge-soft-neutral font-monospace">{{ log.action }}</span>
                     </td>
                     <td>
                         {{ log.entity_type }}
-                        <span class="text-secondary font-monospace">({{ log.entity_id|truncatechars:12 }})</span>
+                        <span class="text-secondary font-monospace tabular-nums">({{ log.entity_id|truncatechars:12 }})</span>
                     </td>
-                    <td class="text-secondary font-monospace text-nowrap">{{ log.ip_address|default:"—" }}</td>
+                    <td class="text-secondary font-monospace text-nowrap tabular-nums">{{ log.ip_address|default:"—" }}</td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="5" class="text-center text-secondary py-4">
-                        لا توجد سجلات مطابقة لمعايير البحث.
+                    <td colspan="5">
+                        <div class="ms-empty-state">
+                            <i class="bi bi-journal-text"></i>
+                            <div class="small">{% trans "No audit records match the current search criteria." %}</div>
+                        </div>
                     </td>
                 </tr>
                 {% endfor %}

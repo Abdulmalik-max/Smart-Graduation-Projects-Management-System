@@ -1,25 +1,37 @@
 {% extends "base.html" %}
-{% block title %}Rubric Evaluation | Mashrooi{% endblock %}
-{% block content %}
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="card p-4">
-            <h4 class="fw-bold text-primary mb-1">Rubric-Based Project Evaluation (UC-10)</h4>
-            <p class="text-muted small mb-4">Project: <strong>{{ project.proposal.title }}</strong> | Evaluator: {{ request.user.full_name }}</p>
+{% load i18n %}
 
-            <form method="post" novalidate>
-                {% csrf_token %}
-                {% for field in form %}
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">{{ field.label }}</label>
-                        {{ field }}
-                        {% if field.errors %}<div class="text-danger small">{{ field.errors|striptags }}</div>{% endif %}
-                    </div>
-                {% endfor %}
-                <button type="submit" class="btn btn-success w-100 py-2 fw-semibold mt-3">
-                    <i class="bi bi-award-fill me-1"></i> Submit Rubric Scores & Calculate Total
-                </button>
-            </form>
+{% block title %}{% trans "Project Evaluation | Mashrooi" %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-2">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header ms-card-header-brand py-3 d-flex justify-content-between align-items-center gap-2">
+                <h1 class="h5 fw-bold mb-0">{% trans "Rubric-Based Project Evaluation" %}</h1>
+                <a href="{% url 'projects:milestones_dashboard' project.project_id %}" class="btn btn-sm btn-outline-light">
+                    {% trans "Back to Milestones" %}
+                </a>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-secondary small mb-4">
+                    {% trans "Project:" %} <strong>{{ project.proposal.title }}</strong> · {% trans "Evaluator:" %} {{ request.user.full_name }}
+                </p>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors|striptags }}</div>{% endif %}
+                        </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mt-3">
+                        <i class="bi bi-check2-square me-1"></i>{% trans "Submit Scores & Calculate Total" %}
+                    </button>
+                </form>
+            </div>
         </div>
     </div>
 </div>

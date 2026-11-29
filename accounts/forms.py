@@ -1,6 +1,7 @@
 import re
 from django import forms
 from django.contrib.auth.password_validation import validate_password
+from django.utils.translation import gettext_lazy as _
 from .models import User, Department
 
 
@@ -8,6 +9,8 @@ class BootstrapFormMixin:
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field_name, field in self.fields.items():
+            if isinstance(field.widget, forms.CheckboxSelectMultiple):
+                continue
             css_class = "form-select" if isinstance(field.widget, forms.Select) else "form-control"
             field.widget.attrs.setdefault("class", css_class)
 
@@ -22,7 +25,7 @@ class DepartmentChoiceField(forms.ChoiceField):
     DEPARTMENT_NAMES = ["IS", "CS", "IT", "CYS", "AI", "DS"]
 
     def __init__(self, *args, **kwargs):
-        choices = [("", "اختر القسم")] + [(name, name) for name in self.DEPARTMENT_NAMES]
+        choices = [("", _("Select Department"))] + [(name, name) for name in self.DEPARTMENT_NAMES]
         kwargs.setdefault("choices", choices)
         kwargs.setdefault("required", True)
         super().__init__(*args, **kwargs)
@@ -34,7 +37,7 @@ class DepartmentChoiceField(forms.ChoiceField):
 
     def validate(self, value):
         if self.required and not value:
-            raise forms.ValidationError("Please select a department.")
+            raise forms.ValidationError(_("Please select a department."))
         if not value:
             return
         if value in self.DEPARTMENT_NAMES:
@@ -44,7 +47,7 @@ class DepartmentChoiceField(forms.ChoiceField):
                 return
         except (ValueError, TypeError, forms.ValidationError):
             pass
-        raise forms.ValidationError("Select a valid department.")
+        raise forms.ValidationError(_("Select a valid department."))
 
     def clean(self, value):
         val = super().clean(value)
@@ -69,26 +72,32 @@ class DepartmentChoiceField(forms.ChoiceField):
         if dept:
             return dept
 
-        raise forms.ValidationError("Select a valid department.")
+        raise forms.ValidationError(_("Select a valid department."))
 
 
 class StudentRegistrationForm(BootstrapFormMixin, forms.ModelForm):
-    department = DepartmentChoiceField(label="Department")
+    department = DepartmentChoiceField(label=_("Department"))
     password = forms.CharField(
-        label="Password",
-        widget=forms.PasswordInput(attrs={"placeholder": "***********"}),
+        label=_("Password"),
+        widget=forms.PasswordInput(attrs={"placeholder": "••••••••"}),
         validators=[validate_password],
     )
     confirm_password = forms.CharField(
-        label="Confirm Password",
-        widget=forms.PasswordInput(attrs={"placeholder": "***********"}),
+        label=_("Confirm Password"),
+        widget=forms.PasswordInput(attrs={"placeholder": "••••••••"}),
     )
 
     class Meta:
         model = User
         fields = ["full_name", "email", "student_id", "department", "phone"]
+        labels = {
+            "full_name": _("Full Name"),
+            "email": _("University Email"),
+            "student_id": _("Student ID"),
+            "phone": _("Phone Number"),
+        }
         widgets = {
-            "full_name": forms.TextInput(attrs={"placeholder": "Full Name"}),
+            "full_name": forms.TextInput(attrs={"placeholder": _("Full Name")}),
             "email": forms.EmailInput(attrs={"placeholder": "student@su.edu.ye"}),
             "student_id": forms.TextInput(attrs={"placeholder": "24160126"}),
             "phone": forms.TextInput(attrs={"placeholder": "77xxxxxxx"}),
@@ -103,9 +112,9 @@ class StudentRegistrationForm(BootstrapFormMixin, forms.ModelForm):
     def clean_student_id(self):
         student_id = self.cleaned_data.get("student_id", "").strip()
         if not re.match(r"^\d{7,10}$", student_id):
-            raise forms.ValidationError("Student ID must be 7 to 10 digits (e.g., 24160126).")
+            raise forms.ValidationError(_("Student ID must be 7 to 10 digits (e.g., 24160126)."))
         if User.objects.filter(student_id=student_id).exists():
-            raise forms.ValidationError("This Student ID is already registered.")
+            raise forms.ValidationError(_("This Student ID is already registered."))
         return student_id
 
     def clean(self):
@@ -113,29 +122,29 @@ class StudentRegistrationForm(BootstrapFormMixin, forms.ModelForm):
         p1 = cleaned_data.get("password")
         p2 = cleaned_data.get("confirm_password")
         if p1 and p2 and p1 != p2:
-            self.add_error("confirm_password", "Passwords do not match.")
+            self.add_error("confirm_password", _("Passwords do not match."))
         return cleaned_data
 
 
 class LoginForm(BootstrapFormMixin, forms.Form):
     email = forms.EmailField(
-        label="Email Address",
+        label=_("Email Address"),
         widget=forms.EmailInput(attrs={"placeholder": "user@su.edu.ye", "autofocus": True}),
     )
     password = forms.CharField(
-        label="Password",
+        label=_("Password"),
         widget=forms.PasswordInput(attrs={"placeholder": "••••••••"}),
     )
 
 
 class StaffInviteForm(BootstrapFormMixin, forms.ModelForm):
     ROLE_CHOICES = [
-        (User.Role.SUPERVISOR, "Supervisor"),
-        (User.Role.COMMITTEE, "Committee Member"),
-        (User.Role.COORDINATOR, "Coordinator"),
-        (User.Role.ADMIN, "Administrator"),
+        (User.Role.SUPERVISOR, _("Supervisor")),
+        (User.Role.COMMITTEE, _("Committee Member")),
+        (User.Role.COORDINATOR, _("Coordinator")),
+        (User.Role.ADMIN, _("Administrator")),
     ]
-    role = forms.ChoiceField(choices=ROLE_CHOICES)
+    role = forms.ChoiceField(choices=ROLE_CHOICES, label=_("Role"))
 
     class Meta:
         model = User
@@ -148,12 +157,27 @@ class StaffInviteForm(BootstrapFormMixin, forms.ModelForm):
             "expertise",
             "max_supervision_load",
         ]
+        labels = {
+            "full_name": _("Full Name"),
+            "email": _("Email Address"),
+            "department": _("Department"),
+            "academic_degree": _("Academic Degree"),
+            "expertise": _("Expertise"),
+            "max_supervision_load": _("Max Supervision Load"),
+        }
 
 
 class ProfileUpdateForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = User
         fields = ["full_name", "phone", "department", "academic_degree", "expertise"]
+        labels = {
+            "full_name": _("Full Name"),
+            "phone": _("Phone Number"),
+            "department": _("Department"),
+            "academic_degree": _("Academic Degree"),
+            "expertise": _("Expertise"),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

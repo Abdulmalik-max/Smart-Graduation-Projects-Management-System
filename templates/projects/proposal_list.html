@@ -1,30 +1,35 @@
-<!-- templates/projects/proposal_list.html -->
 {% extends "base.html" %}
-{% block title %}Review Proposals | Mashrooi{% endblock %}
-{% block content %}
-<div class="card p-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="fw-bold mb-0">Submitted Project Proposals</h4>
-        <form method="get" class="d-flex gap-2">
-            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
-                <option value="">All Statuses</option>
-                {% for val, label in statuses %}
-                    <option value="{{ val }}" {% if request.GET.status == val %}selected{% endif %}>{{ label }}</option>
-                {% endfor %}
-            </select>
-        </form>
-    </div>
+{% load i18n %}
 
+{% block title %}{% trans "Review Proposals | Mashrooi" %}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end ms-page-header gap-2">
+    <div>
+        <h1 class="h4 fw-bold text-primary mb-1">{% trans "Submitted Project Proposals" %}</h1>
+        <p class="text-secondary small mb-0">{% trans "Review graduation project proposals, similarity checks, and supervisor matching." %}</p>
+    </div>
+    <form method="get" class="d-flex gap-2">
+        <select name="status" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="{% trans 'Filter by status' %}">
+            <option value="">{% trans "All Statuses" %}</option>
+            {% for val, label in statuses %}
+                <option value="{{ val }}" {% if request.GET.status == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+<div class="card">
     <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead class="table-light">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead>
                 <tr>
-                    <th>Proposal Title</th>
-                    <th>Team & Leader</th>
-                    <th>Domain</th>
-                    <th>AI Similarity (UC-16)</th>
-                    <th>Status</th>
-                    <th class="text-end">Actions</th>
+                    <th>{% trans "Proposal Title" %}</th>
+                    <th>{% trans "Team & Leader" %}</th>
+                    <th>{% trans "Domain" %}</th>
+                    <th>{% trans "Similarity" %}</th>
+                    <th>{% trans "Status" %}</th>
+                    <th class="text-end">{% trans "Actions" %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -33,26 +38,46 @@
                     <td class="fw-semibold">{{ p.title }}</td>
                     <td>
                         <div>{{ p.team.name }}</div>
-                        <small class="text-muted">{{ p.team.leader.full_name }}</small>
+                        <small class="text-secondary">{{ p.team.leader.full_name }}</small>
                     </td>
-                    <td><span class="badge bg-light text-dark">{{ p.domain }}</span></td>
-                    <td>
+                    <td><span class="badge-soft badge-soft-neutral">{{ p.domain }}</span></td>
+                    <td class="tabular-nums">
                         {% if p.plagiarism_report %}
-                            <a href="{% url 'projects:plagiarism_report' p.proposal_id %}" class="badge {% if p.plagiarism_report.is_flagged %}bg-danger{% else %}bg-success{% endif %} text-decoration-none">
-                                {{ p.plagiarism_report.overall_similarity|floatformat:1 }}% Match
+                            <a href="{% url 'projects:plagiarism_report' p.proposal_id %}"
+                               class="badge-soft {% if p.plagiarism_report.is_flagged %}badge-soft-danger{% else %}badge-soft-success{% endif %}">
+                                {{ p.plagiarism_report.overall_similarity|floatformat:1 }}%
                             </a>
                         {% else %}
-                            <span class="text-muted small">Pending</span>
+                            <span class="text-secondary small">{% trans "Pending" %}</span>
                         {% endif %}
                     </td>
-                    <td><span class="badge bg-info text-dark">{{ p.get_status_display }}</span></td>
-                    <td class="text-end">
-                        <a href="{% url 'projects:review_proposal' p.proposal_id %}" class="btn btn-sm btn-primary">Review</a>
-                        <a href="{% url 'projects:supervisor_matching' p.proposal_id %}" class="btn btn-sm btn-outline-dark">AI Match</a>
+                    <td>
+                        <span class="badge-soft {% if p.status == 'APPROVED' %}badge-soft-success{% elif p.status == 'REVISION_REQUIRED' %}badge-soft-warning{% elif p.status == 'REJECTED' %}badge-soft-danger{% else %}badge-soft-info{% endif %}">
+                            {{ p.get_status_display }}
+                        </span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a href="{% url 'projects:review_proposal' p.proposal_id %}" class="btn btn-sm btn-primary">{% trans "Review" %}</a>
+                        {% if user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
+                            <a href="{% url 'projects:supervisor_matching' p.proposal_id %}" class="btn btn-sm btn-outline-secondary">{% trans "Match Supervisor" %}</a>
+                        {% endif %}
+                        {% if p.project %}
+                            {% if user.role == 'COORDINATOR' or user.role == 'ADMIN' or p.project.supervisor_id == user.user_id %}
+                                <a href="{% url 'projects:milestones_dashboard' p.project.project_id %}" class="btn btn-sm btn-outline-primary">{% trans "Milestones" %}</a>
+                                <a href="{% url 'projects:document_workspace' p.project.project_id %}" class="btn btn-sm btn-outline-primary">{% trans "Documents" %}</a>
+                            {% endif %}
+                        {% endif %}
                     </td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="6" class="text-center text-muted">No proposals found.</td></tr>
+                <tr>
+                    <td colspan="6">
+                        <div class="ms-empty-state">
+                            <i class="bi bi-inbox"></i>
+                            <div class="small">{% trans "No proposals found." %}</div>
+                        </div>
+                    </td>
+                </tr>
                 {% endfor %}
             </tbody>
         </table>

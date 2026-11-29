@@ -4,6 +4,7 @@ import uuid
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from django.core.exceptions import ValidationError
 from django.db.models import Sum
 
@@ -31,10 +32,10 @@ class SubmissionWindow(models.Model):
 
 class Team(models.Model):
     class Status(models.TextChoices):
-        FORMING = "FORMING", "Forming"
-        ACTIVE = "ACTIVE", "Active"
-        LOCKED = "LOCKED", "Locked"
-        ARCHIVED = "ARCHIVED", "Archived"
+        FORMING = "FORMING", _("Forming")
+        ACTIVE = "ACTIVE", _("Active")
+        LOCKED = "LOCKED", _("Locked")
+        ARCHIVED = "ARCHIVED", _("Archived")
 
     team_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=150, unique=True)
@@ -83,8 +84,8 @@ class Team(models.Model):
 
 class TeamMember(models.Model):
     class Status(models.TextChoices):
-        PENDING = "PENDING", "Pending Approval"
-        APPROVED = "APPROVED", "Approved"
+        PENDING = "PENDING", _("Pending Approval")
+        APPROVED = "APPROVED", _("Approved")
 
     team_member_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="memberships")
@@ -103,11 +104,11 @@ class TeamMember(models.Model):
 
 class Proposal(models.Model):
     class Status(models.TextChoices):
-        DRAFT = "DRAFT", "Draft"
-        PENDING_REVIEW = "PENDING_REVIEW", "Pending Review"
-        REVISION_REQUIRED = "REVISION_REQUIRED", "Request Revision"
-        APPROVED = "APPROVED", "Approved"
-        REJECTED = "REJECTED", "Rejected"
+        DRAFT = "DRAFT", _("Draft")
+        PENDING_REVIEW = "PENDING_REVIEW", _("Pending Review")
+        REVISION_REQUIRED = "REVISION_REQUIRED", _("Revision Required")
+        APPROVED = "APPROVED", _("Approved")
+        REJECTED = "REJECTED", _("Rejected")
 
     proposal_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="proposals")
@@ -192,11 +193,11 @@ class Notification(models.Model):
 
 class Project(models.Model):
     class Status(models.TextChoices):
-        DRAFT = "DRAFT", "Draft"
-        APPROVED = "APPROVED", "Approved"
-        IN_PROGRESS = "IN_PROGRESS", "In Progress"
-        COMPLETED = "COMPLETED", "Completed"
-        ARCHIVED = "ARCHIVED", "Archived"
+        DRAFT = "DRAFT", _("Draft")
+        APPROVED = "APPROVED", _("Approved")
+        IN_PROGRESS = "IN_PROGRESS", _("In Progress")
+        COMPLETED = "COMPLETED", _("Completed")
+        ARCHIVED = "ARCHIVED", _("Archived")
 
     project_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     proposal = models.OneToOneField(
@@ -222,10 +223,10 @@ class Project(models.Model):
 
 class Milestone(models.Model):
     class Status(models.TextChoices):
-        PENDING = "PENDING", "Pending"
-        IN_PROGRESS = "IN_PROGRESS", "In Progress"
-        COMPLETED = "COMPLETED", "Completed"
-        OVERDUE = "OVERDUE", "Overdue"
+        PENDING = "PENDING", _("Pending")
+        IN_PROGRESS = "IN_PROGRESS", _("In Progress")
+        COMPLETED = "COMPLETED", _("Completed")
+        OVERDUE = "OVERDUE", _("Overdue")
 
     milestone_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="milestones")
@@ -281,9 +282,9 @@ class Milestone(models.Model):
 
 class Task(models.Model):
     class Status(models.TextChoices):
-        TODO = "TODO", "To Do"
-        IN_PROGRESS = "IN_PROGRESS", "In Progress"
-        DONE = "DONE", "Done"
+        TODO = "TODO", _("To Do")
+        IN_PROGRESS = "IN_PROGRESS", _("In Progress")
+        DONE = "DONE", _("Done")
 
     task_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     milestone = models.ForeignKey(Milestone, on_delete=models.CASCADE, related_name="tasks")
@@ -311,10 +312,10 @@ class Task(models.Model):
 
 class Document(models.Model):
     class DocType(models.TextChoices):
-        PROPOSAL_DOC = "PROPOSAL_DOC", "Proposal Document"
-        CHAPTER_DRAFT = "CHAPTER_DRAFT", "Chapter Draft"
-        PROGRESS_REPORT = "PROGRESS_REPORT", "Progress Report"
-        FINAL_THESIS = "FINAL_THESIS", "Final Graduation Report"
+        PROPOSAL_DOC = "PROPOSAL_DOC", _("Proposal Document")
+        CHAPTER_DRAFT = "CHAPTER_DRAFT", _("Chapter Draft")
+        PROGRESS_REPORT = "PROGRESS_REPORT", _("Progress Report")
+        FINAL_THESIS = "FINAL_THESIS", _("Final Graduation Report")
 
     document_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     project = models.ForeignKey(
@@ -475,8 +476,8 @@ class SupervisorSuggestion(models.Model):
 
 class SupervisorAssignment(models.Model):
     class Status(models.TextChoices):
-        ASSIGNED = "ASSIGNED", "Assigned"
-        REASSIGNED = "REASSIGNED", "Reassigned"
+        ASSIGNED = "ASSIGNED", _("Assigned")
+        REASSIGNED = "REASSIGNED", _("Reassigned")
 
     assigned_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     project = models.ForeignKey(
@@ -571,10 +572,10 @@ class Defense(models.Model):
     status = models.CharField(
         max_length=30,
         choices=[
-            ("SCHEDULED", "Scheduled (مجدولة)"),
-            ("RESCHEDULED", "Rescheduled (أعيد جدولتها)"),
-            ("COMPLETED", "Completed (منتهية)"),
-            ("CANCELLED", "Cancelled (ملغاة)")
+            ("SCHEDULED", _("Scheduled")),
+            ("RESCHEDULED", _("Rescheduled")),
+            ("COMPLETED", _("Completed")),
+            ("CANCELLED", _("Cancelled"))
         ],
         default="SCHEDULED"
     )

@@ -1,18 +1,19 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}تسجيل طالب جديد | مشروعي — جامعة صنعاء{% endblock %}
+{% block title %}{% trans "Student Registration | Mashrooi — Sana'a University" %}{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center py-3">
     <div class="col-md-10 col-lg-7">
-        <div class="card rounded-1">
-            <div class="card-header su-header py-3">
-                <h1 class="h5 fw-bold mb-0">تسجيل حساب طالب</h1>
+        <div class="card">
+            <div class="card-header ms-card-header-brand py-3">
+                <h1 class="h5 fw-bold mb-0">{% trans "Register Student Account" %}</h1>
             </div>
 
             <div class="card-body p-4">
                 {% if form.non_field_errors %}
-                <div class="alert alert-danger small py-2 mb-3" role="alert">
+                <div class="alert ms-alert alert-danger py-2 mb-3" role="alert">
                     {% for error in form.non_field_errors %}
                     <div>{{ error }}</div>
                     {% endfor %}
@@ -24,21 +25,21 @@
 
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label small fw-semibold" for="{{ form.full_name.id_for_label }}">
-                                الاسم الكامل
+                            <label class="form-label" for="{{ form.full_name.id_for_label }}">
+                                {% trans "Full Name" %}
                             </label>
                             <input type="text" name="{{ form.full_name.name }}" id="{{ form.full_name.id_for_label }}"
                                 value="{{ form.full_name.value|default:'' }}"
                                 class="form-control {% if form.full_name.errors %}is-invalid{% endif %}"
-                                placeholder="الاسم الرباعي" required>
+                                placeholder="{% trans 'Full Name' %}" required>
                             {% if form.full_name.errors %}
                             <div class="invalid-feedback">{{ form.full_name.errors.0 }}</div>
                             {% endif %}
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label small fw-semibold" for="{{ form.email.id_for_label }}">
-                                البريد الإلكتروني الجامعي
+                            <label class="form-label" for="{{ form.email.id_for_label }}">
+                                {% trans "University Email" %}
                             </label>
                             <input type="email" name="{{ form.email.name }}" id="{{ form.email.id_for_label }}"
                                 value="{{ form.email.value|default:'' }}"
@@ -50,12 +51,12 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label small fw-semibold" for="{{ form.student_id.id_for_label }}">
-                                الرقم الجامعي
+                            <label class="form-label" for="{{ form.student_id.id_for_label }}">
+                                {% trans "Student ID" %}
                             </label>
                             <input type="text" name="{{ form.student_id.name }}" id="{{ form.student_id.id_for_label }}"
                                 value="{{ form.student_id.value|default:'' }}"
-                                class="form-control {% if form.student_id.errors %}is-invalid{% endif %}"
+                                class="form-control tabular-nums {% if form.student_id.errors %}is-invalid{% endif %}"
                                 placeholder="24160126" inputmode="numeric" required>
                             {% if form.student_id.errors %}
                             <div class="invalid-feedback">{{ form.student_id.errors.0 }}</div>
@@ -63,8 +64,8 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label small fw-semibold" for="{{ form.department.id_for_label }}">
-                                القسم العلمي
+                            <label class="form-label" for="{{ form.department.id_for_label }}">
+                                {% trans "Academic Department" %}
                             </label>
                             {{ form.department }}
                             {% if form.department.errors %}
@@ -73,12 +74,12 @@
                         </div>
 
                         <div class="col-12">
-                            <label class="form-label small fw-semibold" for="{{ form.phone.id_for_label }}">
-                                رقم الهاتف
+                            <label class="form-label" for="{{ form.phone.id_for_label }}">
+                                {% trans "Phone Number" %}
                             </label>
                             <input type="tel" name="{{ form.phone.name }}" id="{{ form.phone.id_for_label }}"
                                 value="{{ form.phone.value|default:'' }}"
-                                class="form-control {% if form.phone.errors %}is-invalid{% endif %}"
+                                class="form-control tabular-nums {% if form.phone.errors %}is-invalid{% endif %}"
                                 placeholder="77xxxxxxx">
                             {% if form.phone.errors %}
                             <div class="invalid-feedback">{{ form.phone.errors.0 }}</div>
@@ -86,8 +87,8 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label small fw-semibold" for="{{ form.password.id_for_label }}">
-                                كلمة المرور
+                            <label class="form-label" for="{{ form.password.id_for_label }}">
+                                {% trans "Password" %}
                             </label>
                             <div class="input-group">
                                 <input type="password" name="{{ form.password.name }}"
@@ -96,7 +97,7 @@
                                     placeholder="••••••••" autocomplete="new-password" required>
                                 <button type="button" class="btn btn-outline-secondary"
                                     onclick="togglePassword('{{ form.password.id_for_label }}', this)"
-                                    aria-label="إظهار كلمة المرور">
+                                    aria-label="{% trans 'Show password' %}">
                                     <i class="bi bi-eye"></i>
                                 </button>
                                 {% if form.password.errors %}
@@ -106,8 +107,8 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label small fw-semibold" for="{{ form.confirm_password.id_for_label }}">
-                                تأكيد كلمة المرور
+                            <label class="form-label" for="{{ form.confirm_password.id_for_label }}">
+                                {% trans "Confirm Password" %}
                             </label>
                             <div class="input-group">
                                 <input type="password" name="{{ form.confirm_password.name }}"
@@ -116,7 +117,7 @@
                                     placeholder="••••••••" autocomplete="new-password" required>
                                 <button type="button" class="btn btn-outline-secondary"
                                     onclick="togglePassword('{{ form.confirm_password.id_for_label }}', this)"
-                                    aria-label="إظهار تأكيد كلمة المرور">
+                                    aria-label="{% trans 'Show confirm password' %}">
                                     <i class="bi bi-eye"></i>
                                 </button>
                                 {% if form.confirm_password.errors %}
@@ -127,14 +128,14 @@
                     </div>
 
                     <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mt-4">
-                        إنشاء الحساب
+                        {% trans "Create Account" %}
                     </button>
                 </form>
             </div>
 
-            <div class="card-footer bg-white text-center py-3 small text-secondary">
-                لديك حساب بالفعل؟
-                <a href="{% url 'login' %}" class="fw-semibold text-decoration-none">تسجيل الدخول</a>
+            <div class="card-footer text-center py-3 small text-secondary">
+                {% trans "Already have an account?" %}
+                <a href="{% url 'login' %}" class="fw-semibold text-decoration-none">{% trans "Sign In" %}</a>
             </div>
         </div>
     </div>

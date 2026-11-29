@@ -1,3 +1,6 @@
+import logging
+from urllib.parse import urlsplit, urlunsplit
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
@@ -231,6 +234,61 @@ def profile_view(request):
     return render(request, "accounts/profile.html", {"form": form})
 
 
+logger = logging.getLogger(__name__)
+
+
+def _build_activation_url(request, activation_path: str) -> str:
+    """
+    Build an activation URL from settings.SITE_URL when configured, otherwise
+    from request.build_absolute_uri(), enforcing HTTPS in non-debug mode.
+    """
+    site_url = getattr(settings, "SITE_URL", "").strip().rstrip("/")
+    if site_url:
+        parsed_site = urlsplit(site_url)
+        scheme = "https" if not settings.DEBUG else (parsed_site.scheme or "http")
+        return urlunsplit((scheme, parsed_site.netloc, activation_path, "", ""))
+
+    url = request.build_absolute_uri(activation_path)
+    if not settings.DEBUG:
+        parts = urlsplit(url)
+        url = urlunsplit(("https", parts.netloc, parts.path, parts.query, ""))
+    return url
+
+
+def _send_staff_invitation_email(request, staff_user) -> bool:
+    """Send a single-use staff activation email without logging tokens."""
+    uid = urlsafe_base64_encode(force_bytes(staff_user.pk))
+    token = default_token_generator.make_token(staff_user)
+    activation_path = reverse(
+        "activate_staff",
+        kwargs={"uidb64": uid, "token": token},
+    )
+    activation_url = _build_activation_url(request, activation_path)
+
+    try:
+        send_mail(
+            subject="SGPMS - Staff Account Invitation",
+            message=(
+                f"Hello {staff_user.full_name},\n\n"
+                f"An account has been created for you as "
+                f"{staff_user.get_role_display()}.\n"
+                f"Click the link below to set your password and "
+                f"activate your account:\n{activation_url}"
+            ),
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[staff_user.email],
+            fail_silently=False,
+        )
+        return True
+    except Exception as exc:
+        logger.warning(
+            "Failed to send staff invitation email to %s: %s",
+            staff_user.email,
+            type(exc).__name__,
+        )
+        return False
+
+
 # ********************* Staff Invite *********************
 @role_required(User.Role.ADMIN)
 def staff_invite_view(request):
@@ -242,27 +300,7 @@ def staff_invite_view(request):
             staff_user.set_unusable_password()
             staff_user.save()
 
-            uid = urlsafe_base64_encode(force_bytes(staff_user.pk))
-            token = default_token_generator.make_token(staff_user)
-            activation_path = reverse(
-                "activate_staff",
-                kwargs={"uidb64": uid, "token": token},
-            )
-            activation_url = request.build_absolute_uri(activation_path)
-
-            send_mail(
-                subject="SGPMS - Staff Account Invitation",
-                message=(
-                    f"Hello {staff_user.full_name},\n\n"
-                    f"An account has been created for you as "
-                    f"{staff_user.get_role_display()}.\n"
-                    f"Click the link below to set your password and "
-                    f"activate your account:\n{activation_url}"
-                ),
-                from_email="admin@su.edu.ye",
-                recipient_list=[staff_user.email],
-                fail_silently=True,
-            )
+            email_sent = _send_staff_invitation_email(request, staff_user)
 
             log_audit(
                 user=request.user,
@@ -272,11 +310,18 @@ def staff_invite_view(request):
                 new_value=f"Role: {staff_user.role}, Email: {staff_user.email}",
                 request=request,
             )
-            messages.success(
-                request,
-                f"Staff account created with status 'Invited'. "
-                f"Activation link: {activation_url}",
-            )
+            if email_sent:
+                messages.success(
+                    request,
+                    f"Staff account created for {staff_user.email} with status 'Invited'. "
+                    "An activation email has been sent.",
+                )
+            else:
+                messages.warning(
+                    request,
+                    f"Staff account created for {staff_user.email} with status 'Invited', "
+                    "but the activation email could not be sent. Verify SMTP credentials.",
+                )
             return redirect("user_list")
     else:
         form = StaffInviteForm()
@@ -292,7 +337,14 @@ def activate_staff_account_view(request, uidb64, token):
     except (TypeError, ValueError, OverflowError, User.DoesNotExist):
         user = None
 
-    if user is not None and default_token_generator.check_token(user, token):
+    is_valid_invite = (
+        user is not None
+        and user.status == User.Status.INVITED
+        and not user.has_usable_password()
+        and default_token_generator.check_token(user, token)
+    )
+
+    if is_valid_invite:
         if request.method == "POST":
             form = SetPasswordForm(user, request.POST)
             if form.is_valid():
@@ -364,6 +416,29 @@ def user_update_or_delete_view(request, user_id):
     target_user = get_object_or_404(User, user_id=user_id)
 
     if request.method != "POST":
+        return redirect("user_list")
+
+    # *** Resend Invite ***
+    if "resend_invite" in request.POST:
+        if target_user.status != User.Status.INVITED or target_user.has_usable_password():
+            messages.error(request, "Only pending invited accounts can receive a new activation email.")
+            return redirect("user_list")
+
+        if _send_staff_invitation_email(request, target_user):
+            log_audit(
+                user=request.user,
+                action="STAFF_INVITE_RESENT",
+                entity_type="User",
+                entity_id=target_user.user_id,
+                new_value=f"Email: {target_user.email}",
+                request=request,
+            )
+            messages.success(request, f"Activation email resent to {target_user.email}.")
+        else:
+            messages.warning(
+                request,
+                f"Could not resend activation email to {target_user.email}. Verify SMTP credentials.",
+            )
         return redirect("user_list")
 
     # *** Delete ***

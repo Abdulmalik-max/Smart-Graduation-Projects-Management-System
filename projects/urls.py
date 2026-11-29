@@ -22,6 +22,9 @@ urlpatterns = [
     path("proposals/", views.proposal_list_view, name="proposal_list"),
     path("proposals/<uuid:proposal_id>/review/", views.review_proposal_view, name="review_proposal"),
 
+    # Role-Based Projects Workspace
+    path("projects/", views.project_list_view, name="project_list"),
+
     # Milestones and Task Tracking
     path(
         "<uuid:project_id>/milestones/",

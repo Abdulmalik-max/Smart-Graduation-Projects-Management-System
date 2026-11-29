@@ -19,7 +19,7 @@ Run with:
 """
 
 from django.core import mail
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from accounts.models import AuditLog, Department, User
@@ -361,6 +361,7 @@ class PasswordResetFlowTests(TestCase):
 
         # Test runner swaps in the locmem backend, so mail.outbox is populated.
         self.assertEqual(len(mail.outbox), 1)
+        self.client.logout()
         self.assertIn("u@su.edu.ye", mail.outbox[0].to)
         self.assertIn("/reset/", mail.outbox[0].body)
 
@@ -464,3 +465,111 @@ class StaffInviteTests(TestCase):
         self.assertEqual(
             User.objects.filter(role=User.Role.SUPERVISOR).count(), 2
         )
+
+    def test_invite_email_does_not_leak_token_to_flash_or_audit_and_uses_site_domain(self):
+        with override_settings(DEBUG=False, ALLOWED_HOSTS=["mashrooi.su.edu.ye", "testserver"], SITE_URL=""):
+            resp = self.client.post(
+                reverse("staff_invite"),
+                {
+                    "full_name": "Domain Sup",
+                    "email": "domainsup@su.edu.ye",
+                    "department": self.dept.pk,
+                    "role": User.Role.SUPERVISOR,
+                    "academic_degree": User.AcademicDegree.PHD,
+                    "expertise": "Security",
+                    "max_supervision_load": 5,
+                },
+                HTTP_HOST="mashrooi.su.edu.ye",
+                secure=True,
+                follow=True,
+            )
+        self.assertEqual(len(mail.outbox), 1)
+        self.client.logout()
+        self.assertEqual(mail.outbox[0].from_email, "aabdulmalek81@gmail.com")
+        body = mail.outbox[0].body
+        self.assertIn("https://mashrooi.su.edu.ye/staff/activate/", body)
+        self.assertNotIn("127.0.0.1", body)
+
+        # Flash message and audit log must not contain the activation URL/token
+        page_html = resp.content.decode()
+        self.assertNotIn("/staff/activate/", page_html)
+        audit = AuditLog.objects.filter(action="STAFF_ACCOUNT_INVITED").first()
+        self.assertIsNotNone(audit)
+        self.assertNotIn("/staff/activate/", audit.new_value)
+
+    def test_activation_token_is_single_use_and_respects_expiration(self):
+        with override_settings(ALLOWED_HOSTS=["mashrooi.su.edu.ye", "testserver"]):
+            self.client.post(
+                reverse("staff_invite"),
+                {
+                    "full_name": "One Time Sup",
+                    "email": "onetime@su.edu.ye",
+                    "department": self.dept.pk,
+                    "role": User.Role.SUPERVISOR,
+                    "academic_degree": User.AcademicDegree.PHD,
+                    "expertise": "AI",
+                    "max_supervision_load": 5,
+                },
+                HTTP_HOST="mashrooi.su.edu.ye",
+            )
+        self.assertEqual(len(mail.outbox), 1)
+        self.client.logout()
+        activation_url = [
+            line.strip()
+            for line in mail.outbox[0].body.splitlines()
+            if "/staff/activate/" in line
+        ][0]
+        from urllib.parse import urlsplit
+        activation_path = urlsplit(activation_url).path
+
+        # Expired token is rejected when timeout has elapsed
+        with override_settings(PASSWORD_RESET_TIMEOUT=-1):
+            expired_resp = self.client.get(activation_path)
+            self.assertContains(expired_resp, "invalid or has expired")
+
+        # Valid GET renders activation form
+        get_resp = self.client.get(activation_path)
+        self.assertEqual(get_resp.status_code, 200)
+        self.assertContains(get_resp, "Save & Activate Account")
+
+        # Valid POST activates account
+        post_resp = self.client.post(
+            activation_path,
+            {"new_password1": "StrongP@ssw0rd!", "new_password2": "StrongP@ssw0rd!"},
+        )
+        self.assertRedirects(post_resp, reverse("login"))
+        u = User.objects.get(email="onetime@su.edu.ye")
+        self.assertEqual(u.status, User.Status.ACTIVE)
+        self.assertTrue(u.has_usable_password())
+
+        # Reuse of the same token/link is strictly rejected
+        reuse_resp = self.client.get(activation_path)
+        self.assertContains(reuse_resp, "invalid or has expired")
+
+    def test_admin_can_resend_invite_to_invited_user_only(self):
+        invited = make_user(
+            "pending_staff@su.edu.ye",
+            role=User.Role.SUPERVISOR,
+            status=User.Status.INVITED,
+            password=None,
+        )
+        active = make_user("active_staff@su.edu.ye", role=User.Role.SUPERVISOR)
+
+        with override_settings(ALLOWED_HOSTS=["mashrooi.su.edu.ye", "testserver"]):
+            resp_ok = self.client.post(
+                reverse("user_modify", args=[invited.pk]),
+                {"resend_invite": "1"},
+                HTTP_HOST="mashrooi.su.edu.ye",
+            )
+            self.assertRedirects(resp_ok, reverse("user_list"))
+            self.assertEqual(len(mail.outbox), 1)
+            self.assertEqual(mail.outbox[0].to, ["pending_staff@su.edu.ye"])
+            self.assertIn("/staff/activate/", mail.outbox[0].body)
+
+            resp_active = self.client.post(
+                reverse("user_modify", args=[active.pk]),
+                {"resend_invite": "1"},
+                HTTP_HOST="mashrooi.su.edu.ye",
+            )
+            self.assertRedirects(resp_active, reverse("user_list"))
+            self.assertEqual(len(mail.outbox), 1)

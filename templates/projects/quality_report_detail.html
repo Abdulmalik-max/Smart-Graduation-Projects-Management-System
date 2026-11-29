@@ -1,42 +1,45 @@
 {% extends "base.html" %}
-{% block title %}Documentation Quality Report | Mashrooi{% endblock %}
+{% load i18n %}
+
+{% block title %}{% trans "Documentation Quality Report | Mashrooi" %}{% endblock %}
+
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-end ms-page-header gap-2">
     <div>
-        <h4 class="fw-bold mb-0">Automated Documentation Quality Evaluation (UC-17)</h4>
-        <p class="text-muted small mb-0">
-            Document: <strong>{{ doc_version.document.title }} (v{{ doc_version.version_number }})</strong>
+        <h1 class="h4 fw-bold text-primary mb-1">{% trans "Documentation Quality Evaluation" %}</h1>
+        <p class="text-secondary small mb-0 tabular-nums">
+            {% trans "Document:" %} <strong>{{ doc_version.document.title }} (v{{ doc_version.version_number }})</strong>
         </p>
     </div>
     <div class="d-flex gap-2">
         <a href="?recheck=1" class="btn btn-outline-primary btn-sm">
-            <i class="bi bi-arrow-repeat me-1"></i> Re-evaluate Template Compliance
+            <i class="bi bi-arrow-repeat me-1"></i>{% trans "Re-evaluate Compliance" %}
         </a>
-        <a href="{% url 'projects:document_workspace' doc_version.document.project.project_id %}" class="btn btn-secondary btn-sm">
-            Back to Workspace
+        <a href="{% url 'projects:document_workspace' doc_version.document.project.project_id %}" class="btn btn-outline-secondary btn-sm">
+            {% trans "Back to Workspace" %}
         </a>
     </div>
 </div>
 
 <!-- Score Banner -->
-<div class="card p-4 mb-4 border-start border-5 {% if report.is_compliant %}border-success{% else %}border-warning{% endif %}">
-    <div class="row align-items-center">
+<div class="card p-4 mb-4 {% if report.is_compliant %}ms-card-accent-success{% else %}ms-card-accent-warning{% endif %}">
+    <div class="row align-items-center g-3">
         <div class="col-md-8">
-            <span class="badge {% if report.is_compliant %}bg-success{% else %}bg-warning text-dark{% endif %} mb-2">
-                {% if report.is_compliant %}Meets College Template Standard{% else %}Revision Recommended{% endif %}
+            <span class="badge-soft {% if report.is_compliant %}badge-soft-success{% else %}badge-soft-warning{% endif %} mb-2">
+                {% if report.is_compliant %}{% trans "Meets College Template Standard" %}{% else %}{% trans "Revision Recommended" %}{% endif %}
             </span>
-            <h5 class="fw-bold mb-1">Actionable Revision Feedback</h5>
-            <ul class="small mb-0">
+            <h2 class="h6 fw-bold mb-2">{% trans "Actionable Revision Feedback" %}</h2>
+            <ul class="small text-secondary mb-0 ps-3">
                 {% for item in report.feedback_summary %}
-                    <li>{{ item }}</li>
+                    <li class="mb-1">{{ item }}</li>
                 {% endfor %}
             </ul>
         </div>
-        <div class="col-md-4 text-md-end mt-3 mt-md-0">
-            <div class="display-4 fw-bold {% if report.is_compliant %}text-success{% else %}text-warning{% endif %}">
+        <div class="col-md-4 text-md-end">
+            <div class="display-5 fw-bold tabular-nums {% if report.is_compliant %}text-success{% else %}text-warning{% endif %}">
                 {{ report.quality_score|floatformat:1 }}%
             </div>
-            <div class="small text-muted">Template Quality Score</div>
+            <div class="small text-secondary">{% trans "Template Quality Score" %}</div>
         </div>
     </div>
 </div>
@@ -44,42 +47,50 @@
 <div class="row g-4">
     <!-- Required Front-Matter & Chapter Sections Checklist -->
     <div class="col-md-6">
-        <div class="card p-4 h-100">
-            <h6 class="fw-bold mb-3">Required College Template Sections (60%)</h6>
-            <ul class="list-group list-group-flush">
-                {% for item in report.section_checks %}
-                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                    <span class="small">{{ item.section }}</span>
-                    {% if item.present %}
-                        <span class="badge bg-success"><i class="bi bi-check-lg"></i> Present</span>
-                    {% else %}
-                        <span class="badge bg-danger"><i class="bi bi-x-lg"></i> Missing</span>
-                    {% endif %}
-                </li>
-                {% endfor %}
-            </ul>
+        <div class="card h-100">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Required Template Sections (60%)" %}</h2>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    {% for item in report.section_checks %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span class="small">{{ item.section }}</span>
+                        {% if item.present %}
+                            <span class="badge-soft badge-soft-success"><i class="bi bi-check-lg"></i>{% trans "Present" %}</span>
+                        {% else %}
+                            <span class="badge-soft badge-soft-danger"><i class="bi bi-x-lg"></i>{% trans "Missing" %}</span>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
         </div>
     </div>
 
     <!-- Structural & Formatting Compliance -->
     <div class="col-md-6">
-        <div class="card p-4 h-100">
-            <h6 class="fw-bold mb-3">Formatting & Structural Compliance (40%)</h6>
-            <ul class="list-group list-group-flush">
-                {% for fmt in report.formatting_checks %}
-                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                    <div>
-                        <div class="small fw-semibold">{{ fmt.criterion }}</div>
-                        <small class="text-muted">{{ fmt.detail }}</small>
-                    </div>
-                    {% if fmt.passed %}
-                        <span class="badge bg-success">Passed</span>
-                    {% else %}
-                        <span class="badge bg-warning text-dark">Needs Fix</span>
-                    {% endif %}
-                </li>
-                {% endfor %}
-            </ul>
+        <div class="card h-100">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Formatting & Structural Compliance (40%)" %}</h2>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    {% for fmt in report.formatting_checks %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-2 px-0">
+                        <div>
+                            <div class="small fw-semibold">{{ fmt.criterion }}</div>
+                            <small class="text-secondary">{{ fmt.detail }}</small>
+                        </div>
+                        {% if fmt.passed %}
+                            <span class="badge-soft badge-soft-success">{% trans "Passed" %}</span>
+                        {% else %}
+                            <span class="badge-soft badge-soft-warning">{% trans "Needs Fix" %}</span>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
         </div>
     </div>
 </div>

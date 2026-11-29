@@ -1,39 +1,42 @@
 {% extends "base.html" %}
-{% block title %}إدارة المستخدمين | مشروعي — جامعة صنعاء{% endblock %}
+{% load i18n %}
+
+{% block title %}{% trans "User Management | Mashrooi — Sana'a University" %}{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-end border-bottom pb-3 mb-4 gap-2">
+{% trans "Are you sure you want to permanently delete this user?" as delete_confirm_msg %}
+<div class="d-flex flex-wrap justify-content-between align-items-end ms-page-header gap-2">
     <div>
-        <h1 class="h4 fw-bold text-primary mb-1">إدارة المستخدمين</h1>
-        <p class="text-secondary small mb-0">تعديل صلاحيات وحالات الطلاب والكادر الأكاديمي.</p>
+        <h1 class="h4 fw-bold text-primary mb-1">{% trans "User Management" %}</h1>
+        <p class="text-secondary small mb-0">{% trans "Manage roles and account statuses for students and academic staff." %}</p>
     </div>
     <div class="d-flex gap-2">
         {% if request.GET.q or request.GET.role or request.GET.status %}
-            <a href="{% url 'user_list' %}" class="btn btn-outline-secondary btn-sm">إعادة ضبط</a>
+            <a href="{% url 'user_list' %}" class="btn btn-outline-secondary btn-sm">{% trans "Reset" %}</a>
         {% endif %}
         <a href="{% url 'staff_invite' %}" class="btn btn-primary btn-sm px-3">
-            <i class="bi bi-person-plus me-1"></i>دعوة كادر أكاديمي
+            <i class="bi bi-person-plus me-1"></i>{% trans "Invite Academic Staff" %}
         </a>
     </div>
 </div>
 
 <!-- Filter Bar -->
-<div class="card rounded-1 mb-4">
+<div class="card mb-4">
     <div class="card-body py-3">
         <form method="get" class="row g-2 align-items-end">
             <div class="col-md-5">
-                <label class="form-label small fw-semibold mb-1" for="filterQuery">بحث</label>
+                <label class="form-label mb-1" for="filterQuery">{% trans "Search" %}</label>
                 <input type="text"
                        id="filterQuery"
                        name="q"
                        value="{{ request.GET.q }}"
                        class="form-control form-control-sm"
-                       placeholder="الاسم، البريد الإلكتروني، أو الرقم الجامعي...">
+                       placeholder="{% trans 'Name, email, or student ID...' %}">
             </div>
             <div class="col-md-3">
-                <label class="form-label small fw-semibold mb-1" for="filterRole">الدور</label>
+                <label class="form-label mb-1" for="filterRole">{% trans "Role" %}</label>
                 <select id="filterRole" name="role" class="form-select form-select-sm">
-                    <option value="">جميع الأدوار</option>
+                    <option value="">{% trans "All Roles" %}</option>
                     {% for val, label in roles %}
                         {% if request.GET.role == val %}
                             <option value="{{ val }}" selected>{{ label }}</option>
@@ -44,9 +47,9 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <label class="form-label small fw-semibold mb-1" for="filterStatus">الحالة</label>
+                <label class="form-label mb-1" for="filterStatus">{% trans "Status" %}</label>
                 <select id="filterStatus" name="status" class="form-select form-select-sm">
-                    <option value="">جميع الحالات</option>
+                    <option value="">{% trans "All Statuses" %}</option>
                     {% for val, label in statuses %}
                         {% if request.GET.status == val %}
                             <option value="{{ val }}" selected>{{ label }}</option>
@@ -57,23 +60,23 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <button type="submit" class="btn btn-primary btn-sm w-100">تصفية</button>
+                <button type="submit" class="btn btn-primary btn-sm w-100">{% trans "Filter" %}</button>
             </div>
         </form>
     </div>
 </div>
 
 <!-- Users Table -->
-<div class="card rounded-1">
+<div class="card">
     <div class="table-responsive">
-        <table class="table table-sm table-bordered table-hover align-middle mb-0 small">
-            <thead class="table-light">
+        <table class="table table-sm table-hover align-middle mb-0 small">
+            <thead>
                 <tr>
-                    <th>الاسم الكامل</th>
-                    <th>البريد الإلكتروني / الرقم الجامعي</th>
-                    <th class="text-nowrap">الدور</th>
-                    <th class="text-nowrap">الحالة</th>
-                    <th class="text-end text-nowrap">الإجراءات</th>
+                    <th>{% trans "Full Name" %}</th>
+                    <th>{% trans "Email / Student ID" %}</th>
+                    <th class="text-nowrap">{% trans "Role" %}</th>
+                    <th class="text-nowrap">{% trans "Status" %}</th>
+                    <th class="text-end text-nowrap">{% trans "Actions" %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -85,19 +88,19 @@
                                form="userForm-{{ u.user_id }}"
                                value="{{ u.full_name }}"
                                class="form-control form-control-sm"
-                               aria-label="الاسم الكامل">
+                               aria-label="{% trans 'Full Name' %}">
                     </td>
                     <td>
                         <div class="fw-semibold">{{ u.email }}</div>
                         {% if u.student_id %}
-                            <div class="text-secondary font-monospace">{{ u.student_id }}</div>
+                            <div class="text-secondary font-monospace tabular-nums">{{ u.student_id }}</div>
                         {% endif %}
                     </td>
                     <td>
                         <select name="role"
                                 form="userForm-{{ u.user_id }}"
                                 class="form-select form-select-sm"
-                                aria-label="الدور">
+                                aria-label="{% trans 'Role' %}">
                             {% for val, label in roles %}
                                 {% if u.role == val %}
                                     <option value="{{ val }}" selected>{{ label }}</option>
@@ -111,7 +114,7 @@
                         <select name="status"
                                 form="userForm-{{ u.user_id }}"
                                 class="form-select form-select-sm"
-                                aria-label="الحالة">
+                                aria-label="{% trans 'Status' %}">
                             {% for val, label in statuses %}
                                 {% if u.status == val %}
                                     <option value="{{ val }}" selected>{{ label }}</option>
@@ -127,12 +130,22 @@
                             <input type="hidden" name="department" value="{{ u.department.pk|default:'' }}">
                             <input type="hidden" name="academic_degree" value="{{ u.academic_degree }}">
                             <input type="hidden" name="max_supervision_load" value="{{ u.max_supervision_load }}">
-                            <button type="submit" class="btn btn-outline-primary btn-sm">حفظ</button>
+                            <button type="submit" class="btn btn-outline-primary btn-sm">{% trans "Save" %}</button>
+                            {% if u.status == 'INVITED' %}
+                            <button type="submit"
+                                    name="resend_invite"
+                                    class="btn btn-outline-secondary btn-sm"
+                                    title="{% trans 'Resend invitation' %}"
+                                    aria-label="{% trans 'Resend invitation' %}">
+                                <i class="bi bi-envelope"></i>
+                            </button>
+                            {% endif %}
                             <button type="submit"
                                     name="delete_user"
                                     class="btn btn-outline-danger btn-sm"
-                                    onclick="return confirm('هل أنت متأكد من حذف هذا المستخدم نهائياً؟');"
-                                    title="حذف المستخدم">
+                                    onclick="return confirm('{{ delete_confirm_msg|escapejs }}');"
+                                    title="{% trans 'Delete user' %}"
+                                    aria-label="{% trans 'Delete user' %}">
                                 <i class="bi bi-trash"></i>
                             </button>
                         </form>
@@ -140,8 +153,11 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="5" class="text-center text-secondary py-4">
-                        لا توجد حسابات مطابقة لمعايير البحث.
+                    <td colspan="5">
+                        <div class="ms-empty-state">
+                            <i class="bi bi-people"></i>
+                            <div class="small">{% trans "No accounts match the current search criteria." %}</div>
+                        </div>
                     </td>
                 </tr>
                 {% endfor %}

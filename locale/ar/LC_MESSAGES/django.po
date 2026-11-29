@@ -1,0 +1,1385 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Mashrooi 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-29 02:15+0300\n"
+"PO-Revision-Date: 2026-11-29 02:15+0300\n"
+"Last-Translator: Mashrooi Team\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+msgid "01 Nov"
+msgstr "01 نوفمبر"
+
+msgid "1. Proposal Submission"
+msgstr "1. تقديم المقترح"
+
+msgid "15 Dec"
+msgstr "15 ديسمبر"
+
+msgid "15 Oct"
+msgstr "15 أكتوبر"
+
+msgid "2. Supervisor Assignment"
+msgstr "2. إسناد الإشراف"
+
+msgid "20 Jan"
+msgstr "20 يناير"
+
+msgid "3. Midterm Review"
+msgstr "3. التقييم النصفي"
+
+msgid "4. Final Defense"
+msgstr "4. المناقشة النهائية"
+
+msgid "6 Academic Departments"
+msgstr "6 أقسام علمية"
+
+msgid "Abstract"
+msgstr "الملخص"
+
+msgid "Abstract & Scope"
+msgstr "الملخص والنطاق"
+
+msgid "Academic Degree"
+msgstr "الدرجة العلمية"
+
+msgid "Academic Department"
+msgstr "القسم العلمي"
+
+msgid "Academic Departments"
+msgstr "الأقسام العلمية"
+
+msgid "Academic Integrity & Originality Policy"
+msgstr "سياسة الأمانة العلمية وفحص الأصالة"
+
+msgid "Academic Role"
+msgstr "الصفة الأكاديمية"
+
+msgid "Academic Staff & Student Sign In"
+msgstr "دخول الكادر الأكاديمي والطلاب"
+
+msgid "Academic Supervisor"
+msgstr "المشرف الأكاديمي"
+
+msgid "Academic Year"
+msgstr "العام الجامعي"
+
+msgid "Academic Year 2026 / 2027"
+msgstr "العام الجامعي 2026 / 2027"
+
+msgid "Acceptable Originality"
+msgstr "أصالة مقبولة"
+
+msgid "Account Details"
+msgstr "بيانات الحساب"
+
+msgid "Action"
+msgstr "الإجراء"
+
+msgid "Action Type"
+msgstr "نوع العملية"
+
+msgid "Actionable Revision Feedback"
+msgstr "ملاحظات المراجعة المطلوبة"
+
+msgid "Actions"
+msgstr "الإجراءات"
+
+msgid "Activate Account"
+msgstr "تفعيل الحساب"
+
+msgid "Activate Staff Account | Mashrooi — Sana'a University"
+msgstr "تفعيل حساب الكادر | مشروعي — جامعة صنعاء"
+
+msgid "Active"
+msgstr "نشط"
+
+msgid "Active Load / Max Capacity"
+msgstr "النصاب الحالي / الحد الأقصى"
+
+msgid "Active Members:"
+msgstr "الأعضاء المعتمدون:"
+
+msgid "Activity & Audit Log"
+msgstr "سجل العمليات والتدقيق"
+
+msgid "Add Member Directly"
+msgstr "إضافة عضو مباشرة"
+
+msgid "Add Project Milestone"
+msgstr "إضافة مرحلة للمشروع"
+
+msgid "Add Student to Team"
+msgstr "إضافة طالب إلى الفريق"
+
+msgid "Add Task to Milestone"
+msgstr "إضافة مهمة إلى المرحلة"
+
+msgid "Add feedback comment..."
+msgstr "أضف تعليقاً أو ملاحظة..."
+
+msgid "Administrator"
+msgstr "مدير النظام"
+
+msgid "All Roles"
+msgstr "جميع الأدوار"
+
+msgid "All Statuses"
+msgstr "جميع الحالات"
+
+msgid "Already have an account?"
+msgstr "لديك حساب بالفعل؟"
+
+msgid "Analytics"
+msgstr "التحليلات والأرشيف"
+
+msgid "Announcement of department approvals and supervisor assignments."
+msgstr "إعلان موافقة مجالس الأقسام وتثبيت المشرفين."
+
+msgid "Approve"
+msgstr "اعتماد"
+
+msgid "Approve Proposal"
+msgstr "اعتماد المقترح"
+
+msgid "Approved"
+msgstr "معتمد"
+
+msgid "Approving Authority"
+msgstr "الجهة المعتمدة"
+
+msgid "Arabic"
+msgstr "العربية"
+
+msgid "Archived"
+msgstr "مؤرشف"
+
+msgid "Are you sure you want to permanently delete this user?"
+msgstr "هل أنت متأكد من حذف هذا المستخدم نهائياً؟"
+
+msgid "Artificial Intelligence"
+msgstr "الذكاء الاصطناعي"
+
+msgid "Artificial Intelligence & Data Science"
+msgstr "الذكاء الاصطناعي وعلم البيانات"
+
+msgid "Artificial Intelligence (AI)"
+msgstr "الذكاء الاصطناعي (AI)"
+
+msgid "Assign academic supervisors based on specialization and supervision load, and begin periodic follow-ups."
+msgstr "توزيع المشرفين وفق التخصص ونصاب الإشراف المعتمد، وبدء اللقاءات الدورية."
+
+msgid "Assign or reassign any active supervisor directly if manual adjustment is required."
+msgstr "يمكنك تعيين أو إعادة تعيين أي مشرف نشط مباشرة عند الحاجة للتعديل اليدوي."
+
+msgid "Assigned"
+msgstr "مُسند"
+
+msgid "Assigned Supervisor:"
+msgstr "المشرف المعتمد:"
+
+msgid "Assigned To"
+msgstr "مُسند إلى"
+
+msgid "Audit Log"
+msgstr "سجل العمليات"
+
+msgid "Audit Log | Mashrooi — Sana'a University"
+msgstr "سجل العمليات | مشروعي — جامعة صنعاء"
+
+msgid "Available Teams"
+msgstr "الفرق المتاحة"
+
+msgid "Back to Milestones"
+msgstr "العودة إلى المراحل"
+
+msgid "Back to Proposals"
+msgstr "العودة إلى المقترحات"
+
+msgid "Back to Sign In"
+msgstr "العودة إلى تسجيل الدخول"
+
+msgid "Back to Workspace"
+msgstr "العودة إلى مساحة العمل"
+
+msgid "Brief overview of your team's focus area..."
+msgstr "نبذة موجزة عن مجال تركيز الفريق..."
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Cancelled"
+msgstr "ملغاة"
+
+msgid "Capacity Free"
+msgstr "سعة متاحة"
+
+msgid "Chapter Draft"
+msgstr "مسودة فصل"
+
+msgid "Check Conflicts & Confirm Schedule"
+msgstr "فحص التعارضات وتأكيد الموعد"
+
+msgid "Check Your Email"
+msgstr "تحقق من بريدك الإلكتروني"
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Comma-separated research domains/keywords"
+msgstr "مجالات البحث والكلمات المفتاحية مفصولة بفواصل"
+
+msgid "Comment"
+msgstr "التعليق"
+
+msgid "Committee Member"
+msgstr "عضو لجنة مناقشة"
+
+msgid "Committee Members (2–3 required)"
+msgstr "أعضاء لجنة المناقشة (2 إلى 3 أعضاء)"
+
+msgid "Completed"
+msgstr "مكتمل"
+
+msgid "Completed Date"
+msgstr "تاريخ الإنجاز"
+
+msgid "Composite Score"
+msgstr "الدرجة المركبة"
+
+msgid "Computer Science"
+msgstr "علوم الحاسوب"
+
+msgid "Computer Science (CS)"
+msgstr "علوم الحاسوب (CS)"
+
+msgid "Conceptual or topic similarity detected without verbatim sentence overlap."
+msgstr "تم رصد تشابه مفاهيمي أو موضوعي دون تطابق حرفي في الجمل."
+
+msgid "Conference Hall A"
+msgstr "قاعة المؤتمرات أ"
+
+msgid "Confirm"
+msgstr "تأكيد"
+
+msgid "Confirm Password"
+msgstr "تأكيد كلمة المرور"
+
+msgid "Coordinator"
+msgstr "منسق القسم"
+
+msgid "Coordinator Analytics & Archive"
+msgstr "تحليلات المنسق والأرشيف الرقمي"
+
+msgid "Coordinator Analytics & Archive | Mashrooi"
+msgstr "تحليلات المنسق والأرشيف | مشروعي"
+
+msgid "Core Requirements & Deliverables"
+msgstr "المتطلبات والمخرجات الأساسية"
+
+msgid "Create Account"
+msgstr "إنشاء الحساب"
+
+msgid "Create New Document"
+msgstr "إنشاء وثيقة جديدة"
+
+msgid "Create Student Account"
+msgstr "إنشاء حساب طالب"
+
+msgid "Create Task"
+msgstr "إنشاء المهمة"
+
+msgid "Create Team"
+msgstr "إنشاء الفريق"
+
+msgid "Create a New Team"
+msgstr "إنشاء فريق جديد"
+
+msgid "Create a new graduation project team or join an existing one."
+msgstr "أنشئ فريق مشروع تخرج جديداً أو انضم إلى فريق قائم."
+
+msgid "Create a team to receive a unique invitation code and become the Team Leader."
+msgstr "أنشئ فريقاً للحصول على رمز دعوة خاص وتولي قيادة الفريق."
+
+msgid "Current Academic Cycle"
+msgstr "الدورة الأكاديمية الحالية"
+
+msgid "Cybersecurity"
+msgstr "الأمن السيبراني"
+
+msgid "Cybersecurity & Networks"
+msgstr "الأمن السيبراني والشبكات"
+
+msgid "Cybersecurity (CYS)"
+msgstr "الأمن السيبراني (CYS)"
+
+msgid "Dashboard"
+msgstr "لوحة التحكم"
+
+msgid "Data Science"
+msgstr "علم البيانات"
+
+msgid "Data Science (DS)"
+msgstr "علم البيانات (DS)"
+
+msgid "Date & Time"
+msgstr "التاريخ والوقت"
+
+msgid "Date:"
+msgstr "التاريخ:"
+
+msgid "Deadline for submitting proposal drafts through the portal."
+msgstr "آخر موعد لرفع مسودات المقترحات عبر البوابة."
+
+msgid "Dear user of the Mashrooi Portal — Sana'a University (Faculty of Computer & Information Technology),"
+msgstr "السادة مستخدمي بوابة مشروعي — جامعة صنعاء (كلية الحاسوب وتكنولوجيا المعلومات)،"
+
+msgid "Defense Date"
+msgstr "تاريخ المناقشة"
+
+msgid "Defense Scheduling"
+msgstr "جدولة المناقشة"
+
+msgid "Defense Time"
+msgstr "وقت المناقشة"
+
+msgid "Defense sessions before examination committees and archiving."
+msgstr "المناقشة أمام اللجان العلمية والأرشفة."
+
+msgid "Delete user"
+msgstr "حذف المستخدم"
+
+msgid "Deliverables expected..."
+msgstr "المخرجات المطلوبة..."
+
+msgid "Department"
+msgstr "القسم"
+
+msgid "Department Coordinator"
+msgstr "منسق القسم"
+
+msgid "Department Council"
+msgstr "مجلس القسم"
+
+msgid "Departments"
+msgstr "الأقسام"
+
+msgid "Describe what was added or fixed in this version..."
+msgstr "وضح ما تم إضافته أو تعديله في هذا الإصدار..."
+
+msgid "Description"
+msgstr "الوصف"
+
+msgid "Designate as Team Leader"
+msgstr "تعيين كقائد للفريق"
+
+msgid "Detailed feedback..."
+msgstr "ملاحظات وتوصيات تفصيلية..."
+
+msgid "Digital Project Archive"
+msgstr "الأرشيف الرقمي للمشاريع"
+
+msgid "Document File (.docx or .pdf)"
+msgstr "ملف الوثيقة (.docx أو .pdf)"
+
+msgid "Document Type"
+msgstr "نوع الوثيقة"
+
+msgid "Document Version Control & Feedback"
+msgstr "إدارة إصدارات الوثائق والملاحظات"
+
+msgid "Document Workspace"
+msgstr "مساحة عمل الوثائق"
+
+msgid "Document Workspace & Feedback | Mashrooi"
+msgstr "مساحة عمل الوثائق والملاحظات | مشروعي"
+
+msgid "Document:"
+msgstr "الوثيقة:"
+
+msgid "Documentation Quality Evaluation"
+msgstr "تقييم جودة التوثيق"
+
+msgid "Documentation Quality Report | Mashrooi"
+msgstr "تقرير جودة التوثيق | مشروعي"
+
+msgid "Domain"
+msgstr "المجال"
+
+msgid "Domain:"
+msgstr "المجال:"
+
+msgid "Done"
+msgstr "منجز"
+
+msgid "Download"
+msgstr "تنزيل"
+
+msgid "Draft"
+msgstr "مسودة"
+
+msgid "Due Date"
+msgstr "تاريخ الاستحقاق"
+
+msgid "Due date cannot be in the past."
+msgstr "لا يمكن أن يكون تاريخ الاستحقاق في الماضي."
+
+msgid "Due:"
+msgstr "الاستحقاق:"
+
+msgid "Email / Student ID"
+msgstr "البريد الإلكتروني / الرقم الجامعي"
+
+msgid "Email Address"
+msgstr "البريد الإلكتروني"
+
+msgid "Email or full name..."
+msgstr "البريد الإلكتروني أو الاسم..."
+
+msgid "English"
+msgstr "English"
+
+msgid "Enter the full graduation project title"
+msgstr "أدخل العنوان الكامل لمشروع التخرج"
+
+msgid "Enter the invitation code shared by your Team Leader."
+msgstr "أدخل رمز الدعوة الذي شاركه معك قائد الفريق."
+
+msgid "Enter your registered email address to receive a password reset link."
+msgstr "أدخل بريدك الإلكتروني المسجل لإرسال رابط إعادة تعيين كلمة المرور."
+
+msgid "Entity"
+msgstr "الكيان"
+
+msgid "Evaluation Comments & Recommendations"
+msgstr "ملاحظات وتوصيات التقييم"
+
+msgid "Evaluator:"
+msgstr "المُقيّم:"
+
+msgid "Examination Committee"
+msgstr "لجنة التحكيم"
+
+msgid "Expertise"
+msgstr "مجالات الخبرة"
+
+msgid "Expertise Domains"
+msgstr "مجالات التخصص"
+
+msgid "Faculty Academic Departments"
+msgstr "الأقسام العلمية بالكلية"
+
+msgid "Faculty IT & Student Affairs Unit"
+msgstr "وحدة تكنولوجيا المعلومات وشؤون الطلاب بالكلية"
+
+msgid "Faculty of Computer & Information Technology"
+msgstr "كلية الحاسوب وتكنولوجيا المعلومات"
+
+msgid "Feedback & Review Notes"
+msgstr "ملاحظات المراجعة"
+
+#, python-format
+msgid "File '%(name)s' exceeds the %(size)sMB size limit."
+msgstr "يتجاوز الملف '%(name)s' الحد الأقصى للحجم (%(size)s ميجابايت)."
+
+#, python-format
+msgid "File size exceeds the %(size)sMB limit."
+msgstr "يتجاوز حجم الملف الحد الأقصى (%(size)s ميجابايت)."
+
+msgid "File type not allowed. Upload a .docx or .pdf file."
+msgstr "نوع الملف غير مسموح به. يرجى رفع ملف .docx أو .pdf."
+
+msgid "Filter"
+msgstr "تصفية"
+
+msgid "Filter by status"
+msgstr "تصفية حسب الحالة"
+
+msgid "Final Defenses"
+msgstr "المناقشات النهائية"
+
+msgid "Final Graduation Report"
+msgstr "التقرير النهائي للتخرج"
+
+msgid "Forgot password?"
+msgstr "نسيت كلمة المرور؟"
+
+msgid "Form the project team and submit the proposal document (problem statement, objectives, scope, and technologies)."
+msgstr "تشكيل الفريق وتقديم وثيقة المقترح (المشكلة، الأهداف، النطاق، والتقنيات)."
+
+msgid "Formatting & Structural Compliance (40%)"
+msgstr "الالتزام بالتنسيق والهيكلية (40%)"
+
+msgid "Forming"
+msgstr "قيد التكوين"
+
+msgid "Full Name"
+msgstr "الاسم الكامل"
+
+msgid "Full Report"
+msgstr "التقرير الكامل"
+
+msgid "General CS/IS"
+msgstr "تخصص عام في الحاسوب ونظم المعلومات"
+
+msgid "Go to Sign In"
+msgstr "الانتقال إلى تسجيل الدخول"
+
+msgid "Graduation Project Academic Workflow"
+msgstr "المسار الأكاديمي لمشروع التخرج"
+
+msgid "Graduation Project Proposal Guide"
+msgstr "دليل إعداد مقترح مشروع التخرج"
+
+msgid "Graduation Projects Portal"
+msgstr "بوابة مشاريع التخرج الأكاديمية"
+
+msgid "Graduation Projects Portal Administration — Sana'a University"
+msgstr "إدارة بوابة مشاريع التخرج — جامعة صنعاء"
+
+msgid "High Similarity Flagged for Review"
+msgstr "تشابه مرتفع يتطلب مراجعة يدوية"
+
+msgid "Highest Match Against Archived Projects"
+msgstr "أعلى نسبة تطابق مع المشاريع المؤرشفة"
+
+msgid "Home"
+msgstr "الرئيسية"
+
+msgid "Home | Graduation Projects Portal — Sana'a University"
+msgstr "الرئيسية | بوابة مشاريع التخرج — جامعة صنعاء"
+
+msgid "IP Address"
+msgstr "عنوان IP"
+
+msgid "If the email address you entered is registered in the system, a password reset link has been sent to your inbox."
+msgstr "إذا كان البريد المدخل مسجلاً في النظام، فقد تم إرسال رابط إعادة تعيين كلمة المرور إلى صندوق الوارد."
+
+msgid "If you did not request a password reset, you can safely ignore this message."
+msgstr "إذا لم تطلب إعادة تعيين كلمة المرور، يمكنك تجاهل هذه الرسالة."
+
+msgid "In Progress"
+msgstr "قيد التنفيذ"
+
+msgid "Information Systems"
+msgstr "نظم المعلومات"
+
+msgid "Information Systems & ERP"
+msgstr "نظم المعلومات وتخطيط الموارد"
+
+msgid "Information Systems (IS)"
+msgstr "نظم المعلومات (IS)"
+
+msgid "Information Technology"
+msgstr "تكنولوجيا المعلومات"
+
+msgid "Information Technology (IT)"
+msgstr "تكنولوجيا المعلومات (IT)"
+
+msgid "Internet of Things (IoT) & Embedded Systems"
+msgstr "إنترنت الأشياء والأنظمة المدمجة"
+
+msgid "Invite Academic Staff"
+msgstr "دعوة كادر أكاديمي"
+
+msgid "Invite Academic Staff Member"
+msgstr "دعوة عضو كادر أكاديمي"
+
+msgid "Invite Academic Staff | Mashrooi — Sana'a University"
+msgstr "دعوة كادر أكاديمي | مشروعي — جامعة صنعاء"
+
+msgid "Invite Staff"
+msgstr "دعوة كادر"
+
+msgid "Invited"
+msgstr "مدعو"
+
+msgid "Join"
+msgstr "انضمام"
+
+msgid "Join Team with Code"
+msgstr "الانضمام إلى فريق برمز الدعوة"
+
+msgid "Lab 3 — Computer Science Faculty"
+msgstr "معمل 3 — قسم علوم الحاسوب"
+
+msgid "Lab 4 — Information Technology Faculty"
+msgstr "معمل 4 — قسم تكنولوجيا المعلومات"
+
+msgid "Leader:"
+msgstr "القائد:"
+
+msgid "Lexical:"
+msgstr "التطابق النصي:"
+
+msgid "Linked Milestone (Optional)"
+msgstr "المرحلة المرتبطة (اختياري)"
+
+msgid "Locked"
+msgstr "مقفل"
+
+msgid "Make Leader"
+msgstr "تعيين قائداً"
+
+msgid "Manage"
+msgstr "إدارة"
+
+msgid "Manage roles and account statuses for students and academic staff."
+msgstr "تعديل صلاحيات وحالات الطلاب والكادر الأكاديمي."
+
+msgid "Manual Coordinator Override"
+msgstr "التعيين اليدوي من المنسق"
+
+msgid "Mashrooi"
+msgstr "مشروعي"
+
+msgid "Mashrooi Academic Portal"
+msgstr "بوابة مشروعي الأكاديمية"
+
+msgid "Mashrooi | Graduation Projects Portal — Sana'a University"
+msgstr "مشروعي | بوابة مشاريع التخرج — جامعة صنعاء"
+
+msgid "Mashrooi — Academic Graduation Projects Management System, Faculty of Computer and Information Technology, Sana'a University."
+msgstr "مشروعي — النظام الأكاديمي لإدارة مشاريع التخرج بكلية الحاسوب وتكنولوجيا المعلومات، جامعة صنعاء."
+
+msgid "Mashrooi — Graduation Projects Management Portal"
+msgstr "بوابة إدارة مشاريع التخرج الأكاديمية (مشروعي)"
+
+msgid "Master's"
+msgstr "ماجستير"
+
+msgid "Match"
+msgstr "التطابق"
+
+msgid "Match Supervisor"
+msgstr "ترشيح مشرف"
+
+msgid "Matched Archived Projects"
+msgstr "المشاريع المؤرشفة المتطابقة"
+
+msgid "Matched Archived Segment"
+msgstr "النص المطابق في الأرشيف"
+
+msgid "Max"
+msgstr "الحد الأقصى"
+
+msgid "Max Supervision Load"
+msgstr "الحد الأقصى لنصاب الإشراف"
+
+msgid "Meets College Template Standard"
+msgstr "مطابق لمعايير قالب الكلية"
+
+msgid "Member"
+msgstr "عضو"
+
+msgid "Midterm Review"
+msgstr "المناقشة النصفية"
+
+msgid "Milestone"
+msgstr "المرحلة"
+
+msgid "Milestone Title"
+msgstr "عنوان المرحلة"
+
+msgid "Milestone:"
+msgstr "المرحلة:"
+
+msgid "Milestones & Task Tracking"
+msgstr "متابعة المراحل والمهام"
+
+msgid "Milestones & Tasks | Mashrooi"
+msgstr "المراحل والمهام | مشروعي"
+
+msgid "Missing"
+msgstr "مفقود"
+
+msgid "Modify & Resubmit Proposal"
+msgstr "تعديل وإعادة تقديم المقترح"
+
+msgid "My Team"
+msgstr "فريقي"
+
+msgid "N/A"
+msgstr "غير محدد"
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "Name, email, or student ID..."
+msgstr "الاسم، البريد الإلكتروني، أو الرقم الجامعي..."
+
+msgid "Needs Fix"
+msgstr "يحتاج تعديل"
+
+msgid "New Campus, Sana'a, Republic of Yemen"
+msgstr "الحرم الجامعي الجديد، صنعاء، الجمهورية اليمنية"
+
+msgid "New Document Title"
+msgstr "عنوان الوثيقة الجديدة"
+
+msgid "New Password"
+msgstr "كلمة المرور الجديدة"
+
+msgid "New Student Registration"
+msgstr "تسجيل طالب جديد"
+
+msgid "New student?"
+msgstr "طالب جديد؟"
+
+msgid "No accounts match the current search criteria."
+msgstr "لا توجد حسابات مطابقة لمعايير البحث."
+
+msgid "No active supervisors found."
+msgstr "لا يوجد مشرفون نشطون حالياً."
+
+msgid "No archived projects found."
+msgstr "لا توجد مشاريع مؤرشفة."
+
+msgid "No audit records match the current search criteria."
+msgstr "لا توجد سجلات مطابقة لمعايير البحث."
+
+msgid "No available supervisors found with open workload capacity."
+msgstr "لا يوجد مشرفون متاحون بسعة إشراف شاغرة حالياً."
+
+msgid "No description provided."
+msgstr "لا يوجد وصف."
+
+msgid "No feedback comments on this version yet."
+msgstr "لا توجد تعليقات على هذا الإصدار بعد."
+
+msgid "No milestones defined yet. The assigned supervisor can add project milestones with due dates and weights."
+msgstr "لم يتم تحديد مراحل بعد. يمكن للمشرف المعتمد إضافة مراحل المشروع ومواعيدها وأوزانها."
+
+msgid "No open teams found."
+msgstr "لا توجد فرق متاحة للانضمام."
+
+msgid "No project documents uploaded yet. Use the form to upload your first document version."
+msgstr "لم يتم رفع أي وثائق للمشروع بعد. استخدم النموذج لرفع أول إصدار."
+
+msgid "No proposals found."
+msgstr "لا توجد مقترحات."
+
+msgid "No proposals submitted yet. At least 2 approved team members are required to submit."
+msgstr "لم يتم تقديم مقترحات بعد. يشترط وجود عضوين معتمدين على الأقل لتقديم المقترح."
+
+msgid "No significant overlap found with archived graduation projects."
+msgstr "لم يُرصد تشابه جوهري مع مشاريع التخرج المؤرشفة."
+
+msgid "No supporting attachments uploaded."
+msgstr "لا توجد مرفقات داعمة."
+
+msgid "No tasks created for this milestone yet."
+msgstr "لم يتم إنشاء مهام لهذه المرحلة بعد."
+
+msgid "Official platform of the Faculty of Computer & Information Technology at Sana'a University for organizing project registration, academic supervision, progress tracking, and defense evaluation."
+msgstr "المنصة الرسمية لكلية الحاسوب وتكنولوجيا المعلومات بجامعة صنعاء لتنظيم تسجيل مشاريع التخرج، توزيع الإشراف الأكاديمي، ومتابعة مراحل الإنجاز والتحكيم."
+
+msgid "Official portal for managing and archiving graduation projects, academic supervision, and defense committees."
+msgstr "البوابة الرسمية لإدارة وتوثيق مشاريع التخرج وتنسيق الإشراف الأكاديمي ولجان المناقشة العلمية."
+
+msgid "Open for Students"
+msgstr "مفتوح للطلاب"
+
+msgid "Overall Weighted Project Progress"
+msgstr "نسبة الإنجاز الموزونة للمشروع"
+
+msgid "Overdue"
+msgstr "متأخر"
+
+msgid "Override & Assign Supervisor"
+msgstr "اعتماد التعيين اليدوي"
+
+msgid "Overview of managed graduation projects, supervisor workloads, and the institutional archive."
+msgstr "ملخص مشاريع التخرج المُدارة، وتوزيع أحمال المشرفين، والأرشيف الرقمي."
+
+msgid "Passed"
+msgstr "مطابق"
+
+msgid "Password"
+msgstr "كلمة المرور"
+
+msgid "Password Updated"
+msgstr "تم تحديث كلمة المرور"
+
+msgid "Password Updated | Mashrooi — Sana'a University"
+msgstr "تم تحديث كلمة المرور | مشروعي — جامعة صنعاء"
+
+msgid "Passwords do not match."
+msgstr "كلمتا المرور غير متطابقتين."
+
+msgid "Pending"
+msgstr "قيد الانتظار"
+
+msgid "Pending Approval"
+msgstr "بانتظار الموافقة"
+
+msgid "Pending Review"
+msgstr "قيد المراجعة"
+
+msgid "Pending Verification"
+msgstr "بانتظار التحقق"
+
+msgid "PhD"
+msgstr "دكتوراه"
+
+msgid "Phone Number"
+msgstr "رقم الهاتف"
+
+msgid "Please open the following link to set a new password:"
+msgstr "يرجى فتح الرابط التالي لتعيين كلمة مرور جديدة:"
+
+msgid "Please select a department."
+msgstr "يرجى اختيار القسم العلمي."
+
+msgid "Post"
+msgstr "نشر"
+
+msgid "Present"
+msgstr "متوفر"
+
+msgid "Present before the examination committee, record rubric scores, and deposit the final thesis in the archive."
+msgstr "المناقشة أمام لجنة التحكيم، رصد الدرجات، وإيداع النسخة النهائية بالأرشيف."
+
+msgid "Profile"
+msgstr "الملف الشخصي"
+
+msgid "Profile | Mashrooi — Sana'a University"
+msgstr "الملف الشخصي | مشروعي — جامعة صنعاء"
+
+msgid "Progress Report"
+msgstr "تقرير إنجاز"
+
+msgid "Project Academic Calendar"
+msgstr "التقويم الأكاديمي للمشاريع"
+
+msgid "Project Evaluation | Mashrooi"
+msgstr "تقييم المشروع | مشروعي"
+
+msgid "Project Title"
+msgstr "عنوان المشروع"
+
+msgid "Project:"
+msgstr "المشروع:"
+
+msgid "Proposal Document"
+msgstr "وثيقة المقترح"
+
+msgid "Proposal Submission"
+msgstr "تقديم مقترحات المشاريع"
+
+msgid "Proposal Title"
+msgstr "عنوان المقترح"
+
+msgid "Proposal:"
+msgstr "المقترح:"
+
+msgid "Proposals"
+msgstr "المقترحات"
+
+msgid "Provide a title when uploading a new document."
+msgstr "يرجى إدخال عنوان عند رفع وثيقة جديدة."
+
+msgid "Provide the problem statement, main objectives, and scope..."
+msgstr "اذكر بيان المشكلة، والأهداف الرئيسية، ونطاق المشروع..."
+
+msgid "Quality:"
+msgstr "الجودة:"
+
+msgid "Rank"
+msgstr "الترتيب"
+
+msgid "Re-evaluate Compliance"
+msgstr "إعادة تقييم المطابقة"
+
+msgid "Re-run Similarity Check"
+msgstr "إعادة فحص التشابه"
+
+msgid "Reassigned"
+msgstr "أُعيد إسناده"
+
+msgid "Recalculate Matches"
+msgstr "إعادة حساب الترشيحات"
+
+msgid "Recommended Supervisors"
+msgstr "المشرفون المرشحون"
+
+msgid "Record of administrative and academic actions executed in the system."
+msgstr "توثيق الأنشطة الإدارية والأكاديمية المنفذة في النظام."
+
+msgid "Regards,"
+msgstr "مع التحية،"
+
+msgid "Register Student Account"
+msgstr "تسجيل حساب طالب"
+
+msgid "Registration"
+msgstr "التسجيل"
+
+msgid "Regulations & Academic Support"
+msgstr "اللوائح والدعم الأكاديمي"
+
+msgid "Reject Proposal"
+msgstr "رفض المقترح"
+
+msgid "Rejected"
+msgstr "مرفوض"
+
+msgid "Remove"
+msgstr "إزالة"
+
+msgid "Reply"
+msgstr "رد"
+
+msgid "Reply to this thread..."
+msgstr "اكتب رداً في هذه السلسلة..."
+
+msgid "Republic of Yemen — Sana'a University"
+msgstr "الجمهورية اليمنية — جامعة صنعاء"
+
+msgid "Request Proposal Revision"
+msgstr "طلب تعديل المقترح"
+
+msgid "Request a New Link"
+msgstr "طلب رابط جديد"
+
+msgid "Request to Join"
+msgstr "طلب انضمام"
+
+msgid "Required Template Sections (60%)"
+msgstr "الأقسام المطلوبة في القالب (60%)"
+
+msgid "Rescheduled"
+msgstr "أعيد جدولتها"
+
+msgid "Resend invitation"
+msgstr "إعادة إرسال الدعوة"
+
+msgid "Reset"
+msgstr "إعادة ضبط"
+
+msgid "Reset Link Sent | Mashrooi — Sana'a University"
+msgstr "تم إرسال الرابط | مشروعي — جامعة صنعاء"
+
+msgid "Reset Password"
+msgstr "استعادة كلمة المرور"
+
+msgid "Reset Password | Mashrooi — Sana'a University"
+msgstr "استعادة كلمة المرور | مشروعي — جامعة صنعاء"
+
+msgid "Review"
+msgstr "مراجعة"
+
+msgid "Review Decision"
+msgstr "قرار المراجعة"
+
+msgid "Review Proposal | Mashrooi"
+msgstr "مراجعة المقترح | مشروعي"
+
+msgid "Review Proposals | Mashrooi"
+msgstr "مراجعة المقترحات | مشروعي"
+
+msgid "Review graduation project proposals, similarity checks, and supervisor matching."
+msgstr "مراجعة مقترحات مشاريع التخرج، وفحص التشابه، وتوزيع المشرفين."
+
+msgid "Reviewer Feedback:"
+msgstr "ملاحظات المراجع:"
+
+msgid "Revision Recommended"
+msgstr "يُوصى بالمراجعة"
+
+msgid "Revision Required"
+msgstr "يتطلب تعديلاً"
+
+msgid "Role"
+msgstr "الدور"
+
+msgid "Room"
+msgstr "القاعة"
+
+msgid "Room:"
+msgstr "القاعة:"
+
+msgid "Rubric-Based Project Evaluation"
+msgstr "تقييم المشروع وفق المعايير"
+
+msgid "Sana'a University · Faculty of Computer & Information Technology"
+msgstr "جامعة صنعاء · كلية الحاسوب وتكنولوجيا المعلومات"
+
+msgid "Sana'a University — Faculty of Computer & Information Technology"
+msgstr "جامعة صنعاء — كلية الحاسوب وتكنولوجيا المعلومات"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Save & Activate Account"
+msgstr "حفظ وتفعيل الحساب"
+
+msgid "Save Changes"
+msgstr "حفظ التعديلات"
+
+msgid "Save Milestone & Notify Team"
+msgstr "حفظ المرحلة وإشعار الفريق"
+
+msgid "Save Password"
+msgstr "حفظ كلمة المرور"
+
+msgid "Schedule Defense | Mashrooi"
+msgstr "جدولة المناقشة | مشروعي"
+
+msgid "Scheduled"
+msgstr "مجدولة"
+
+msgid "Scheduling Conflicts Detected"
+msgstr "تم اكتشاف تعارضات في الجدولة"
+
+msgid "Search"
+msgstr "بحث"
+
+msgid "Search team name or code..."
+msgstr "ابحث باسم الفريق أو الرمز..."
+
+msgid "Select Department"
+msgstr "اختر القسم"
+
+msgid "Select a valid department."
+msgstr "يرجى اختيار قسم علمي صحيح."
+
+msgid "Select supervisor"
+msgstr "اختر المشرف"
+
+msgid "Select supervisor to assign..."
+msgstr "اختر المشرف لتعيينه..."
+
+msgid "Semantic Match"
+msgstr "التطابق الدلالي"
+
+msgid "Semantic:"
+msgstr "التطابق الدلالي:"
+
+msgid "Seminar Room 102"
+msgstr "قاعة السمنار 102"
+
+msgid "Send Invitation"
+msgstr "إرسال الدعوة"
+
+msgid "Send Reset Link"
+msgstr "إرسال رابط الاستعادة"
+
+msgid "Set New Password | Mashrooi — Sana'a University"
+msgstr "تعيين كلمة مرور جديدة | مشروعي — جامعة صنعاء"
+
+msgid "Share this code with teammates so they can join."
+msgstr "شارك هذا الرمز مع زملائك ليتمكنوا من الانضمام فوراً."
+
+msgid "Show confirm password"
+msgstr "إظهار تأكيد كلمة المرور"
+
+msgid "Show password"
+msgstr "إظهار كلمة المرور"
+
+msgid "Sign In"
+msgstr "تسجيل الدخول"
+
+msgid "Sign In | Mashrooi — Sana'a University"
+msgstr "تسجيل الدخول | مشروعي — جامعة صنعاء"
+
+msgid "Sign Out"
+msgstr "تسجيل الخروج"
+
+msgid "Similarity"
+msgstr "التشابه"
+
+msgid "Similarity & Originality Report"
+msgstr "تقرير التشابه والأصالة"
+
+msgid "Similarity Report | Mashrooi"
+msgstr "تقرير التشابه | مشروعي"
+
+msgid "Similarity Score"
+msgstr "نسبة التشابه"
+
+msgid "Stage"
+msgstr "المرحلة"
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "Student"
+msgstr "طالب"
+
+msgid "Student ID"
+msgstr "الرقم الجامعي"
+
+msgid "Student ID must be 7 to 10 digits (e.g., 24160126)."
+msgstr "يجب أن يتكون الرقم الجامعي من 7 إلى 10 أرقام (مثال: 24160126)."
+
+msgid "Student ID or University Email"
+msgstr "الرقم الجامعي أو البريد الإلكتروني الجامعي"
+
+msgid "Student Register"
+msgstr "تسجيل طالب"
+
+msgid "Student Registration | Mashrooi — Sana'a University"
+msgstr "تسجيل طالب جديد | مشروعي — جامعة صنعاء"
+
+msgid "Submission Deadline:"
+msgstr "آخر موعد للتقديم:"
+
+msgid "Submission of initial documentation chapters and prototype review."
+msgstr "تسليم فصول التوثيق ومراجعة النموذج الأولي."
+
+msgid "Submit Decision & Notify Team"
+msgstr "اعتماد القرار وإشعار الفريق"
+
+msgid "Submit Graduation Project Proposal"
+msgstr "تقديم مقترح مشروع التخرج"
+
+msgid "Submit Project Proposal | Mashrooi"
+msgstr "تقديم مقترح المشروع | مشروعي"
+
+msgid "Submit Proposal"
+msgstr "تقديم المقترح"
+
+msgid "Submit Scores & Calculate Total"
+msgstr "اعتماد الدرجات وحساب المجموع"
+
+msgid "Submit initial documentation chapters and demonstrate the prototype to evaluate completion progress."
+msgstr "تسليم فصول التوثيق الأولية وعرض النموذج التجريبي لتقييم نسبة الإنجاز."
+
+msgid "Submitted Project Proposals"
+msgstr "مقترحات المشاريع المقدمة"
+
+msgid "Submitted Proposal Segment"
+msgstr "النص المقدم في المقترح"
+
+msgid "Submitted:"
+msgstr "تاريخ التقديم:"
+
+msgid "Suggested Conflict-Free Alternatives"
+msgstr "المواعيد البديلة المقترحة بدون تعارض"
+
+msgid "Supervision & Defense Regulations"
+msgstr "لائحة الإشراف ومناقشات التخرج"
+
+msgid "Supervisor"
+msgstr "مشرف"
+
+msgid "Supervisor & Degree"
+msgstr "المشرف والدرجة العلمية"
+
+msgid "Supervisor Matching"
+msgstr "توزيع المشرفين"
+
+msgid "Supervisor Matching & Assignment"
+msgstr "ترشيح وإسناد المشرفين"
+
+msgid "Supervisor Matching | Mashrooi"
+msgstr "ترشيح المشرفين | مشروعي"
+
+msgid "Supervisor Workload Distribution"
+msgstr "توزيع أحمال المشرفين"
+
+msgid "Supporting Attachments"
+msgstr "المرفقات الداعمة"
+
+msgid "Supporting Proposal Documents (.pdf, .docx — Max 10MB each)"
+msgstr "وثائق المقترح الداعمة (.pdf، .docx — بحد أقصى 10 ميجابايت لكل ملف)"
+
+msgid "Suspended"
+msgstr "موقوف"
+
+msgid "Switch language to Arabic"
+msgstr "التبديل إلى اللغة العربية"
+
+msgid "Switch language to English"
+msgstr "التبديل إلى اللغة الإنجليزية"
+
+msgid "System"
+msgstr "النظام"
+
+msgid "Target Document"
+msgstr "الوثيقة المستهدفة"
+
+msgid "Task"
+msgstr "المهمة"
+
+msgid "Task Title"
+msgstr "عنوان المهمة"
+
+msgid "Task status"
+msgstr "حالة المهمة"
+
+msgid "Tasks Done"
+msgstr "المهام المنجزة"
+
+msgid "Team & Leader"
+msgstr "الفريق والقائد"
+
+msgid "Team & Supervisor Approval"
+msgstr "اعتماد المشرفين والفرق"
+
+msgid "Team Formation"
+msgstr "تكوين الفريق"
+
+msgid "Team Invitation Code"
+msgstr "رمز دعوة الفريق"
+
+msgid "Team Leader"
+msgstr "قائد الفريق"
+
+msgid "Team Management | Mashrooi"
+msgstr "إدارة الفريق | مشروعي"
+
+msgid "Team Members"
+msgstr "أعضاء الفريق"
+
+msgid "Team Name"
+msgstr "اسم الفريق"
+
+msgid "Team name already exists. Please choose another name."
+msgstr "اسم الفريق مستخدم بالفعل. يرجى اختيار اسم آخر."
+
+msgid "Team:"
+msgstr "الفريق:"
+
+msgid "Template Quality Score"
+msgstr "درجة مطابقة القالب"
+
+msgid "This Student ID is already registered."
+msgstr "هذا الرقم الجامعي مسجل بالفعل."
+
+msgid "This invitation link is invalid or has expired."
+msgstr "رابط الدعوة غير صالح أو منتهي الصلاحية."
+
+msgid "This password reset link is invalid or has expired."
+msgstr "رابط إعادة التعيين غير صالح أو منتهي الصلاحية."
+
+msgid "Threaded Feedback"
+msgstr "سلسلة الملاحظات"
+
+msgid "Time:"
+msgstr "الوقت:"
+
+msgid "To Do"
+msgstr "قيد الانتظار"
+
+msgid "Toggle color theme"
+msgstr "تبديل المظهر الفاتح والداكن"
+
+msgid "Toggle navigation"
+msgstr "تبديل قائمة التنقل"
+
+msgid "Total Projects Managed"
+msgstr "إجمالي المشاريع المُدارة"
+
+msgid "Total Similarity"
+msgstr "التشابه الكلي"
+
+#, python-format
+msgid "Total milestone weights cannot exceed 100%%. Remaining available weight: %(remaining).1f%%."
+msgstr "لا يمكن أن يتجاوز مجموع أوزان المراحل 100%%. الوزن المتبقي المتاح: %(remaining).1f%%."
+
+msgid "Track your graduation project progress, submit proposals and reports, and review supervisor feedback and defense schedules."
+msgstr "تابع حالة مشروع التخرج، ارفع المقترحات وتقارير الإنجاز، واطّلع على ملاحظات المشرف ومواعيد المناقشة."
+
+msgid "Unassigned"
+msgstr "غير مسند"
+
+msgid "University Email"
+msgstr "البريد الإلكتروني الجامعي"
+
+msgid "University Student ID"
+msgstr "الرقم الجامعي للطالب"
+
+#, python-format
+msgid "Unsupported file type '%(ext)s'. Only PDF and Word (.docx) files are allowed."
+msgstr "نوع الملف '%(ext)s' غير مدعوم. يُسمح بملفات PDF و Word (.docx) فقط."
+
+msgid "Update Information"
+msgstr "تحديث البيانات"
+
+msgid "Upload & Evaluate"
+msgstr "رفع وتقييم الجودة"
+
+msgid "Upload New Version"
+msgstr "رفع إصدار جديد"
+
+#, python-format
+msgid "Uploaded by %(author)s on %(date)s"
+msgstr "رُفع بواسطة %(author)s في %(date)s"
+
+msgid "Uploading a .docx file automatically runs the Template Quality Check."
+msgstr "يؤدي رفع ملف .docx إلى تشغيل فحص جودة القالب تلقائياً."
+
+msgid "User"
+msgstr "المستخدم"
+
+msgid "User Management"
+msgstr "إدارة المستخدمين"
+
+msgid "User Management | Mashrooi — Sana'a University"
+msgstr "إدارة المستخدمين | مشروعي — جامعة صنعاء"
+
+msgid "Username:"
+msgstr "اسم المستخدم:"
+
+msgid "Users"
+msgstr "المستخدمون"
+
+msgid "Version Notes"
+msgstr "ملاحظات الإصدار"
+
+msgid "Version Notes:"
+msgstr "ملاحظات الإصدار:"
+
+#, python-format
+msgid "We received a request to reset the password for your account on %(domain)s."
+msgstr "تلقينا طلباً لإعادة تعيين كلمة المرور الخاصة بحسابك على %(domain)s."
+
+msgid "Web & Mobile Cloud Applications"
+msgstr "تطبيقات الويب والهواتف الذكية السحابية"
+
+msgid "Weight (%)"
+msgstr "الوزن (%)"
+
+msgid "Weight must be between 1% and 100%."
+msgstr "يجب أن يكون الوزن بين 1% و 100%."
+
+msgid "Weight:"
+msgstr "الوزن:"
+
+#, python-format
+msgid "Welcome, %(name)s"
+msgstr "مرحباً، %(name)s"
+
+msgid "Workload Availability"
+msgstr "السعة الإشرافية المتاحة"
+
+msgid "Write detailed feedback or required modifications..."
+msgstr "اكتب ملاحظات المراجعة أو التعديلات المطلوبة..."
+
+msgid "Write feedback or reply to thread..."
+msgstr "اكتب ملاحظة أو رداً..."
+
+msgid "Your new password has been saved. You can now sign in to your account."
+msgstr "تم حفظ كلمة المرور الجديدة بنجاح. يمكنك الآن تسجيل الدخول إلى حسابك."
+
+msgid "e.g., Chapter 3: Requirements & UML Modeling"
+msgstr "مثال: الفصل الثالث: تحليل المتطلبات ونمذجة UML"
+
+msgid "e.g., Draw Class Diagram & ERD"
+msgstr "مثال: رسم مخطط الفئات وقاعدة البيانات"
+
+msgid "e.g., Final Graduation Report"
+msgstr "مثال: التقرير النهائي لمشروع التخرج"
+
+msgid "e.g., Smart Campus Systems"
+msgstr "مثال: أنظمة الحرم الجامعي الذكي"
+
+msgid "© 2026 Sana'a University — Faculty of Computer & Information Technology."
+msgstr "© 2026 جامعة صنعاء — كلية الحاسوب وتكنولوجيا المعلومات."

@@ -1,62 +1,62 @@
-{% extends "base.html" %} {% load static %} {% block title %}الرئيسية | بوابة
-مشاريع التخرج — جامعة صنعاء{% endblock %} {% block content %}
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "Home | Graduation Projects Portal — Sana'a University" %}{% endblock %}
+
+{% block content %}
 <!-- Institutional Portal Header -->
-<section class="bg-white border rounded-1 mb-4 p-4">
+<section class="ms-surface mb-4 p-4">
     <div class="row align-items-center g-4">
         <div class="col-lg-8">
             <p class="text-secondary small mb-1">
-                جامعة صنعاء · كلية الحاسوب وتكنولوجيا المعلومات
+                {% trans "Sana'a University · Faculty of Computer & Information Technology" %}
             </p>
             {% if user.is_authenticated %}
             <h1 class="h3 fw-bold text-primary mb-2">
-                مرحباً، {{ user.full_name|default:user.username }}
+                {% blocktrans with name=user.full_name|default:user.username %}Welcome, {{ name }}{% endblocktrans %}
             </h1>
             <p class="text-secondary mb-3">
-                تابع حالة مشروع التخرج، ارفع المقترحات وتقارير الإنجاز، واطّلع على
-                ملاحظات المشرف ومواعيد المناقشة.
+                {% trans "Track your graduation project progress, submit proposals and reports, and review supervisor feedback and defense schedules." %}
             </p>
             <div class="d-flex flex-wrap gap-2">
                 <a href="{{ dashboard_url }}" class="btn btn-primary px-4">
-                    <i class="bi bi-speedometer2 me-2"></i>لوحة التحكم
+                    <i class="bi bi-speedometer2 me-2"></i>{% trans "Dashboard" %}
                 </a>
                 <a href="{% url 'profile' %}" class="btn btn-outline-primary px-4">
-                    <i class="bi bi-person me-2"></i>الملف الشخصي
+                    <i class="bi bi-person me-2"></i>{% trans "Profile" %}
                 </a>
             </div>
             {% else %}
             <h1 class="h3 fw-bold text-primary mb-2">
-                بوابة إدارة مشاريع التخرج الأكاديمية (مشروعي)
+                {% trans "Mashrooi — Graduation Projects Management Portal" %}
             </h1>
             <p class="text-secondary mb-3">
-                المنصة الرسمية لكلية الحاسوب وتكنولوجيا المعلومات بجامعة صنعاء لتنظيم
-                تسجيل مشاريع التخرج، توزيع الإشراف الأكاديمي، ومتابعة مراحل الإنجاز
-                والتحكيم.
+                {% trans "Official platform of the Faculty of Computer & Information Technology at Sana'a University for organizing project registration, academic supervision, progress tracking, and defense evaluation." %}
             </p>
             <div class="d-flex flex-wrap gap-2">
                 <a href="{% url 'login' %}" class="btn btn-primary px-4">
-                    <i class="bi bi-box-arrow-in-left me-2"></i>دخول الكادر الأكاديمي
-                    والطلاب
+                    <i class="bi bi-box-arrow-in-right me-2"></i>{% trans "Academic Staff & Student Sign In" %}
                 </a>
                 <a href="{% url 'student_register' %}" class="btn btn-outline-primary px-4">
-                    <i class="bi bi-person-plus me-2"></i>تسجيل طالب جديد
+                    <i class="bi bi-person-plus me-2"></i>{% trans "New Student Registration" %}
                 </a>
             </div>
             {% endif %}
         </div>
 
         <div class="col-lg-4">
-            <div class="border rounded-1 p-3 small" style="background-color: #dbe2d7">
-                <div class="fw-bold text-primary border-bottom border-secondary-subtle pb-2 mb-2">
-                    الدورة الأكاديمية الحالية
+            <div class="ms-subtle-box p-3 small">
+                <div class="fw-bold text-primary border-bottom pb-2 mb-2">
+                    {% trans "Current Academic Cycle" %}
                 </div>
                 <dl class="row mb-0">
-                    <dt class="col-5 text-secondary fw-normal">العام الجامعي</dt>
-                    <dd class="col-7 fw-semibold mb-1">2026 / 2027</dd>
-                    <dt class="col-5 text-secondary fw-normal">الأقسام</dt>
-                    <dd class="col-7 fw-semibold mb-1">6 أقسام علمية</dd>
-                    <dt class="col-5 text-secondary fw-normal">التسجيل</dt>
+                    <dt class="col-5 text-secondary fw-normal">{% trans "Academic Year" %}</dt>
+                    <dd class="col-7 fw-semibold mb-1 tabular-nums">2026 / 2027</dd>
+                    <dt class="col-5 text-secondary fw-normal">{% trans "Departments" %}</dt>
+                    <dd class="col-7 fw-semibold mb-1 tabular-nums">{% trans "6 Academic Departments" %}</dd>
+                    <dt class="col-5 text-secondary fw-normal">{% trans "Registration" %}</dt>
                     <dd class="col-7 mb-0">
-                        <span class="badge" style="background-color: #069b64">مفتوح للطلاب</span>
+                        <span class="badge-soft badge-soft-success">{% trans "Open for Students" %}</span>
                     </dd>
                 </dl>
             </div>
@@ -68,53 +68,49 @@
 <div class="row g-4">
     <div class="col-lg-8">
         <!-- Graduation Project Stages -->
-        <section class="card rounded-1 mb-4">
-            <div class="card-header bg-white py-3">
+        <section class="card mb-4">
+            <div class="card-header">
                 <h2 class="h6 fw-bold text-primary mb-0">
-                    المسار الأكاديمي لمشروع التخرج
+                    {% trans "Graduation Project Academic Workflow" %}
                 </h2>
             </div>
             <div class="table-responsive">
-                <table class="table table-bordered align-middle mb-0 small">
-                    <thead class="table-light">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead>
                         <tr>
-                            <th class="text-nowrap">المرحلة</th>
-                            <th>المتطلبات والمخرجات الأساسية</th>
-                            <th class="text-nowrap">الجهة المعتمدة</th>
+                            <th class="text-nowrap">{% trans "Stage" %}</th>
+                            <th>{% trans "Core Requirements & Deliverables" %}</th>
+                            <th class="text-nowrap">{% trans "Approving Authority" %}</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
-                            <td class="fw-semibold text-nowrap">1. تقديم المقترح</td>
+                            <td class="fw-semibold text-nowrap">{% trans "1. Proposal Submission" %}</td>
                             <td>
-                                تشكيل الفريق وتقديم وثيقة المقترح (المشكلة، الأهداف، النطاق،
-                                والتقنيات).
+                                {% trans "Form the project team and submit the proposal document (problem statement, objectives, scope, and technologies)." %}
                             </td>
-                            <td class="text-secondary text-nowrap">مجلس القسم</td>
+                            <td class="text-secondary text-nowrap">{% trans "Department Council" %}</td>
                         </tr>
                         <tr>
-                            <td class="fw-semibold text-nowrap">2. إسناد الإشراف</td>
+                            <td class="fw-semibold text-nowrap">{% trans "2. Supervisor Assignment" %}</td>
                             <td>
-                                توزيع المشرفين وفق التخصص ونصاب الإشراف المعتمد، وبدء اللقاءات
-                                الدورية.
+                                {% trans "Assign academic supervisors based on specialization and supervision load, and begin periodic follow-ups." %}
                             </td>
-                            <td class="text-secondary text-nowrap">منسق القسم</td>
+                            <td class="text-secondary text-nowrap">{% trans "Department Coordinator" %}</td>
                         </tr>
                         <tr>
-                            <td class="fw-semibold text-nowrap">3. التقييم النصفي</td>
+                            <td class="fw-semibold text-nowrap">{% trans "3. Midterm Review" %}</td>
                             <td>
-                                تسليم فصول التوثيق الأولية وعرض النموذج التجريبي لتقييم نسبة
-                                الإنجاز.
+                                {% trans "Submit initial documentation chapters and demonstrate the prototype to evaluate completion progress." %}
                             </td>
-                            <td class="text-secondary text-nowrap">المشرف الأكاديمي</td>
+                            <td class="text-secondary text-nowrap">{% trans "Academic Supervisor" %}</td>
                         </tr>
                         <tr>
-                            <td class="fw-semibold text-nowrap">4. المناقشة النهائية</td>
+                            <td class="fw-semibold text-nowrap">{% trans "4. Final Defense" %}</td>
                             <td>
-                                المناقشة أمام لجنة التحكيم، رصد الدرجات، وإيداع النسخة النهائية
-                                بالأرشيف.
+                                {% trans "Present before the examination committee, record rubric scores, and deposit the final thesis in the archive." %}
                             </td>
-                            <td class="text-secondary text-nowrap">لجنة التحكيم</td>
+                            <td class="text-secondary text-nowrap">{% trans "Examination Committee" %}</td>
                         </tr>
                     </tbody>
                 </table>
@@ -122,64 +118,64 @@
         </section>
 
         <!-- Academic Departments -->
-        <section class="card rounded-1">
-            <div class="card-header bg-white py-3">
-                <h2 class="h6 fw-bold text-primary mb-0">الأقسام العلمية بالكلية</h2>
+        <section class="card">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Faculty Academic Departments" %}</h2>
             </div>
             <div class="card-body">
                 <div class="row row-cols-1 row-cols-md-2 g-2 small">
                     <div class="col">
-                        <div class="border rounded-1 p-2 d-flex justify-content-between align-items-center">
+                        <div class="border rounded p-2 px-3 d-flex justify-content-between align-items-center">
                             <div>
-                                <div class="fw-semibold">قسم نظم المعلومات</div>
+                                <div class="fw-semibold">{% trans "Information Systems" %}</div>
                                 <div class="text-secondary">Information Systems</div>
                             </div>
-                            <span class="badge text-bg-light border font-monospace">IS</span>
+                            <span class="badge-soft badge-soft-neutral font-monospace">IS</span>
                         </div>
                     </div>
                     <div class="col">
-                        <div class="border rounded-1 p-2 d-flex justify-content-between align-items-center">
+                        <div class="border rounded p-2 px-3 d-flex justify-content-between align-items-center">
                             <div>
-                                <div class="fw-semibold">قسم علوم الحاسوب</div>
+                                <div class="fw-semibold">{% trans "Computer Science" %}</div>
                                 <div class="text-secondary">Computer Science</div>
                             </div>
-                            <span class="badge text-bg-light border font-monospace">CS</span>
+                            <span class="badge-soft badge-soft-neutral font-monospace">CS</span>
                         </div>
                     </div>
                     <div class="col">
-                        <div class="border rounded-1 p-2 d-flex justify-content-between align-items-center">
+                        <div class="border rounded p-2 px-3 d-flex justify-content-between align-items-center">
                             <div>
-                                <div class="fw-semibold">قسم تكنولوجيا المعلومات</div>
+                                <div class="fw-semibold">{% trans "Information Technology" %}</div>
                                 <div class="text-secondary">Information Technology</div>
                             </div>
-                            <span class="badge text-bg-light border font-monospace">IT</span>
+                            <span class="badge-soft badge-soft-neutral font-monospace">IT</span>
                         </div>
                     </div>
                     <div class="col">
-                        <div class="border rounded-1 p-2 d-flex justify-content-between align-items-center">
+                        <div class="border rounded p-2 px-3 d-flex justify-content-between align-items-center">
                             <div>
-                                <div class="fw-semibold">قسم الأمن السيبراني</div>
+                                <div class="fw-semibold">{% trans "Cybersecurity" %}</div>
                                 <div class="text-secondary">Cybersecurity</div>
                             </div>
-                            <span class="badge text-bg-light border font-monospace">CYS</span>
+                            <span class="badge-soft badge-soft-neutral font-monospace">CYS</span>
                         </div>
                     </div>
                     <div class="col">
-                        <div class="border rounded-1 p-2 d-flex justify-content-between align-items-center">
+                        <div class="border rounded p-2 px-3 d-flex justify-content-between align-items-center">
                             <div>
-                                <div class="fw-semibold">قسم الذكاء الاصطناعي</div>
+                                <div class="fw-semibold">{% trans "Artificial Intelligence" %}</div>
                                 <div class="text-secondary">Artificial Intelligence</div>
                             </div>
-                            <span class="badge text-bg-light border font-monospace">AI</span>
+                            <span class="badge-soft badge-soft-neutral font-monospace">AI</span>
                         </div>
                     </div>
                     <div class="col">
-                        <div class="border rounded-1 p-2 d-flex justify-content-between align-items-center">
+                        <div class="border rounded p-2 px-3 d-flex justify-content-between align-items-center">
                             <div>
-                                <div class="fw-semibold">قسم علم البيانات</div>
+                                <div class="fw-semibold">{% trans "Data Science" %}</div>
                                 <div class="text-secondary">Data Science</div>
                             </div>
-                            <span class="badge text-bg-light border font-monospace">DS</span>
+                            <span class="badge-soft badge-soft-neutral font-monospace">DS</span>
                         </div>
                     </div>
                 </div>
@@ -189,46 +185,46 @@
 
     <!-- Academic Calendar Sidebar -->
     <aside class="col-lg-4">
-        <div class="card rounded-1 mb-4">
-            <div class="card-header su-header py-3 d-flex justify-content-between align-items-center">
-                <h2 class="h6 fw-bold mb-0">التقويم الأكاديمي للمشاريع</h2>
-                <span class="small text-white-50">2026/2027</span>
+        <div class="card mb-4">
+            <div class="card-header ms-card-header-brand d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0">{% trans "Project Academic Calendar" %}</h2>
+                <span class="small opacity-75 tabular-nums">2026/2027</span>
             </div>
             <ul class="list-group list-group-flush small">
                 <li class="list-group-item py-3">
                     <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="fw-bold">تقديم مقترحات المشاريع</span>
-                        <span class="badge text-bg-light border">15 أكتوبر</span>
+                        <span class="fw-semibold">{% trans "Proposal Submission" %}</span>
+                        <span class="badge-soft badge-soft-neutral tabular-nums">{% trans "15 Oct" %}</span>
                     </div>
                     <p class="text-secondary mb-0">
-                        آخر موعد لرفع مسودات المقترحات عبر البوابة.
+                        {% trans "Deadline for submitting proposal drafts through the portal." %}
                     </p>
                 </li>
                 <li class="list-group-item py-3">
                     <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="fw-bold">اعتماد المشرفين والفرق</span>
-                        <span class="badge text-bg-light border">01 نوفمبر</span>
+                        <span class="fw-semibold">{% trans "Team & Supervisor Approval" %}</span>
+                        <span class="badge-soft badge-soft-neutral tabular-nums">{% trans "01 Nov" %}</span>
                     </div>
                     <p class="text-secondary mb-0">
-                        إعلان موافقة مجالس الأقسام وتثبيت المشرفين.
+                        {% trans "Announcement of department approvals and supervisor assignments." %}
                     </p>
                 </li>
                 <li class="list-group-item py-3">
                     <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="fw-bold">المناقشة النصفية</span>
-                        <span class="badge text-bg-light border">15 ديسمبر</span>
+                        <span class="fw-semibold">{% trans "Midterm Review" %}</span>
+                        <span class="badge-soft badge-soft-neutral tabular-nums">{% trans "15 Dec" %}</span>
                     </div>
                     <p class="text-secondary mb-0">
-                        تسليم فصول التوثيق ومراجعة النموذج الأولي.
+                        {% trans "Submission of initial documentation chapters and prototype review." %}
                     </p>
                 </li>
                 <li class="list-group-item py-3">
                     <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="fw-bold">المناقشات النهائية</span>
-                        <span class="badge text-bg-light border">20 يناير</span>
+                        <span class="fw-semibold">{% trans "Final Defenses" %}</span>
+                        <span class="badge-soft badge-soft-neutral tabular-nums">{% trans "20 Jan" %}</span>
                     </div>
                     <p class="text-secondary mb-0">
-                        المناقشة أمام اللجان العلمية والأرشفة.
+                        {% trans "Defense sessions before examination committees and archiving." %}
                     </p>
                 </li>
             </ul>

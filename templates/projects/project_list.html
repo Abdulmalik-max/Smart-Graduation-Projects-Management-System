@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Projects Workspace | Mashrooi" %}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end ms-page-header gap-2">
+    <div>
+        <h1 class="h4 fw-bold text-primary mb-1">{% trans "Graduation Projects Workspace" %}</h1>
+        <p class="text-secondary small mb-0">
+            {% if user.role == 'COMMITTEE' %}
+                {% trans "Projects assigned to your defense committee for document review and rubric evaluation." %}
+            {% elif user.role == 'SUPERVISOR' %}
+                {% trans "Projects you supervise or examine — manage milestones, review documents, and submit evaluations." %}
+            {% else %}
+                {% trans "Manage active and archived graduation projects, milestones, documents, defenses, and evaluations." %}
+            {% endif %}
+        </p>
+    </div>
+    <form method="get" class="d-flex gap-2">
+        <select name="status" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="{% trans 'Filter by status' %}">
+            <option value="">{% trans "All Statuses" %}</option>
+            {% for val, label in statuses %}
+                <option value="{{ val }}" {% if request.GET.status == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead>
+                <tr>
+                    <th>{% trans "Project Title" %}</th>
+                    <th>{% trans "Team & Leader" %}</th>
+                    <th>{% trans "Supervisor" %}</th>
+                    <th>{% trans "Defense Schedule" %}</th>
+                    <th>{% trans "Status" %}</th>
+                    <th class="text-end">{% trans "Workspace Pages" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in projects %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ p.proposal.title }}</div>
+                        <span class="badge-soft badge-soft-neutral mt-1">{{ p.proposal.domain }}</span>
+                    </td>
+                    <td>
+                        <div>{{ p.team.name }}</div>
+                        <small class="text-secondary">{{ p.team.leader.full_name }}</small>
+                    </td>
+                    <td class="text-secondary">
+                        {{ p.supervisor.full_name|default:_("Unassigned") }}
+                    </td>
+                    <td class="tabular-nums">
+                        {% if p.defense_schedule %}
+                            <div class="fw-semibold">{{ p.defense_schedule.defense_date|date:"Y-m-d" }} · {{ p.defense_schedule.defense_time|time:"H:i" }}</div>
+                            <small class="text-secondary">{{ p.defense_schedule.room }}</small>
+                        {% else %}
+                            <span class="text-secondary">{% trans "Not Scheduled" %}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge-soft {% if p.status == 'COMPLETED' %}badge-soft-success{% elif p.status == 'IN_PROGRESS' %}badge-soft-info{% elif p.status == 'APPROVED' %}badge-soft-primary{% else %}badge-soft-neutral{% endif %}">
+                            {{ p.get_status_display }}
+                        </span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                            <a href="{% url 'projects:milestones_dashboard' p.project_id %}" class="btn btn-sm btn-primary">
+                                <i class="bi bi-flag me-1"></i>{% trans "Milestones" %}
+                            </a>
+                            <a href="{% url 'projects:document_workspace' p.project_id %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-folder2-open me-1"></i>{% trans "Documents" %}
+                            </a>
+                            {% if p.status != 'ARCHIVED' %}
+                                <a href="{% url 'projects:evaluate_project' p.project_id %}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-clipboard-check me-1"></i>{% trans "Evaluate" %}
+                                </a>
+                                {% if user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
+                                    <a href="{% url 'projects:schedule_defense' p.project_id %}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-calendar-event me-1"></i>{% trans "Defense" %}
+                                    </a>
+                                    <form method="post" action="{% url 'projects:archive_project' p.project_id %}" class="d-inline" onsubmit="return confirm('{% trans "Archive this project as read-only?" %}');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-archive me-1"></i>{% trans "Archive" %}
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">
+                        <div class="ms-empty-state">
+                            <i class="bi bi-kanban"></i>
+                            <div class="small">
+                                {% if user.role == 'COMMITTEE' %}
+                                    {% trans "No projects are assigned to your defense committee yet." %}
+                                {% elif user.role == 'SUPERVISOR' %}
+                                    {% trans "No supervised or committee projects found yet." %}
+                                {% else %}
+                                    {% trans "No active projects found. Approve a proposal and assign a supervisor to start a project." %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

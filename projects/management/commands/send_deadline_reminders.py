@@ -1,4 +1,5 @@
 from datetime import timedelta
+from django.conf import settings
 from django.core.mail import send_mail
 from django.core.management.base import BaseCommand
 from django.utils import timezone
@@ -48,7 +49,7 @@ class Command(BaseCommand):
                         f"(Weight: {milestone.weight}%) is due on {milestone.due_date} ({days_left} day(s) remaining).\n"
                         f"Please update your task statuses and upload required documentation.\n"
                     ),
-                    from_email="noreply@su.edu.ye",
+                    from_email=settings.DEFAULT_FROM_EMAIL,
                     recipient_list=recipient_emails,
                     fail_silently=True,
                 )

@@ -1,66 +1,107 @@
 {% extends "base.html" %}
-{% block title %}Review Proposal | Mashrooi{% endblock %}
+{% load i18n %}
+
+{% block title %}{% trans "Review Proposal | Mashrooi" %}{% endblock %}
+
 {% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end ms-page-header gap-2">
+    <div>
+        <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+            <span class="badge-soft badge-soft-primary">{{ proposal.domain }}</span>
+            <span class="badge-soft {% if proposal.status == 'APPROVED' %}badge-soft-success{% elif proposal.status == 'REVISION_REQUIRED' %}badge-soft-warning{% elif proposal.status == 'REJECTED' %}badge-soft-danger{% else %}badge-soft-info{% endif %}">
+                {{ proposal.get_status_display }}
+            </span>
+        </div>
+        <h1 class="h4 fw-bold text-primary mb-1">{{ proposal.title }}</h1>
+        <p class="text-secondary small mb-0 tabular-nums">
+            {% trans "Team:" %} <strong>{{ proposal.team.name }}</strong> ·
+            {% trans "Leader:" %} {{ proposal.team.leader.full_name }} ·
+            {% trans "Submitted:" %} {{ proposal.submitted_at|date:"Y-m-d H:i" }}
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        {% if proposal.project %}
+            {% if user.role == 'COORDINATOR' or user.role == 'ADMIN' or proposal.project.supervisor_id == user.user_id %}
+                <a href="{% url 'projects:milestones_dashboard' proposal.project.project_id %}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-flag me-1"></i>{% trans "Milestones" %}
+                </a>
+                <a href="{% url 'projects:document_workspace' proposal.project.project_id %}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-folder2-open me-1"></i>{% trans "Documents" %}
+                </a>
+            {% endif %}
+        {% endif %}
+        {% if user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
+            <a href="{% url 'projects:supervisor_matching' proposal.proposal_id %}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-person-check me-1"></i>{% trans "Match Supervisor" %}
+            </a>
+        {% endif %}
+        <a href="{% url 'projects:proposal_list' %}" class="btn btn-outline-secondary btn-sm">
+            {% trans "Back to Proposals" %}
+        </a>
+    </div>
+</div>
+
 <div class="row g-4">
     <div class="col-lg-8">
-        <div class="card p-4">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-                <span class="badge bg-primary">{{ proposal.domain }}</span>
-                <span class="badge bg-secondary">{{ proposal.get_status_display }}</span>
+        <div class="card">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Abstract & Scope" %}</h2>
             </div>
-            <h4 class="fw-bold">{{ proposal.title }}</h4>
-            <p class="text-muted small">
-                Team: <strong>{{ proposal.team.name }}</strong> |
-                Leader: {{ proposal.team.leader.full_name }} |
-                Submitted: {{ proposal.submitted_at|date:"Y-m-d H:i" }}
-            </p>
-            <hr>
-            <h6 class="fw-bold">Abstract & Scope</h6>
-            <p style="white-space: pre-line;">{{ proposal.abstract }}</p>
+            <div class="card-body p-4">
+                <p class="mb-4" style="white-space: pre-line;">{{ proposal.abstract }}</p>
 
-            <h6 class="fw-bold mt-4">Supporting Attachments</h6>
-            <ul class="list-group list-group-flush">
-                {% for att in proposal.attachments.all %}
-                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                    <span><i class="bi bi-file-earmark-text me-2"></i>{{ att.file_name }}</span>
-                    <a href="{{ att.file.url }}" class="btn btn-sm btn-outline-primary" download>Download</a>
-                </li>
-                {% endfor %}
-            </ul>
+                <h3 class="h6 fw-bold mb-2">{% trans "Supporting Attachments" %}</h3>
+                <ul class="list-group list-group-flush">
+                    {% for att in proposal.attachments.all %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span class="small"><i class="bi bi-file-earmark-text me-2"></i>{{ att.file_name }}</span>
+                        <a href="{{ att.file.url }}" class="btn btn-sm btn-outline-primary" download>{% trans "Download" %}</a>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item px-0 small text-secondary">{% trans "No supporting attachments uploaded." %}</li>
+                    {% endfor %}
+                </ul>
+            </div>
         </div>
     </div>
 
     <div class="col-lg-4">
-        <!-- Quick AI Plagiarism Summary -->
         {% if proposal.plagiarism_report %}
-        <div class="card p-3 mb-3 border-start border-4 {% if proposal.plagiarism_report.is_flagged %}border-danger{% else %}border-success{% endif %}">
+        <div class="card p-3 mb-4 {% if proposal.plagiarism_report.is_flagged %}ms-card-accent-danger{% else %}ms-card-accent-success{% endif %}">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <div class="small text-muted">AI Similarity Score (UC-16)</div>
-                    <div class="fs-4 fw-bold">{{ proposal.plagiarism_report.overall_similarity|floatformat:1 }}%</div>
+                    <div class="small text-secondary">{% trans "Similarity Score" %}</div>
+                    <div class="fs-4 fw-bold tabular-nums {% if proposal.plagiarism_report.is_flagged %}text-danger{% else %}text-success{% endif %}">
+                        {{ proposal.plagiarism_report.overall_similarity|floatformat:1 }}%
+                    </div>
                 </div>
                 <a href="{% url 'projects:plagiarism_report' proposal.proposal_id %}" class="btn btn-sm btn-outline-secondary">
-                    Full Report
+                    {% trans "Full Report" %}
                 </a>
             </div>
         </div>
         {% endif %}
 
-        <!-- Review Decision Form (Approve / Request Revision / Reject) -->
-        <div class="card p-4">
-            <h5 class="fw-bold mb-3">Review Decision</h5>
-            <form method="post">
-                {% csrf_token %}
-                {% for field in form %}
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">{{ field.label }}</label>
-                        {{ field }}
-                    </div>
-                {% endfor %}
-                <button type="submit" class="btn btn-success w-100 fw-semibold">
-                    Submit Decision & Notify Team
-                </button>
-            </form>
+        <!-- Review Decision Form -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Review Decision" %}</h2>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors|striptags }}</div>{% endif %}
+                        </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                        {% trans "Submit Decision & Notify Team" %}
+                    </button>
+                </form>
+            </div>
         </div>
     </div>
 </div>

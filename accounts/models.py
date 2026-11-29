@@ -3,6 +3,7 @@ from datetime import timedelta
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 
 class Department(models.Model):
@@ -43,24 +44,24 @@ class UserManager(BaseUserManager):
 # ------------------------------------------------------------------------------------------------------
 class User(AbstractBaseUser, PermissionsMixin):
     class Role(models.TextChoices):
-        STUDENT = "STUDENT", "Student"
-        SUPERVISOR = "SUPERVISOR", "Supervisor"
-        COMMITTEE = "COMMITTEE", "Committee Member"
-        COORDINATOR = "COORDINATOR", "Coordinator"
-        ADMIN = "ADMIN", "Administrator"
+        STUDENT = "STUDENT", _("Student")
+        SUPERVISOR = "SUPERVISOR", _("Supervisor")
+        COMMITTEE = "COMMITTEE", _("Committee Member")
+        COORDINATOR = "COORDINATOR", _("Coordinator")
+        ADMIN = "ADMIN", _("Administrator")
 
     class Status(models.TextChoices):
-        PENDING_VERIFICATION = "PENDING_VERIFICATION", "Pending Verification"
-        PENDING_APPROVAL = "PENDING_APPROVAL", "Pending Approval"
-        INVITED = "INVITED", "Invited"
-        ACTIVE = "ACTIVE", "Active"
-        SUSPENDED = "SUSPENDED", "Suspended"
-        LOCKED = "LOCKED", "Locked"
+        PENDING_VERIFICATION = "PENDING_VERIFICATION", _("Pending Verification")
+        PENDING_APPROVAL = "PENDING_APPROVAL", _("Pending Approval")
+        INVITED = "INVITED", _("Invited")
+        ACTIVE = "ACTIVE", _("Active")
+        SUSPENDED = "SUSPENDED", _("Suspended")
+        LOCKED = "LOCKED", _("Locked")
 
     class AcademicDegree(models.TextChoices):
-        NONE = "NONE", "N/A"
-        MASTER = "MASTER", "Master's"
-        PHD = "PHD", "PhD"
+        NONE = "NONE", _("N/A")
+        MASTER = "MASTER", _("Master's")
+        PHD = "PHD", _("PhD")
 
     user_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     email = models.EmailField(unique=True, max_length=255)
@@ -72,11 +73,11 @@ class User(AbstractBaseUser, PermissionsMixin):
     status = models.CharField(max_length=25, choices=Status.choices, default=Status.PENDING_VERIFICATION)
 
     # Student-specific field
-    student_id = models.CharField(max_length=15, unique=True, blank=True, null=True, help_text="University Student ID")
+    student_id = models.CharField(max_length=15, unique=True, blank=True, null=True, help_text=_("University Student ID"))
 
     # Supervisor/Committee AI-matching fields
     academic_degree = models.CharField(max_length=15, choices=AcademicDegree.choices, default=AcademicDegree.NONE)
-    expertise = models.TextField(blank=True, help_text="Comma-separated research domains/keywords")
+    expertise = models.TextField(blank=True, help_text=_("Comma-separated research domains/keywords"))
     max_supervision_load = models.PositiveIntegerField(default=5)
 
     # Security & 3-failed-attempts lockout

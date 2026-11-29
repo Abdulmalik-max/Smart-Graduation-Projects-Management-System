@@ -1,93 +1,111 @@
 {% extends "base.html" %}
-{% block title %}Plagiarism & Similarity Report | Mashrooi{% endblock %}
+{% load i18n %}
+
+{% block title %}{% trans "Similarity Report | Mashrooi" %}{% endblock %}
+
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-end ms-page-header gap-2">
     <div>
-        <h4 class="fw-bold mb-0">Intelligent Plagiarism & Duplication Report (UC-16)</h4>
-        <p class="text-muted small mb-0">Proposal: <strong>{{ proposal.title }}</strong> | Team: {{ proposal.team.name }}</p>
+        <h1 class="h4 fw-bold text-primary mb-1">{% trans "Similarity & Originality Report" %}</h1>
+        <p class="text-secondary small mb-0">
+            {% trans "Proposal:" %} <strong>{{ proposal.title }}</strong> · {% trans "Team:" %} {{ proposal.team.name }}
+        </p>
     </div>
-    <div class="d-flex gap-2">
-        <form method="post">
+    <div class="d-flex flex-wrap gap-2">
+        <form method="post" class="m-0">
             {% csrf_token %}
             <button type="submit" name="rerun_check" class="btn btn-outline-primary btn-sm">
-                <i class="bi bi-arrow-repeat me-1"></i> Re-run AI Similarity Check
+                <i class="bi bi-arrow-repeat me-1"></i>{% trans "Re-run Similarity Check" %}
             </button>
         </form>
+        {% if user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
         <a href="{% url 'projects:supervisor_matching' proposal.proposal_id %}" class="btn btn-primary btn-sm">
-            <i class="bi bi-robot me-1"></i> Proceed to AI Supervisor Matching
+            <i class="bi bi-person-check me-1"></i>{% trans "Supervisor Matching" %}
+        </a>
+        {% endif %}
+        <a href="{% url 'projects:review_proposal' proposal.proposal_id %}" class="btn btn-outline-secondary btn-sm">
+            {% trans "Review Proposal" %}
         </a>
     </div>
 </div>
 
 <!-- Overall Score Summary Card -->
-<div class="card p-4 mb-4 border-start border-5 {% if report.is_flagged %}border-danger{% else %}border-success{% endif %}">
-    <div class="row align-items-center">
+<div class="card p-4 mb-4 {% if report.is_flagged %}ms-card-accent-danger{% else %}ms-card-accent-success{% endif %}">
+    <div class="row align-items-center g-3">
         <div class="col-md-8">
             {% if report.is_flagged %}
-                <span class="badge bg-danger mb-2"><i class="bi bi-exclamation-triangle-fill me-1"></i> High Similarity Flagged for Manual Review</span>
+                <span class="badge-soft badge-soft-danger mb-2">
+                    <i class="bi bi-exclamation-triangle"></i>{% trans "High Similarity Flagged for Review" %}
+                </span>
             {% else %}
-                <span class="badge bg-success mb-2"><i class="bi bi-check-circle-fill me-1"></i> Acceptable Originality</span>
+                <span class="badge-soft badge-soft-success mb-2">
+                    <i class="bi bi-check-circle"></i>{% trans "Acceptable Originality" %}
+                </span>
             {% endif %}
-            <h5 class="fw-bold">{{ proposal.title }}</h5>
-            <p class="text-muted mb-0">{{ proposal.abstract|truncatewords:45 }}</p>
+            <h2 class="h5 fw-bold mb-1">{{ proposal.title }}</h2>
+            <p class="text-secondary small mb-0">{{ proposal.abstract|truncatewords:45 }}</p>
         </div>
-        <div class="col-md-4 text-md-end mt-3 mt-md-0">
-            <div class="display-5 fw-bold {% if report.is_flagged %}text-danger{% else %}text-success{% endif %}">
+        <div class="col-md-4 text-md-end">
+            <div class="display-5 fw-bold tabular-nums {% if report.is_flagged %}text-danger{% else %}text-success{% endif %}">
                 {{ report.overall_similarity|floatformat:1 }}%
             </div>
-            <div class="small text-muted">Highest Match Against Past Projects</div>
+            <div class="small text-secondary">{% trans "Highest Match Against Archived Projects" %}</div>
         </div>
     </div>
 </div>
 
 <!-- Matched Past Projects & Highlighted Sentences -->
-<h5 class="fw-bold mb-3">Matched Past Projects & Highlighted Overlaps</h5>
+<h2 class="h5 fw-bold mb-3">{% trans "Matched Archived Projects" %}</h2>
 {% for source in report.matched_sources %}
-<div class="card p-4 mb-3">
-    <div class="d-flex justify-content-between align-items-center mb-2">
+<div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
         <div>
-            <h6 class="fw-bold mb-0 text-primary">{{ source.title }}</h6>
-            <span class="small text-muted">Team: {{ source.team_name }} | Domain: {{ source.domain }}</span>
+            <h3 class="h6 fw-bold text-primary mb-0">{{ source.title }}</h3>
+            <span class="small text-secondary">{% trans "Team:" %} {{ source.team_name }} · {% trans "Domain:" %} {{ source.domain }}</span>
         </div>
-        <div class="text-end">
-            <span class="badge {% if source.similarity_percent >= 35 %}bg-danger{% elif source.similarity_percent >= 20 %}bg-warning text-dark{% else %}bg-secondary{% endif %} fs-6">
-                {{ source.similarity_percent }}% Total Similarity
+        <div class="text-end tabular-nums">
+            <span class="badge-soft {% if source.similarity_percent >= 35 %}badge-soft-danger{% elif source.similarity_percent >= 20 %}badge-soft-warning{% else %}badge-soft-neutral{% endif %}">
+                {{ source.similarity_percent }}% {% trans "Total Similarity" %}
             </span>
-            <div class="small text-muted mt-1">
-                Semantic: {{ source.semantic_percent }}% | Lexical: {{ source.lexical_percent }}%
+            <div class="small text-secondary mt-1">
+                {% trans "Semantic:" %} {{ source.semantic_percent }}% · {% trans "Lexical:" %} {{ source.lexical_percent }}%
             </div>
         </div>
     </div>
 
-    {% if source.highlights %}
-    <div class="table-responsive mt-3">
-        <table class="table table-sm table-bordered align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th style="width: 45%;">Submitted Proposal Segment</th>
-                    <th style="width: 45%;">Matched Archived Project Segment</th>
-                    <th style="width: 10%;" class="text-center">Match</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for pair in source.highlights %}
-                <tr>
-                    <td class="bg-warning bg-opacity-10"><mark class="bg-warning bg-opacity-50">{{ pair.submitted_sentence }}</mark></td>
-                    <td class="bg-danger bg-opacity-10">{{ pair.matched_sentence }}</td>
-                    <td class="text-center fw-semibold text-danger">{{ pair.similarity }}%</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <div class="card-body">
+        {% if source.highlights %}
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0 small">
+                <thead>
+                    <tr>
+                        <th style="width: 45%;">{% trans "Submitted Proposal Segment" %}</th>
+                        <th style="width: 45%;">{% trans "Matched Archived Segment" %}</th>
+                        <th style="width: 10%;" class="text-center">{% trans "Match" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pair in source.highlights %}
+                    <tr>
+                        <td><span class="ms-plagiarism-highlight">{{ pair.submitted_sentence }}</span></td>
+                        <td class="text-secondary">{{ pair.matched_sentence }}</td>
+                        <td class="text-center fw-semibold text-danger tabular-nums">{{ pair.similarity }}%</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="small text-secondary mb-0">{% trans "Conceptual or topic similarity detected without verbatim sentence overlap." %}</p>
+        {% endif %}
     </div>
-    {% else %}
-    <p class="small text-muted mb-0 mt-2">Conceptual/topic similarity detected without verbatim sentence copying.</p>
-    {% endif %}
 </div>
 {% empty %}
-<div class="card p-4 text-center text-muted">
-    <i class="bi bi-shield-check display-6 text-success mb-2"></i>
-    No significant overlap found with any archived graduation projects.
+<div class="card">
+    <div class="ms-empty-state">
+        <i class="bi bi-shield-check text-success"></i>
+        <div class="small">{% trans "No significant overlap found with archived graduation projects." %}</div>
+    </div>
 </div>
 {% endfor %}
 {% endblock %}

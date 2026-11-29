@@ -1,4 +1,5 @@
 import os
+from datetime import time, timedelta
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -69,13 +70,39 @@ def get_student_active_team(user):
 def user_can_access_project(user, project: Project) -> bool:
     if user.role in [User.Role.ADMIN, User.Role.COORDINATOR]:
         return True
-    if user.role == User.Role.SUPERVISOR and project.supervisor == user:
-        return True
+    if user.role == User.Role.SUPERVISOR:
+        if project.supervisor == user:
+            return True
+        return DefenseCommittee.objects.filter(
+            defense__project=project, member=user
+        ).exists()
+    if user.role == User.Role.COMMITTEE:
+        return (
+            DefenseCommittee.objects.filter(
+                defense__project=project, member=user
+            ).exists()
+            or Evaluation.objects.filter(
+                project=project, evaluator=user
+            ).exists()
+        )
     if user.role == User.Role.STUDENT:
         return project.team.memberships.filter(
             user=user, status=TeamMember.Status.APPROVED
         ).exists()
     return False
+
+
+def _unauthorized_project_redirect(user):
+    if user.role == User.Role.STUDENT:
+        return "projects:team_dashboard"
+    if user.role in [
+        User.Role.SUPERVISOR,
+        User.Role.COMMITTEE,
+        User.Role.COORDINATOR,
+        User.Role.ADMIN,
+    ]:
+        return "projects:project_list"
+    return "profile"
 
 # =========================================================================
 #   TEAM MANAGEMENT DASHBOARD, CREATE, JOIN & MANAGE MEMBERS
@@ -97,8 +124,21 @@ def team_dashboard_view(request):
                 Q(name__icontains=search_q) | Q(team_code__icontains=search_q)
             )
 
+    project = None
+    defense = None
+    if team:
+        project = (
+            Project.objects.select_related("supervisor", "proposal", "defense_schedule")
+            .filter(team=team)
+            .first()
+        )
+        if project:
+            defense = getattr(project, "defense_schedule", None)
+
     context = {
         "team": team,
+        "project": project,
+        "defense": defense,
         "pending_requests": pending_requests,
         "available_teams": available_teams,
         "create_form": TeamCreateForm(),
@@ -396,7 +436,13 @@ def submit_proposal_view(request, proposal_id=None):
 def proposal_list_view(request):
     status_filter = request.GET.get("status", "")
     proposals = (
-        Proposal.objects.select_related("team", "team__leader", "plagiarism_report")
+        Proposal.objects.select_related(
+            "team",
+            "team__leader",
+            "plagiarism_report",
+            "project",
+            "project__supervisor",
+        )
         .prefetch_related("attachments")
         .all()
     )
@@ -411,12 +457,61 @@ def proposal_list_view(request):
 
 
 @login_required
+@role_required(
+    User.Role.SUPERVISOR,
+    User.Role.COMMITTEE,
+    User.Role.COORDINATOR,
+    User.Role.ADMIN,
+)
+def project_list_view(request):
+    status_filter = request.GET.get("status", "")
+    projects = (
+        Project.objects.select_related(
+            "proposal",
+            "team",
+            "team__leader",
+            "supervisor",
+            "defense_schedule",
+        )
+        .prefetch_related(
+            "defense_schedule__committee_members__member",
+            "evaluations",
+            "milestones__tasks",
+        )
+        .order_by("-started_at")
+    )
+
+    if request.user.role == User.Role.SUPERVISOR:
+        projects = projects.filter(
+            Q(supervisor=request.user)
+            | Q(defense_schedule__committee_members__member=request.user)
+        ).distinct()
+    elif request.user.role == User.Role.COMMITTEE:
+        projects = projects.filter(
+            Q(defense_schedule__committee_members__member=request.user)
+            | Q(evaluations__evaluator=request.user)
+        ).distinct()
+
+    if status_filter:
+        projects = projects.filter(status=status_filter)
+
+    return render(
+        request,
+        "projects/project_list.html",
+        {
+            "projects": projects,
+            "statuses": Project.Status.choices,
+        },
+    )
+
+
+@login_required
 @role_required(User.Role.COORDINATOR, User.Role.SUPERVISOR, User.Role.ADMIN)
 def review_proposal_view(request, proposal_id):
     proposal = get_object_or_404(
-        Proposal.objects.select_related("team", "team__leader", "plagiarism_report").prefetch_related(
-            "attachments", "team__memberships__user"
-        ),
+        Proposal.objects.select_related(
+            "team", "team__leader", "plagiarism_report", "project", "project__supervisor"
+        ).prefetch_related("attachments", "team__memberships__user"),
         proposal_id=proposal_id,
     )
 
@@ -519,7 +614,7 @@ def milestones_dashboard_view(request, project_id):
     )
     if not user_can_access_project(request.user, project):
         messages.error(request, "You do not have permission to view this project.")
-        return redirect("projects:team_dashboard")
+        return redirect(_unauthorized_project_redirect(request.user))
 
     milestones = project.milestones.prefetch_related("tasks", "tasks__assigned_to").all()
 
@@ -618,7 +713,7 @@ def document_workspace_view(request, project_id):
     )
     if not user_can_access_project(request.user, project):
         messages.error(request, "You do not have permission to access this project's documents.")
-        return redirect("projects:team_dashboard")
+        return redirect(_unauthorized_project_redirect(request.user))
 
     upload_form = DocumentVersionUploadForm(project=project)
     feedback_form = FeedbackForm()
@@ -747,7 +842,7 @@ def quality_report_detail_view(request, version_id):
     )
     if not user_can_access_project(request.user, doc_version.document.project):
         messages.error(request, "Permission denied.")
-        return redirect("projects:team_dashboard")
+        return redirect(_unauthorized_project_redirect(request.user))
 
     report = getattr(doc_version, "quality_report", None)
     if not report or request.GET.get("recheck") == "1":
@@ -854,10 +949,13 @@ def supervisor_matching_view(request, proposal_id):
 @login_required
 def evaluate_project_view(request, project_id):
     project = get_object_or_404(Project, project_id=project_id)
-    is_evaluator = (request.user.role in [User.Role.COMMITTEE, User.Role.SUPERVISOR, User.Role.COORDINATOR])
+    is_evaluator = (
+        request.user.role
+        in [User.Role.COMMITTEE, User.Role.SUPERVISOR, User.Role.COORDINATOR, User.Role.ADMIN]
+    ) and user_can_access_project(request.user, project)
     if not is_evaluator:
         messages.error(request, "Only assigned committee members or supervisors can evaluate projects.")
-        return redirect("projects:team_dashboard")
+        return redirect(_unauthorized_project_redirect(request.user))
 
     rubric = EvaluationRubric.objects.filter(is_active=True).first()
     if not rubric:
@@ -984,7 +1082,7 @@ def schedule_defense_view(request, project_id):
                     request=request,
                 )
                 messages.success(request, "Defense scheduled successfully without conflicts and all participants notified.")
-                return redirect("projects:proposal_list")
+                return redirect("projects:project_list")
     else:
         form = DefenseSchedulingForm(instance=defense, initial={"committee_members": assigned_committee_ids})
 
@@ -1017,7 +1115,7 @@ def archive_project_view(request, project_id):
         )
         messages.success(request, f"Project '{project.proposal.title}' has been successfully archived as read-only.")
         return redirect("projects:coordinator_analytics")
-    return redirect("projects:proposal_list")
+    return redirect("projects:project_list")
 
 
 @login_required
