@@ -43,7 +43,7 @@
             <tbody>
                 {% for p in projects %}
                 <tr>
-                    <td>
+                    <td style="min-width: 190px;">
                         <div class="fw-semibold">{{ p.proposal.title }}</div>
                         <span class="badge-soft badge-soft-neutral mt-1">{{ p.proposal.domain }}</span>
                     </td>
@@ -67,7 +67,7 @@
                             {{ p.get_status_display }}
                         </span>
                     </td>
-                    <td class="text-end text-nowrap">
+                    <td class="text-end">
                         <div class="d-inline-flex flex-wrap justify-content-end gap-1">
                             <a href="{% url 'projects:milestones_dashboard' p.project_id %}" class="btn btn-sm btn-primary">
                                 <i class="bi bi-flag me-1"></i>{% trans "Milestones" %}

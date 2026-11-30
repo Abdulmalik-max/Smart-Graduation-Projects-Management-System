@@ -99,7 +99,7 @@
                                 <td class="fw-semibold">{{ t.title }}</td>
                                 <td class="text-secondary">{{ t.assigned_to.full_name|default:_("Unassigned") }}</td>
                                 <td class="text-secondary tabular-nums">{{ t.due_date|date:"Y-m-d"|default:"—" }}</td>
-                                <td style="width: 170px;">
+                                <td style="min-width: 155px; width: 170px;">
                                     <form method="post" class="d-flex gap-1">
                                         {% csrf_token %}
                                         <input type="hidden" name="action" value="update_task_status">

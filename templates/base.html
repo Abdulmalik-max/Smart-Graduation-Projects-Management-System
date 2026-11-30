@@ -37,16 +37,47 @@
 
 <body class="d-flex flex-column min-vh-100">
 
-    <!-- Institutional Top Bar -->
-    <div class="ms-topbar">
-        <div class="container py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <!-- Institutional Top Utility Bar -->
+    <div class="ms-topbar py-1">
+        <div class="container py-1 d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div class="d-flex align-items-center flex-wrap gap-2">
+                <i class="bi bi-bank2 text-warning opacity-75"></i>
                 <span class="fw-semibold">{% trans "Republic of Yemen — Sana'a University" %}</span>
-                <span class="ms-topbar-muted d-none d-md-inline">|</span>
+                <span class="ms-topbar-muted d-none d-md-inline">·</span>
                 <span class="ms-topbar-muted d-none d-md-inline">{% trans "Faculty of Computer & Information Technology" %}</span>
             </div>
-            <div class="d-flex align-items-center gap-3">
-                <span class="ms-topbar-muted d-none d-sm-inline tabular-nums">{% trans "Academic Year 2026 / 2027" %}</span>
+            <div class="d-flex align-items-center gap-2">
+                <span class="ms-topbar-muted d-none d-lg-inline tabular-nums me-1">{% trans "Academic Year 2026 / 2027" %}</span>
+
+                <!-- Language Switcher -->
+                <form action="{% url 'set_language' %}" method="post" class="d-inline m-0">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    {% if CURRENT_LANG|slice:":2" == 'ar' %}
+                    <input type="hidden" name="language" value="en">
+                    <button type="submit" class="ms-topbar-btn"
+                        aria-label="{% trans 'Switch language to English' %}">
+                        <i class="bi bi-translate"></i>
+                        <span>EN</span>
+                    </button>
+                    {% else %}
+                    <input type="hidden" name="language" value="ar">
+                    <button type="submit" class="ms-topbar-btn"
+                        aria-label="{% trans 'Switch language to Arabic' %}">
+                        <i class="bi bi-translate"></i>
+                        <span>عربي</span>
+                    </button>
+                    {% endif %}
+                </form>
+
+                <!-- Theme Toggle -->
+                <button type="button" id="themeToggleBtn"
+                    class="ms-topbar-btn"
+                    onclick="toggleTheme()"
+                    aria-label="{% trans 'Toggle color theme' %}"
+                    title="{% trans 'Toggle color theme' %}">
+                    <i class="bi bi-moon" id="themeToggleIcon"></i>
+                </button>
             </div>
         </div>
     </div>
@@ -54,9 +85,13 @@
     <!-- Primary Academic Navigation -->
     <nav class="navbar navbar-expand-lg ms-navbar sticky-top">
         <div class="container">
-            <a class="navbar-brand py-1" href="{% url 'home' %}">
-                <span class="fw-bold text-primary d-block lh-sm">{% trans "Mashrooi" %}</span>
-                <span class="text-secondary small d-block lh-sm">{% trans "Graduation Projects Portal" %}</span>
+            <a class="navbar-brand d-flex align-items-center gap-2 py-0 me-3 flex-shrink-0" href="{% url 'landing' %}">
+                <img src="{% static 'img/logo-light.png' %}" alt="{% trans 'Mashrooi' %}" width="34" height="34" class="ms-logo-light rounded">
+                <img src="{% static 'img/logo-dark.png' %}" alt="{% trans 'Mashrooi' %}" width="34" height="34" class="ms-logo-dark rounded">
+                <span>
+                    <span class="ms-brand-title d-block">{% trans "Mashrooi" %}</span>
+                    <span class="ms-brand-subtitle d-none d-sm-block">{% trans "Graduation Projects Portal" %}</span>
+                </span>
             </a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
@@ -65,10 +100,10 @@
             </button>
 
             <div class="collapse navbar-collapse" id="mainNav">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1 align-items-lg-center">
                     <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
-                            href="{% url 'home' %}">{% trans "Home" %}</a>
+                        <a class="nav-link {% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'landing' %}active{% endif %}"
+                            href="{% url 'landing' %}">{% trans "Home" %}</a>
                     </li>
                     {% if user.is_authenticated %}
                     <li class="nav-item">
@@ -110,61 +145,45 @@
                     </li>
                     {% endif %}
                     {% if user.role == 'ADMIN' %}
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'user_list' %}active{% endif %}"
-                            href="{% url 'user_list' %}">{% trans "Users" %}</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'staff_invite' %}active{% endif %}"
-                            href="{% url 'staff_invite' %}">{% trans "Invite Staff" %}</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'audit_log' %}active{% endif %}"
-                            href="{% url 'audit_log' %}">{% trans "Audit Log" %}</a>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'staff_invite' or request.resolver_match.url_name == 'audit_log' %}active{% endif %}"
+                            href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            {% trans "Administration" %}
+                        </a>
+                        <ul class="dropdown-menu shadow-sm">
+                            <li>
+                                <a class="dropdown-item small {% if request.resolver_match.url_name == 'user_list' %}active{% endif %}"
+                                    href="{% url 'user_list' %}">
+                                    <i class="bi bi-people me-2"></i>{% trans "Users" %}
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item small {% if request.resolver_match.url_name == 'staff_invite' %}active{% endif %}"
+                                    href="{% url 'staff_invite' %}">
+                                    <i class="bi bi-envelope-plus me-2"></i>{% trans "Invite Staff" %}
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item small {% if request.resolver_match.url_name == 'audit_log' %}active{% endif %}"
+                                    href="{% url 'audit_log' %}">
+                                    <i class="bi bi-journal-text me-2"></i>{% trans "Audit Log" %}
+                                </a>
+                            </li>
+                        </ul>
                     </li>
                     {% endif %}
                     {% endif %}
                 </ul>
 
-                <div class="d-flex align-items-center flex-wrap gap-2 mt-2 mt-lg-0">
-                    <!-- Language Switcher -->
-                    <form action="{% url 'set_language' %}" method="post" class="d-inline m-0">
-                        {% csrf_token %}
-                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                        {% if CURRENT_LANG == 'ar' %}
-                        <input type="hidden" name="language" value="en">
-                        <button type="submit" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
-                            aria-label="{% trans 'Switch language to English' %}">
-                            <i class="bi bi-translate"></i>
-                            <span>EN</span>
-                        </button>
-                        {% else %}
-                        <input type="hidden" name="language" value="ar">
-                        <button type="submit" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
-                            aria-label="{% trans 'Switch language to Arabic' %}">
-                            <i class="bi bi-translate"></i>
-                            <span>عربي</span>
-                        </button>
-                        {% endif %}
-                    </form>
-
-                    <!-- Theme Toggle -->
-                    <button type="button" id="themeToggleBtn"
-                        class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center justify-content-center"
-                        onclick="toggleTheme()"
-                        aria-label="{% trans 'Toggle color theme' %}"
-                        title="{% trans 'Toggle color theme' %}">
-                        <i class="bi bi-moon" id="themeToggleIcon"></i>
-                    </button>
-
+                <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0 flex-shrink-0">
                     {% if user.is_authenticated %}
                     <div class="dropdown">
                         <button class="btn btn-outline-primary btn-sm dropdown-toggle d-flex align-items-center gap-2"
                             type="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="bi bi-person-circle"></i>
-                            <span>{{ user.full_name|default:user.email }}</span>
+                            <span class="ms-user-name">{{ user.full_name|default:user.email }}</span>
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-end">
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                             <li class="px-3 py-2 border-bottom">
                                 <div class="fw-semibold small">{{ user.full_name|default:user.email }}</div>
                                 <div class="text-secondary small">{{ user.email }}</div>
@@ -186,8 +205,8 @@
                         </ul>
                     </div>
                     {% else %}
-                    <a href="{% url 'login' %}" class="btn btn-outline-primary btn-sm px-3">{% trans "Sign In" %}</a>
-                    <a href="{% url 'student_register' %}" class="btn btn-primary btn-sm px-3">{% trans "Student Register" %}</a>
+                    <a href="{% url 'login' %}" class="btn btn-outline-primary btn-sm px-3 text-nowrap">{% trans "Sign In" %}</a>
+                    <a href="{% url 'student_register' %}" class="btn btn-primary btn-sm px-3 text-nowrap">{% trans "Student Register" %}</a>
                     {% endif %}
                 </div>
             </div>
@@ -221,47 +240,146 @@
     </main>
 
     <!-- Institutional Footer -->
-    <footer class="ms-footer mt-auto py-4">
-        <div class="container">
+    <footer class="ms-footer mt-auto">
+        <div class="container py-4">
             <div class="row g-4 small">
                 <div class="col-lg-5">
-                    <h6 class="fw-bold text-primary mb-2">{% trans "Sana'a University — Faculty of Computer & Information Technology" %}</h6>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <img src="{% static 'img/logo-light.png' %}" alt="{% trans 'Mashrooi' %}" width="30" height="30" class="ms-logo-light rounded">
+                        <img src="{% static 'img/logo-dark.png' %}" alt="{% trans 'Mashrooi' %}" width="30" height="30" class="ms-logo-dark rounded">
+                        <div>
+                            <div class="fw-bold text-primary lh-sm">{% trans "Mashrooi" %}</div>
+                            <div class="text-secondary" style="font-size: 0.75rem;">
+                                {% trans "Sana'a University — Faculty of Computer & Information Technology" %}
+                            </div>
+                        </div>
+                    </div>
                     <p class="text-secondary mb-2">
                         {% trans "Official portal for managing and archiving graduation projects, academic supervision, and defense committees." %}
                     </p>
-                    <p class="text-secondary mb-0">
-                        <i class="bi bi-geo-alt me-1"></i>{% trans "New Campus, Sana'a, Republic of Yemen" %}
+                    <p class="text-secondary mb-0 d-flex align-items-center gap-1">
+                        <i class="bi bi-geo-alt text-primary"></i>
+                        <span>{% trans "New Campus, Sana'a, Republic of Yemen" %}</span>
                     </p>
                 </div>
 
-                <div class="col-6 col-lg-3">
-                    <h6 class="fw-bold mb-2">{% trans "Academic Departments" %}</h6>
-                    <ul class="list-unstyled text-secondary mb-0">
-                        <li class="mb-1">{% trans "Information Systems (IS)" %}</li>
-                        <li class="mb-1">{% trans "Computer Science (CS)" %}</li>
-                        <li class="mb-1">{% trans "Information Technology (IT)" %}</li>
-                        <li class="mb-1">{% trans "Cybersecurity (CYS)" %}</li>
-                        <li class="mb-1">{% trans "Artificial Intelligence (AI)" %}</li>
-                        <li>{% trans "Data Science (DS)" %}</li>
-                    </ul>
+                <div class="col-sm-6 col-lg-4">
+                    <h6 class="ms-footer-heading">{% trans "Academic Departments" %}</h6>
+                    <div class="row row-cols-2 g-2">
+                        <div class="col">
+                            <div class="ms-footer-dept-chip">
+                                <span class="text-truncate">{% trans "Information Systems" %}</span>
+                                <span class="badge-soft badge-soft-neutral font-monospace">IS</span>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="ms-footer-dept-chip">
+                                <span class="text-truncate">{% trans "Computer Science" %}</span>
+                                <span class="badge-soft badge-soft-neutral font-monospace">CS</span>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="ms-footer-dept-chip">
+                                <span class="text-truncate">{% trans "Information Technology" %}</span>
+                                <span class="badge-soft badge-soft-neutral font-monospace">IT</span>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="ms-footer-dept-chip">
+                                <span class="text-truncate">{% trans "Cybersecurity" %}</span>
+                                <span class="badge-soft badge-soft-neutral font-monospace">CYS</span>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="ms-footer-dept-chip">
+                                <span class="text-truncate">{% trans "Artificial Intelligence" %}</span>
+                                <span class="badge-soft badge-soft-neutral font-monospace">AI</span>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="ms-footer-dept-chip">
+                                <span class="text-truncate">{% trans "Data Science" %}</span>
+                                <span class="badge-soft badge-soft-neutral font-monospace">DS</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="col-6 col-lg-4">
-                    <h6 class="fw-bold mb-2">{% trans "Regulations & Academic Support" %}</h6>
-                    <ul class="list-unstyled text-secondary mb-0">
-                        <li class="mb-1">{% trans "Graduation Project Proposal Guide" %}</li>
-                        <li class="mb-1">{% trans "Supervision & Defense Regulations" %}</li>
-                        <li class="mb-1">{% trans "Academic Integrity & Originality Policy" %}</li>
-                        <li>{% trans "Faculty IT & Student Affairs Unit" %}</li>
+                <div class="col-sm-6 col-lg-3">
+                    <h6 class="ms-footer-heading">{% trans "Portal Navigation" %}</h6>
+                    <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
+                        <li>
+                            <a href="{% url 'landing' %}" class="ms-footer-link">
+                                <i class="bi bi-house"></i><span>{% trans "Home" %}</span>
+                            </a>
+                        </li>
+                        {% if user.is_authenticated %}
+                        <li>
+                            <a href="{% url 'profile' %}" class="ms-footer-link">
+                                <i class="bi bi-person"></i><span>{% trans "Profile" %}</span>
+                            </a>
+                        </li>
+                        {% if user.role == 'STUDENT' %}
+                        <li>
+                            <a href="{% url 'projects:team_dashboard' %}" class="ms-footer-link">
+                                <i class="bi bi-people"></i><span>{% trans "My Team" %}</span>
+                            </a>
+                        </li>
+                        {% if nav_student_project %}
+                        <li>
+                            <a href="{% url 'projects:milestones_dashboard' nav_student_project.project_id %}" class="ms-footer-link">
+                                <i class="bi bi-flag"></i><span>{% trans "Milestones" %}</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'projects:document_workspace' nav_student_project.project_id %}" class="ms-footer-link">
+                                <i class="bi bi-folder2-open"></i><span>{% trans "Documents" %}</span>
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% endif %}
+                        {% if user.role == 'SUPERVISOR' or user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
+                        <li>
+                            <a href="{% url 'projects:proposal_list' %}" class="ms-footer-link">
+                                <i class="bi bi-file-earmark-text"></i><span>{% trans "Proposals" %}</span>
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if user.role == 'SUPERVISOR' or user.role == 'COMMITTEE' or user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
+                        <li>
+                            <a href="{% url 'projects:project_list' %}" class="ms-footer-link">
+                                <i class="bi bi-kanban"></i><span>{% trans "Projects" %}</span>
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
+                        <li>
+                            <a href="{% url 'projects:coordinator_analytics' %}" class="ms-footer-link">
+                                <i class="bi bi-bar-chart"></i><span>{% trans "Analytics" %}</span>
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% else %}
+                        <li>
+                            <a href="{% url 'login' %}" class="ms-footer-link">
+                                <i class="bi bi-box-arrow-in-right"></i><span>{% trans "Sign In" %}</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'student_register' %}" class="ms-footer-link">
+                                <i class="bi bi-person-plus"></i><span>{% trans "Student Register" %}</span>
+                            </a>
+                        </li>
+                        {% endif %}
                     </ul>
                 </div>
             </div>
+        </div>
 
-            <hr class="my-3">
-
-            <div class="d-flex flex-wrap justify-content-between align-items-center text-secondary small gap-2">
+        <div class="ms-footer-bottom py-2">
+            <div class="container d-flex flex-wrap justify-content-between align-items-center text-secondary small gap-2">
                 <span>{% trans "© 2026 Sana'a University — Faculty of Computer & Information Technology." %}</span>
-                <span>{% trans "Mashrooi Academic Portal" %}</span>
+                <span class="tabular-nums">{% trans "Mashrooi Academic Portal" %} · 2026 / 2027</span>
             </div>
         </div>
     </footer>
@@ -312,6 +430,7 @@
             }
         }
     </script>
+    {% block extra_js %}{% endblock %}
 </body>
 
 </html>

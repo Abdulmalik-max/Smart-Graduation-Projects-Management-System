@@ -23,7 +23,7 @@
         </a>
         {% endif %}
         {% if user == team.leader %}
-        <a href="{% url 'projects:submit_proposal' %}" class="btn btn-primary btn-sm px-3">
+        <a href="{% url 'projects:submit_proposal' %}" class="btn btn-beam btn-beam-rect btn-beam-sm px-3">
             <i class="bi bi-file-earmark-plus me-1"></i>{% trans "Submit Proposal" %}
         </a>
         {% endif %}
@@ -217,7 +217,7 @@
                             {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors|striptags }}</div>{% endif %}
                         </div>
                     {% endfor %}
-                    <button type="submit" class="btn btn-primary w-100 fw-semibold">{% trans "Create Team" %}</button>
+                    <button type="submit" class="btn btn-beam btn-beam-rect w-100 fw-semibold">{% trans "Create Team" %}</button>
                 </form>
             </div>
         </div>

@@ -56,17 +56,19 @@
                             {{ p.get_status_display }}
                         </span>
                     </td>
-                    <td class="text-end text-nowrap">
-                        <a href="{% url 'projects:review_proposal' p.proposal_id %}" class="btn btn-sm btn-primary">{% trans "Review" %}</a>
-                        {% if user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
-                            <a href="{% url 'projects:supervisor_matching' p.proposal_id %}" class="btn btn-sm btn-outline-secondary">{% trans "Match Supervisor" %}</a>
-                        {% endif %}
-                        {% if p.project %}
-                            {% if user.role == 'COORDINATOR' or user.role == 'ADMIN' or p.project.supervisor_id == user.user_id %}
-                                <a href="{% url 'projects:milestones_dashboard' p.project.project_id %}" class="btn btn-sm btn-outline-primary">{% trans "Milestones" %}</a>
-                                <a href="{% url 'projects:document_workspace' p.project.project_id %}" class="btn btn-sm btn-outline-primary">{% trans "Documents" %}</a>
+                    <td class="text-end">
+                        <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                            <a href="{% url 'projects:review_proposal' p.proposal_id %}" class="btn btn-sm btn-primary">{% trans "Review" %}</a>
+                            {% if user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
+                                <a href="{% url 'projects:supervisor_matching' p.proposal_id %}" class="btn btn-sm btn-outline-secondary">{% trans "Match Supervisor" %}</a>
                             {% endif %}
-                        {% endif %}
+                            {% if p.project %}
+                                {% if user.role == 'COORDINATOR' or user.role == 'ADMIN' or p.project.supervisor_id == user.user_id %}
+                                    <a href="{% url 'projects:milestones_dashboard' p.project.project_id %}" class="btn btn-sm btn-outline-primary">{% trans "Milestones" %}</a>
+                                    <a href="{% url 'projects:document_workspace' p.project.project_id %}" class="btn btn-sm btn-outline-primary">{% trans "Documents" %}</a>
+                                {% endif %}
+                            {% endif %}
+                        </div>
                     </td>
                 </tr>
                 {% empty %}

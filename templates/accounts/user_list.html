@@ -88,6 +88,7 @@
                                form="userForm-{{ u.user_id }}"
                                value="{{ u.full_name }}"
                                class="form-control form-control-sm"
+                               style="min-width: 150px;"
                                aria-label="{% trans 'Full Name' %}">
                     </td>
                     <td>
@@ -100,6 +101,7 @@
                         <select name="role"
                                 form="userForm-{{ u.user_id }}"
                                 class="form-select form-select-sm"
+                                style="min-width: 145px;"
                                 aria-label="{% trans 'Role' %}">
                             {% for val, label in roles %}
                                 {% if u.role == val %}
@@ -114,6 +116,7 @@
                         <select name="status"
                                 form="userForm-{{ u.user_id }}"
                                 class="form-select form-select-sm"
+                                style="min-width: 155px;"
                                 aria-label="{% trans 'Status' %}">
                             {% for val, label in statuses %}
                                 {% if u.status == val %}

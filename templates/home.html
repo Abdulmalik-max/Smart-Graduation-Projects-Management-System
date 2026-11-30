@@ -19,7 +19,7 @@
                 {% trans "Track your graduation project progress, submit proposals and reports, and review supervisor feedback and defense schedules." %}
             </p>
             <div class="d-flex flex-wrap gap-2">
-                <a href="{{ dashboard_url }}" class="btn btn-primary px-4">
+                <a href="{{ dashboard_url|default:'/profile/' }}" class="btn btn-primary px-4">
                     <i class="bi bi-speedometer2 me-2"></i>{% trans "Dashboard" %}
                 </a>
                 <a href="{% url 'profile' %}" class="btn btn-outline-primary px-4">
@@ -125,55 +125,55 @@
             <div class="card-body">
                 <div class="row row-cols-1 row-cols-md-2 g-2 small">
                     <div class="col">
-                        <div class="border rounded p-2 px-3 d-flex justify-content-between align-items-center">
+                        <div class="border rounded p-2 px-3 d-flex justify-content-between align-items-center gap-2">
                             <div>
                                 <div class="fw-semibold">{% trans "Information Systems" %}</div>
-                                <div class="text-secondary">Information Systems</div>
+                                {% if IS_RTL %}<div class="text-secondary">Information Systems</div>{% endif %}
                             </div>
                             <span class="badge-soft badge-soft-neutral font-monospace">IS</span>
                         </div>
                     </div>
                     <div class="col">
-                        <div class="border rounded p-2 px-3 d-flex justify-content-between align-items-center">
+                        <div class="border rounded p-2 px-3 d-flex justify-content-between align-items-center gap-2">
                             <div>
                                 <div class="fw-semibold">{% trans "Computer Science" %}</div>
-                                <div class="text-secondary">Computer Science</div>
+                                {% if IS_RTL %}<div class="text-secondary">Computer Science</div>{% endif %}
                             </div>
                             <span class="badge-soft badge-soft-neutral font-monospace">CS</span>
                         </div>
                     </div>
                     <div class="col">
-                        <div class="border rounded p-2 px-3 d-flex justify-content-between align-items-center">
+                        <div class="border rounded p-2 px-3 d-flex justify-content-between align-items-center gap-2">
                             <div>
                                 <div class="fw-semibold">{% trans "Information Technology" %}</div>
-                                <div class="text-secondary">Information Technology</div>
+                                {% if IS_RTL %}<div class="text-secondary">Information Technology</div>{% endif %}
                             </div>
                             <span class="badge-soft badge-soft-neutral font-monospace">IT</span>
                         </div>
                     </div>
                     <div class="col">
-                        <div class="border rounded p-2 px-3 d-flex justify-content-between align-items-center">
+                        <div class="border rounded p-2 px-3 d-flex justify-content-between align-items-center gap-2">
                             <div>
                                 <div class="fw-semibold">{% trans "Cybersecurity" %}</div>
-                                <div class="text-secondary">Cybersecurity</div>
+                                {% if IS_RTL %}<div class="text-secondary">Cybersecurity</div>{% endif %}
                             </div>
                             <span class="badge-soft badge-soft-neutral font-monospace">CYS</span>
                         </div>
                     </div>
                     <div class="col">
-                        <div class="border rounded p-2 px-3 d-flex justify-content-between align-items-center">
+                        <div class="border rounded p-2 px-3 d-flex justify-content-between align-items-center gap-2">
                             <div>
                                 <div class="fw-semibold">{% trans "Artificial Intelligence" %}</div>
-                                <div class="text-secondary">Artificial Intelligence</div>
+                                {% if IS_RTL %}<div class="text-secondary">Artificial Intelligence</div>{% endif %}
                             </div>
                             <span class="badge-soft badge-soft-neutral font-monospace">AI</span>
                         </div>
                     </div>
                     <div class="col">
-                        <div class="border rounded p-2 px-3 d-flex justify-content-between align-items-center">
+                        <div class="border rounded p-2 px-3 d-flex justify-content-between align-items-center gap-2">
                             <div>
                                 <div class="fw-semibold">{% trans "Data Science" %}</div>
-                                <div class="text-secondary">Data Science</div>
+                                {% if IS_RTL %}<div class="text-secondary">Data Science</div>{% endif %}
                             </div>
                             <span class="badge-soft badge-soft-neutral font-monospace">DS</span>
                         </div>

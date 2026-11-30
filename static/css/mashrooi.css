@@ -5,64 +5,81 @@
 
 :root,
 [data-bs-theme="light"] {
-    /* Institutional Palette */
-    --ms-brand: #164932;
-    --ms-brand-hover: #1e5f42;
-    --ms-brand-active: #0f3524;
-    --ms-brand-ink: #123d29;
-    --ms-gold: #b7852e;
+    /* Institutional Palette: Academic Navy, Teal & University Gold */
+    --ms-brand: #0f766e;
+    --ms-brand-hover: #115e59;
+    --ms-brand-active: #134e4a;
+    --ms-brand-ink: #0f766e;
+    --ms-navy: #0f2942;
+    --ms-gold: #d4a853;
+    --beam-c1: #0f766e;
+    --beam-c2: #d4a853;
 
     /* Surfaces */
-    --ms-bg-page: #f6f8f7;
+    --ms-bg-page: #f8fafc;
     --ms-bg-surface: #ffffff;
-    --ms-bg-subtle: #eff3f0;
-    --ms-bg-hover: rgba(22, 73, 50, 0.035);
-    --ms-bg-topbar: #0b2014;
-    --ms-bg-header: #164932;
+    --ms-bg-subtle: #f1f5f9;
+    --ms-bg-hover: rgba(15, 118, 110, 0.045);
+    --ms-bg-topbar: #091b2c;
+    --ms-bg-header: #0f2942;
 
     /* Borders */
-    --ms-border: #dce3df;
-    --ms-border-strong: #c4cfc9;
+    --ms-border: #e2e8f0;
+    --ms-border-strong: #cbd5e1;
 
     /* Typography */
-    --ms-text: #18201c;
-    --ms-text-muted: #525f58;
+    --ms-text: #0f172a;
+    --ms-text-muted: #475569;
 
     /* Soft Badges (WCAG AA) */
-    --ms-badge-primary-bg: rgba(22, 73, 50, 0.1);
-    --ms-badge-primary-fg: #123d29;
-    --ms-badge-primary-bd: rgba(22, 73, 50, 0.22);
+    --ms-badge-primary-bg: rgba(15, 118, 110, 0.1);
+    --ms-badge-primary-fg: #0f766e;
+    --ms-badge-primary-bd: rgba(15, 118, 110, 0.24);
 
-    --ms-badge-success-bg: #e7f5ee;
-    --ms-badge-success-fg: #0d5c36;
-    --ms-badge-success-bd: #b9e0cb;
+    --ms-badge-success-bg: #e6f7f5;
+    --ms-badge-success-fg: #0f5f58;
+    --ms-badge-success-bd: #a7e3dc;
 
-    --ms-badge-warning-bg: #fef5e4;
-    --ms-badge-warning-fg: #7a4b00;
-    --ms-badge-warning-bd: #f2d7a2;
+    --ms-badge-warning-bg: #fef7e6;
+    --ms-badge-warning-fg: #7c520a;
+    --ms-badge-warning-bd: #efd59a;
 
     --ms-badge-danger-bg: #fdeceb;
     --ms-badge-danger-fg: #8c2318;
     --ms-badge-danger-bd: #f3c1bc;
 
-    --ms-badge-info-bg: #eaf2fb;
-    --ms-badge-info-fg: #17497a;
-    --ms-badge-info-bd: #bdd6f0;
+    --ms-badge-info-bg: #e9f0f7;
+    --ms-badge-info-fg: #0f2942;
+    --ms-badge-info-bd: #bfd0e2;
 
-    --ms-badge-neutral-bg: #eef1ef;
-    --ms-badge-neutral-fg: #44504a;
-    --ms-badge-neutral-bd: #d3dbd7;
+    --ms-badge-neutral-bg: #f1f5f9;
+    --ms-badge-neutral-fg: #334155;
+    --ms-badge-neutral-bd: #cbd5e1;
+
+    /* LightBeam Tokens */
+    --ms-beam-surface: #0f2942;
+    --ms-beam-surface-hover: #153657;
+    --ms-beam-surface-active: #0a1d30;
+    --ms-beam-text: #f8fafc;
+    --ms-beam-track: rgba(15, 41, 66, 0.25);
+    --ms-beam-teal: #0f766e;
+    --ms-beam-teal-bright: #14b8a6;
+    --ms-beam-gold: #d4a853;
+    --ms-beam-gold-bright: #eab308;
 
     /* Bootstrap 5.3 Overrides */
-    --bs-primary: #164932;
-    --bs-primary-rgb: 22, 73, 50;
+    --bs-primary: #0f766e;
+    --bs-primary-rgb: 15, 118, 110;
     --bs-body-bg: var(--ms-bg-page);
     --bs-body-color: var(--ms-text);
     --bs-secondary-color: var(--ms-text-muted);
     --bs-tertiary-bg: var(--ms-bg-subtle);
     --bs-border-color: var(--ms-border);
-    --bs-link-color: #164932;
-    --bs-link-hover-color: #1e5f42;
+    --bs-link-color: #0f766e;
+    --bs-link-color-rgb: 15, 118, 110;
+    --bs-link-hover-color: #115e59;
+    --bs-link-hover-color-rgb: 17, 94, 89;
+    --bs-focus-ring-color: rgba(15, 118, 110, 0.25);
     --bs-card-bg: var(--ms-bg-surface);
     --bs-card-border-color: var(--ms-border);
     --bs-border-radius: 0.5rem;
@@ -70,64 +87,81 @@
 }
 
 [data-bs-theme="dark"] {
-    /* Institutional Palette (lifted for dark surfaces) */
-    --ms-brand: #3ba375;
-    --ms-brand-hover: #4cb988;
-    --ms-brand-active: #2e875f;
-    --ms-brand-ink: #72d6a7;
-    --ms-gold: #c99a45;
+    /* Institutional Palette (Dark Mode) */
+    --ms-brand: #14b8a6;
+    --ms-brand-hover: #2dd4bf;
+    --ms-brand-active: #0d9488;
+    --ms-brand-ink: #2dd4bf;
+    --ms-navy: #0d1822;
+    --ms-gold: #eab308;
+    --beam-c1: #14b8a6;
+    --beam-c2: #eab308;
 
     /* Surfaces */
-    --ms-bg-page: #0f1412;
-    --ms-bg-surface: #161d1a;
-    --ms-bg-subtle: #1d2622;
-    --ms-bg-hover: rgba(255, 255, 255, 0.035);
-    --ms-bg-topbar: #080c0a;
-    --ms-bg-header: #123927;
+    --ms-bg-page: #0b131b;
+    --ms-bg-surface: #111c26;
+    --ms-bg-subtle: #162330;
+    --ms-bg-hover: rgba(20, 184, 166, 0.06);
+    --ms-bg-topbar: #070e15;
+    --ms-bg-header: #0d1822;
 
     /* Borders */
-    --ms-border: #27322d;
-    --ms-border-strong: #37463f;
+    --ms-border: #1e2f3f;
+    --ms-border-strong: #2c4358;
 
     /* Typography */
-    --ms-text: #e6ece9;
-    --ms-text-muted: #9aa8a1;
+    --ms-text: #f8fafc;
+    --ms-text-muted: #94a3b8;
 
     /* Soft Badges (WCAG AA on dark) */
-    --ms-badge-primary-bg: rgba(59, 163, 117, 0.16);
-    --ms-badge-primary-fg: #7ce0b2;
-    --ms-badge-primary-bd: rgba(59, 163, 117, 0.32);
+    --ms-badge-primary-bg: rgba(20, 184, 166, 0.16);
+    --ms-badge-primary-fg: #5eead4;
+    --ms-badge-primary-bd: rgba(20, 184, 166, 0.34);
 
-    --ms-badge-success-bg: rgba(46, 160, 107, 0.16);
-    --ms-badge-success-fg: #78dfa9;
-    --ms-badge-success-bd: rgba(46, 160, 107, 0.32);
+    --ms-badge-success-bg: rgba(20, 184, 166, 0.16);
+    --ms-badge-success-fg: #5eead4;
+    --ms-badge-success-bd: rgba(20, 184, 166, 0.34);
 
-    --ms-badge-warning-bg: rgba(217, 155, 38, 0.16);
-    --ms-badge-warning-fg: #f4ca6c;
-    --ms-badge-warning-bd: rgba(217, 155, 38, 0.34);
+    --ms-badge-warning-bg: rgba(234, 179, 8, 0.16);
+    --ms-badge-warning-fg: #fde047;
+    --ms-badge-warning-bd: rgba(234, 179, 8, 0.36);
 
     --ms-badge-danger-bg: rgba(220, 82, 70, 0.18);
-    --ms-badge-danger-fg: #f49990;
-    --ms-badge-danger-bd: rgba(220, 82, 70, 0.34);
+    --ms-badge-danger-fg: #fca5a5;
+    --ms-badge-danger-bd: rgba(220, 82, 70, 0.36);
 
-    --ms-badge-info-bg: rgba(72, 149, 224, 0.16);
-    --ms-badge-info-fg: #90c6fa;
-    --ms-badge-info-bd: rgba(72, 149, 224, 0.32);
+    --ms-badge-info-bg: rgba(56, 189, 248, 0.14);
+    --ms-badge-info-fg: #7dd3fc;
+    --ms-badge-info-bd: rgba(56, 189, 248, 0.3);
 
-    --ms-badge-neutral-bg: rgba(154, 168, 161, 0.14);
-    --ms-badge-neutral-fg: #c5d0ca;
-    --ms-badge-neutral-bd: rgba(154, 168, 161, 0.26);
+    --ms-badge-neutral-bg: rgba(148, 163, 184, 0.14);
+    --ms-badge-neutral-fg: #cbd5e1;
+    --ms-badge-neutral-bd: rgba(148, 163, 184, 0.28);
+
+    /* LightBeam Tokens */
+    --ms-beam-surface: #0d1822;
+    --ms-beam-surface-hover: #132434;
+    --ms-beam-surface-active: #081119;
+    --ms-beam-text: #f8fafc;
+    --ms-beam-track: rgba(148, 163, 184, 0.22);
+    --ms-beam-teal: #14b8a6;
+    --ms-beam-teal-bright: #2dd4bf;
+    --ms-beam-gold: #d4a853;
+    --ms-beam-gold-bright: #eab308;
 
     /* Bootstrap 5.3 Overrides */
-    --bs-primary: #3ba375;
-    --bs-primary-rgb: 59, 163, 117;
+    --bs-primary: #14b8a6;
+    --bs-primary-rgb: 20, 184, 166;
     --bs-body-bg: var(--ms-bg-page);
     --bs-body-color: var(--ms-text);
     --bs-secondary-color: var(--ms-text-muted);
     --bs-tertiary-bg: var(--ms-bg-subtle);
     --bs-border-color: var(--ms-border);
-    --bs-link-color: #67cfa0;
-    --bs-link-hover-color: #8ae0b8;
+    --bs-link-color: #2dd4bf;
+    --bs-link-color-rgb: 45, 212, 191;
+    --bs-link-hover-color: #5eead4;
+    --bs-link-hover-color-rgb: 94, 234, 212;
+    --bs-focus-ring-color: rgba(20, 184, 166, 0.25);
     --bs-card-bg: var(--ms-bg-surface);
     --bs-card-border-color: var(--ms-border);
     --bs-table-bg: transparent;
@@ -182,9 +216,10 @@ dl dd {
    -------------------------------------------------------------------------- */
 .ms-topbar {
     background-color: var(--ms-bg-topbar);
-    border-bottom: 1px solid rgba(183, 133, 46, 0.55);
+    border-bottom: 1px solid rgba(183, 133, 46, 0.5);
     color: rgba(255, 255, 255, 0.9);
-    font-size: 0.8125rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.01em;
 }
 
 .ms-topbar .ms-topbar-muted {
@@ -192,38 +227,74 @@ dl dd {
 }
 
 .ms-topbar-btn {
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.05);
     color: rgba(255, 255, 255, 0.92);
     font-size: 0.75rem;
     font-weight: 600;
-    padding: 0.2rem 0.55rem;
+    line-height: 1.2;
+    padding: 0.28rem 0.6rem;
     border-radius: 0.375rem;
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
+    white-space: nowrap;
+    cursor: pointer;
     transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 .ms-topbar-btn:hover,
 .ms-topbar-btn:focus-visible {
-    background-color: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.45);
+    background-color: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.48);
     color: #ffffff;
 }
 
 .ms-navbar {
     background-color: var(--ms-bg-surface);
     border-bottom: 1px solid var(--ms-border);
+    box-shadow: 0 1px 2px rgba(11, 32, 20, 0.04);
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
     transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.ms-brand-mark {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.5rem;
+    background-color: var(--ms-bg-header);
+    border: 1px solid rgba(183, 133, 46, 0.6);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+}
+
+.ms-brand-title {
+    font-size: 1.025rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--ms-brand-ink);
+    white-space: nowrap;
+}
+
+.ms-brand-subtitle {
+    font-size: 0.72rem;
+    line-height: 1.2;
+    color: var(--ms-text-muted);
+    white-space: nowrap;
 }
 
 .ms-navbar .nav-link {
     color: var(--ms-text-muted);
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     font-weight: 500;
-    padding: 0.5rem 0.75rem;
+    padding: 0.45rem 0.7rem;
     border-radius: 0.375rem;
+    white-space: nowrap;
     transition: color 150ms ease, background-color 150ms ease;
 }
 
@@ -232,16 +303,89 @@ dl dd {
     background-color: var(--ms-bg-subtle);
 }
 
-.ms-navbar .nav-link.active {
+.ms-navbar .nav-link.active,
+.ms-navbar .nav-link.show {
     color: var(--ms-brand-ink) !important;
     font-weight: 600;
     background-color: var(--ms-badge-primary-bg);
+    box-shadow: inset 0 -2px 0 var(--ms-gold);
+}
+
+.dropdown-item.active,
+.dropdown-item:active {
+    background-color: var(--ms-brand);
+    color: #ffffff;
+}
+
+.form-check-input:checked {
+    background-color: var(--ms-brand);
+    border-color: var(--ms-brand);
+}
+
+.form-check-input:focus {
+    border-color: var(--ms-brand);
+    box-shadow: 0 0 0 0.2rem var(--bs-focus-ring-color);
+}
+
+.ms-user-name {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: inline-block;
+    vertical-align: bottom;
 }
 
 .ms-footer {
     background-color: var(--ms-bg-surface);
-    border-top: 1px solid var(--ms-border);
+    border-top: 2px solid var(--ms-brand);
     transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.ms-footer-heading {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ms-text);
+    margin-bottom: 0.75rem;
+}
+
+[dir="rtl"] .ms-footer-heading {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.85rem;
+}
+
+.ms-footer-link {
+    color: var(--ms-text-muted);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.15rem 0;
+    transition: color 150ms ease;
+}
+
+.ms-footer-link:hover {
+    color: var(--ms-brand-ink);
+}
+
+.ms-footer-dept-chip {
+    background-color: var(--ms-bg-subtle);
+    border: 1px solid var(--ms-border);
+    border-radius: 0.375rem;
+    padding: 0.35rem 0.55rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+}
+
+.ms-footer-bottom {
+    background-color: var(--ms-bg-subtle);
+    border-top: 1px solid var(--ms-border);
 }
 
 .ms-card-header-brand {
@@ -290,7 +434,7 @@ dl dd {
 }
 
 .ms-card-accent-success {
-    border-inline-start: 3px solid #1e7e4f !important;
+    border-inline-start: 3px solid var(--ms-brand) !important;
 }
 
 .ms-card-accent-warning {
@@ -318,37 +462,45 @@ dl dd {
 }
 
 .btn-primary {
-    --bs-btn-bg: #164932;
-    --bs-btn-border-color: #164932;
-    --bs-btn-hover-bg: #1e5f42;
-    --bs-btn-hover-border-color: #1e5f42;
-    --bs-btn-active-bg: #0f3524;
-    --bs-btn-active-border-color: #0f3524;
+    --bs-btn-bg: var(--ms-brand);
+    --bs-btn-border-color: var(--ms-brand);
+    --bs-btn-hover-bg: var(--ms-brand-hover);
+    --bs-btn-hover-border-color: var(--ms-brand-hover);
+    --bs-btn-active-bg: var(--ms-brand-active);
+    --bs-btn-active-border-color: var(--ms-brand-active);
     --bs-btn-color: #ffffff;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-focus-shadow-rgb: 15, 118, 110;
 }
 
 [data-bs-theme="dark"] .btn-primary {
-    --bs-btn-bg: #1f6b49;
-    --bs-btn-border-color: #1f6b49;
-    --bs-btn-hover-bg: #278159;
-    --bs-btn-hover-border-color: #278159;
-    --bs-btn-active-bg: #18553a;
-    --bs-btn-active-border-color: #18553a;
+    --bs-btn-bg: #0f766e;
+    --bs-btn-border-color: #0f766e;
+    --bs-btn-hover-bg: #14b8a6;
+    --bs-btn-hover-border-color: #14b8a6;
+    --bs-btn-active-bg: #0d9488;
+    --bs-btn-active-border-color: #0d9488;
     --bs-btn-color: #ffffff;
 }
 
 .btn-outline-primary {
     --bs-btn-color: var(--ms-brand-ink);
     --bs-btn-border-color: var(--ms-brand);
-    --bs-btn-hover-bg: #164932;
-    --bs-btn-hover-border-color: #164932;
+    --bs-btn-hover-bg: var(--ms-brand);
+    --bs-btn-hover-border-color: var(--ms-brand);
     --bs-btn-hover-color: #ffffff;
-    --bs-btn-active-bg: #0f3524;
+    --bs-btn-active-bg: var(--ms-brand-active);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-focus-shadow-rgb: 15, 118, 110;
 }
 
 [data-bs-theme="dark"] .btn-outline-primary {
-    --bs-btn-hover-bg: #1f6b49;
-    --bs-btn-hover-border-color: #1f6b49;
+    --bs-btn-color: #2dd4bf;
+    --bs-btn-border-color: #14b8a6;
+    --bs-btn-hover-bg: #0f766e;
+    --bs-btn-hover-border-color: #14b8a6;
+    --bs-btn-hover-color: #ffffff;
 }
 
 .btn-outline-secondary {
@@ -360,10 +512,10 @@ dl dd {
 }
 
 .btn-success {
-    --bs-btn-bg: #15623d;
-    --bs-btn-border-color: #15623d;
-    --bs-btn-hover-bg: #1b784b;
-    --bs-btn-hover-border-color: #1b784b;
+    --bs-btn-bg: #0f766e;
+    --bs-btn-border-color: #0f766e;
+    --bs-btn-hover-bg: #115e59;
+    --bs-btn-hover-border-color: #115e59;
 }
 
 /* --------------------------------------------------------------------------
@@ -488,12 +640,12 @@ a.badge-soft:hover {
     background-color: var(--ms-bg-surface);
     color: var(--ms-text);
     border-color: var(--ms-brand);
-    box-shadow: 0 0 0 0.2rem rgba(22, 73, 50, 0.16);
+    box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, 0.25);
 }
 
 [data-bs-theme="dark"] .form-control:focus,
 [data-bs-theme="dark"] .form-select:focus {
-    box-shadow: 0 0 0 0.2rem rgba(59, 163, 117, 0.22);
+    box-shadow: 0 0 0 0.2rem rgba(20, 184, 166, 0.25);
 }
 
 .form-text {
@@ -557,10 +709,352 @@ a.badge-soft:hover {
     transition: width 150ms ease;
 }
 
+/* --------------------------------------------------------------------------
+   Theme-Aware Brand Logo Swap & Landing Components
+   -------------------------------------------------------------------------- */
+.ms-logo-dark {
+    display: none;
+}
+
+[data-bs-theme="dark"] .ms-logo-light {
+    display: none;
+}
+
+[data-bs-theme="dark"] .ms-logo-dark {
+    display: inline-block;
+}
+
+.ms-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.375rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background-color: var(--ms-badge-primary-bg);
+    color: var(--ms-badge-primary-fg);
+    border: 1px solid var(--ms-badge-primary-bd);
+    font-variant-numeric: tabular-nums;
+}
+
+.ms-feature-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.375rem;
+    background-color: var(--ms-bg-subtle);
+    border: 1px solid var(--ms-border);
+    color: var(--ms-brand-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+}
+
+.ms-landing-preview-row {
+    background-color: var(--ms-bg-subtle);
+    border: 1px solid var(--ms-border);
+    border-radius: 0.375rem;
+    padding: 0.65rem 0.85rem;
+}
+
+/* --------------------------------------------------------------------------
+   Pure-CSS Academic LightBeamButton (.btn-beam & .btn-beam-rect)
+   -------------------------------------------------------------------------- */
+@property --ms-beam-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@keyframes ms-beam-spin {
+    from {
+        --ms-beam-angle: 0deg;
+    }
+    to {
+        --ms-beam-angle: 360deg;
+    }
+}
+
+.btn-beam {
+    --ms-beam-angle: 0deg;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    border: 1.5px solid transparent;
+    border-radius: 9999px;
+    color: var(--ms-beam-text);
+    font-weight: 600;
+    background-color: var(--ms-beam-surface);
+    background-image:
+        linear-gradient(var(--ms-beam-surface), var(--ms-beam-surface)),
+        conic-gradient(
+            from var(--ms-beam-angle),
+            var(--ms-beam-track) 0deg,
+            var(--ms-beam-track) 210deg,
+            var(--beam-c1) 250deg,
+            var(--ms-beam-teal-bright) 285deg,
+            var(--beam-c2) 320deg,
+            var(--ms-beam-gold-bright) 345deg,
+            var(--ms-beam-track) 360deg
+        );
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+    animation: ms-beam-spin 4.5s linear infinite;
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+        color 160ms ease,
+        background-image 160ms ease;
+}
+
+.btn-beam.btn-beam-rect {
+    border-radius: 0.375rem;
+}
+
+.btn-beam.w-100 {
+    display: flex;
+    width: 100%;
+}
+
+.btn-beam.btn-beam-sm {
+    padding: 0.25rem 0.65rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.btn-beam:hover {
+    color: #ffffff;
+    transform: scale(1.02);
+    background-image:
+        linear-gradient(var(--ms-beam-surface-hover), var(--ms-beam-surface-hover)),
+        conic-gradient(
+            from var(--ms-beam-angle),
+            var(--ms-beam-track) 0deg,
+            var(--ms-beam-track) 195deg,
+            var(--ms-beam-teal) 240deg,
+            var(--ms-beam-teal-bright) 280deg,
+            var(--ms-beam-gold) 320deg,
+            var(--ms-beam-gold-bright) 350deg,
+            var(--ms-beam-track) 360deg
+        );
+}
+
+.btn-beam:active {
+    color: #ffffff;
+    transform: scale(0.98);
+    background-image:
+        linear-gradient(var(--ms-beam-surface-active), var(--ms-beam-surface-active)),
+        conic-gradient(
+            from var(--ms-beam-angle),
+            var(--ms-beam-teal) 0deg,
+            var(--ms-beam-teal-bright) 140deg,
+            var(--ms-beam-gold) 260deg,
+            var(--ms-beam-gold-bright) 360deg
+        );
+}
+
+.btn-beam:focus-visible {
+    color: #ffffff;
+    outline: 2px solid var(--ms-beam-gold);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.btn-beam .bi {
+    display: inline-block;
+    transition: transform 160ms ease;
+}
+
+[dir="rtl"] .btn-beam .bi-arrow-right,
+[dir="rtl"] .btn-beam .bi-arrow-left,
+[dir="rtl"] .btn-beam .bi-arrow-repeat,
+[dir="rtl"] .btn-beam .bi-box-arrow-in-right,
+[dir="rtl"] .btn-beam .ms-beam-flip {
+    transform: scaleX(-1);
+}
+
+.btn-beam:hover .ms-beam-shift {
+    transform: translateX(2px);
+}
+
+[dir="rtl"] .btn-beam:hover .ms-beam-shift {
+    transform: scaleX(-1) translateX(2px);
+}
+
+/* --------------------------------------------------------------------------
+   Landing Hero 3D Tubes Backdrop (.ms-hero-tubes)
+   -------------------------------------------------------------------------- */
+.ms-hero-tubes {
+    position: relative;
+    overflow: hidden;
+    background-color: #0d1b2a;
+    border: 1px solid rgba(212, 168, 83, 0.3);
+    border-radius: 0.5rem;
+}
+
+.ms-tubes-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0.55;
+    z-index: 0;
+}
+
+.ms-hero-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(
+        circle at 30% 45%,
+        rgba(13, 27, 42, 0.42) 0%,
+        rgba(13, 27, 42, 0.78) 68%,
+        rgba(9, 19, 31, 0.92) 100%
+    );
+}
+
+.ms-hero-foreground {
+    position: relative;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.ms-hero-foreground a,
+.ms-hero-foreground button,
+.ms-hero-foreground input,
+.ms-hero-foreground .card {
+    pointer-events: auto;
+}
+
+.ms-hero-copy h1 {
+    color: #f8fafc !important;
+}
+
+.ms-hero-copy .ms-hero-lead {
+    color: #cbd5e1;
+}
+
+.ms-hero-eyebrow {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #f1f5f9;
+    border-color: rgba(212, 168, 83, 0.4);
+}
+
+.ms-hero-copy .badge-soft-success {
+    background-color: rgba(20, 184, 166, 0.18);
+    color: #5eead4;
+    border-color: rgba(20, 184, 166, 0.42);
+}
+
+.ms-hero-copy .badge-soft-danger {
+    background-color: rgba(220, 82, 70, 0.22);
+    color: #fca5a5;
+    border-color: rgba(220, 82, 70, 0.45);
+}
+
+.ms-hero-copy .badge-soft-neutral {
+    background-color: rgba(148, 163, 184, 0.18);
+    color: #e2e8f0;
+    border-color: rgba(148, 163, 184, 0.36);
+}
+
+.ms-hero-secondary-btn {
+    color: #f1f5f9;
+    border-color: rgba(226, 232, 240, 0.48);
+    background-color: rgba(15, 35, 54, 0.4);
+}
+
+.ms-hero-secondary-btn:hover,
+.ms-hero-secondary-btn:focus-visible {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.8);
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+@media (max-width: 767.98px) {
+    .ms-tubes-canvas {
+        display: none !important;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
         transition: none !important;
     }
+
+    .btn-beam {
+        animation: none !important;
+    }
+
+    .btn-beam:hover,
+    .btn-beam:active {
+        transform: none !important;
+    }
+
+    .ms-tubes-canvas {
+        display: none !important;
+    }
+
+    .ms-typing-text::after {
+        display: none !important;
+        animation: none !important;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Hero Headline Typing Animation (Zero CLS & Arabic-Safe)
+   -------------------------------------------------------------------------- */
+.ms-typing-heading {
+    display: grid;
+}
+
+.ms-typing-placeholder,
+.ms-typing-text {
+    grid-area: 1 / 1;
+}
+
+.ms-typing-placeholder {
+    visibility: hidden;
+    pointer-events: none;
+    user-select: none;
+}
+
+@keyframes ms-caret-blink {
+    0%, 49% {
+        opacity: 1;
+    }
+    50%, 100% {
+        opacity: 0;
+    }
+}
+
+.ms-typing-heading.is-typing .ms-typing-text::after {
+    content: "";
+    display: inline-block;
+    width: 2.5px;
+    height: 0.9em;
+    margin-inline-start: 0.15em;
+    vertical-align: -0.08em;
+    border-radius: 1px;
+    background: linear-gradient(180deg, var(--beam-c2), var(--beam-c1));
+    animation: ms-caret-blink 0.75s step-end infinite;
+}
+
+.ms-typing-heading.is-typed .ms-typing-text::after {
+    content: "";
+    display: inline-block;
+    width: 2.5px;
+    height: 0.9em;
+    margin-inline-start: 0.15em;
+    vertical-align: -0.08em;
+    border-radius: 1px;
+    background: var(--beam-c2);
+    opacity: 0;
+    transition: opacity 400ms ease;
 }

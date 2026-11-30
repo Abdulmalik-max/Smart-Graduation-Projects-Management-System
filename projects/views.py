@@ -5,9 +5,10 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from accounts.decorators import role_required
-from accounts.models import User
+from accounts.models import Department, User
 from accounts.utils import log_audit
 from ai_engine.extractors import extract_text_from_file
 from ai_engine.services import MashrooiAIEngine
@@ -103,6 +104,74 @@ def _unauthorized_project_redirect(user):
     ]:
         return "projects:project_list"
     return "profile"
+
+
+def _get_landing_dashboard_url(user):
+    role_route_map = {
+        User.Role.STUDENT: "projects:team_dashboard",
+        User.Role.SUPERVISOR: "projects:project_list",
+        User.Role.COMMITTEE: "projects:project_list",
+        User.Role.COORDINATOR: "projects:proposal_list",
+        User.Role.ADMIN: "user_list",
+    }
+    return reverse(role_route_map.get(user.role, "profile"))
+
+
+def landing_page_view(request):
+    """Dynamic institutional landing page with live metrics, submission status, and archive preview."""
+    active_projects_count = Project.objects.filter(
+        status__in=[Project.Status.APPROVED, Project.Status.IN_PROGRESS]
+    ).count()
+    archived_projects_count = Project.objects.filter(
+        status=Project.Status.ARCHIVED
+    ).count()
+    supervisors_count = User.objects.filter(
+        role=User.Role.SUPERVISOR, status=User.Status.ACTIVE
+    ).count()
+    departments_count = Department.objects.count()
+
+    submission_window = (
+        SubmissionWindow.objects.filter(is_active=True)
+        .order_by("-proposal_deadline")
+        .first()
+    )
+    submission_is_open = submission_window.is_open() if submission_window else False
+
+    archive_query = request.GET.get("q", "").strip()
+    archived_qs = (
+        Project.objects.filter(status=Project.Status.ARCHIVED)
+        .select_related("proposal", "team", "supervisor", "supervisor__department")
+        .order_by("-ended_at", "-started_at")
+    )
+    if archive_query:
+        archived_qs = archived_qs.filter(
+            Q(proposal__title__icontains=archive_query)
+            | Q(proposal__domain__icontains=archive_query)
+            | Q(team__name__icontains=archive_query)
+        )
+    archived_projects = archived_qs[:6]
+
+    dashboard_url = (
+        _get_landing_dashboard_url(request.user)
+        if request.user.is_authenticated
+        else None
+    )
+
+    return render(
+        request,
+        "landing.html",
+        {
+            "active_projects_count": active_projects_count,
+            "archived_projects_count": archived_projects_count,
+            "supervisors_count": supervisors_count,
+            "departments_count": departments_count,
+            "submission_window": submission_window,
+            "submission_is_open": submission_is_open,
+            "archived_projects": archived_projects,
+            "archive_query": archive_query,
+            "dashboard_url": dashboard_url,
+        },
+    )
 
 # =========================================================================
 #   TEAM MANAGEMENT DASHBOARD, CREATE, JOIN & MANAGE MEMBERS

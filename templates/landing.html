@@ -1,0 +1,455 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "Mashrooi | Smart Graduation Projects Management System — Sana'a University" %}{% endblock %}
+
+{% block content %}
+<!-- 1. Hero Section -->
+<section class="ms-hero-tubes p-4 p-lg-5 mb-4">
+    <canvas id="heroTubesCanvas" class="ms-tubes-canvas" aria-hidden="true"></canvas>
+    <div class="ms-hero-scrim" aria-hidden="true"></div>
+    <div class="ms-hero-foreground">
+        <div class="row align-items-center g-4 g-lg-5">
+            <!-- Start Column: Institutional Positioning & Dynamic Submission Status -->
+            <div class="col-lg-7 ms-hero-copy">
+                <div class="d-inline-flex align-items-center gap-2 badge-soft ms-hero-eyebrow mb-3">
+                    <i class="bi bi-mortarboard"></i>
+                    <span>{% trans "University of Sana'a • Faculty of Computer Science & IT" %}</span>
+                </div>
+
+                <h1 class="display-6 fw-bold mb-3 ms-typing-heading"
+                    aria-label="{% trans 'Structured Graduation Project Management from Proposal to Archive' %}"
+                    data-typing-headline>
+                    <span class="ms-typing-placeholder" aria-hidden="true">{% trans "Structured Graduation Project Management from Proposal to Archive" %}</span>
+                    <span class="ms-typing-text" data-typing-target>{% trans "Structured Graduation Project Management from Proposal to Archive" %}</span>
+                </h1>
+
+                <p class="ms-hero-lead mb-4" style="max-width: 60ch;">
+                    {% trans "An integrated academic platform for team formation, AI-assisted plagiarism and supervisor matching, milestone tracking, automated documentation checks, and conflict-free defense scheduling." %}
+                </p>
+
+                <!-- Dynamic Submission Window Status Pill -->
+                <div class="mb-4">
+                    {% if submission_window %}
+                        {% if submission_is_open %}
+                        <span class="badge-soft badge-soft-success tabular-nums">
+                            <i class="bi bi-unlock"></i>
+                            {% trans "Proposal Submissions Open" %} · {% trans "Deadline:" %} {{ submission_window.proposal_deadline|date:"Y-m-d H:i" }}
+                        </span>
+                        {% else %}
+                        <span class="badge-soft badge-soft-danger tabular-nums">
+                            <i class="bi bi-lock"></i>
+                            {% trans "Proposal Submissions Closed" %} · {{ submission_window.proposal_deadline|date:"Y-m-d H:i" }}
+                        </span>
+                        {% endif %}
+                    {% else %}
+                        <span class="badge-soft badge-soft-neutral">
+                            <i class="bi bi-calendar-x"></i>
+                            {% trans "Proposal Submissions Closed" %}
+                        </span>
+                    {% endif %}
+                </div>
+
+                <!-- Auth-Aware Primary & Secondary CTAs -->
+                <div class="d-flex flex-wrap gap-2">
+                    {% if user.is_authenticated %}
+                    <a href="{{ dashboard_url }}" class="btn btn-beam px-4">
+                        <i class="bi bi-speedometer2 me-1"></i>
+                        <span>{% trans "Go to My Dashboard" %}</span>
+                        <i class="bi bi-arrow-right ms-beam-shift"></i>
+                    </a>
+                    <a href="#archive" class="btn ms-hero-secondary-btn px-4">
+                        <i class="bi bi-archive me-2"></i>{% trans "Browse Digital Archive" %}
+                    </a>
+                    {% else %}
+                    <a href="{% url 'student_register' %}" class="btn btn-beam px-4">
+                        <i class="bi bi-person-plus me-1"></i>
+                        <span>{% trans "Student Registration" %}</span>
+                        <i class="bi bi-arrow-right ms-beam-shift"></i>
+                    </a>
+                    <a href="{% url 'login' %}" class="btn ms-hero-secondary-btn px-4">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>{% trans "Sign In" %}
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- End Column: Flat Academic Workflow Snapshot Card -->
+            <div class="col-lg-5">
+                <div class="card ms-card-accent-primary">
+                    <div class="card-header d-flex justify-content-between align-items-center gap-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="{% static 'img/logo-light.png' %}" alt="{% trans 'Mashrooi' %}" width="24" height="24" class="ms-logo-light rounded">
+                            <img src="{% static 'img/logo-dark.png' %}" alt="{% trans 'Mashrooi' %}" width="24" height="24" class="ms-logo-dark rounded">
+                            <span class="fw-semibold small">{% trans "Project Lifecycle Snapshot" %}</span>
+                        </div>
+                        <span class="badge-soft badge-soft-success">{% trans "Approved" %}</span>
+                    </div>
+                    <div class="card-body p-3 p-sm-4">
+                        <div class="mb-3">
+                            <div class="small text-secondary mb-1">{% trans "Sample Graduation Thesis" %}</div>
+                            <div class="fw-bold">{% trans "Intelligent Academic Advising & Course Planner" %}</div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <div class="ms-landing-preview-row">
+                                    <div class="small text-secondary mb-1">{% trans "AI Similarity Score" %}</div>
+                                    <div class="d-flex align-items-center justify-content-between gap-1">
+                                        <span class="fw-bold text-success tabular-nums">12.4%</span>
+                                        <span class="badge-soft badge-soft-success">{% trans "Original" %}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="ms-landing-preview-row">
+                                    <div class="small text-secondary mb-1">{% trans "AI Supervisor Match" %}</div>
+                                    <div class="d-flex align-items-center justify-content-between gap-1">
+                                        <span class="fw-bold text-primary tabular-nums">94%</span>
+                                        <span class="badge-soft badge-soft-primary">{% trans "Best Fit" %}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ms-landing-preview-row">
+                            <div class="d-flex justify-content-between align-items-center small mb-2">
+                                <span class="fw-semibold">{% trans "Milestone Progress" %}</span>
+                                <span class="fw-bold text-primary tabular-nums">78%</span>
+                            </div>
+                            <div class="progress ms-progress mb-2">
+                                <div class="progress-bar" role="progressbar" style="width: 78%;" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <div class="d-flex justify-content-between small text-secondary">
+                                <span><i class="bi bi-check-circle text-success me-1"></i>{% trans "Template QA Passed" %}</span>
+                                <span class="tabular-nums">{% trans "3 / 4 Milestones" %}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2. Live Institutional Metrics Strip -->
+<section class="mb-5" aria-label="{% trans 'Live Faculty Metrics' %}">
+    <div class="row row-cols-2 row-cols-lg-4 g-3">
+        <div class="col">
+            <div class="card p-3 p-sm-4 h-100 ms-card-accent-primary">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <span class="small text-secondary fw-semibold">{% trans "Active Projects" %}</span>
+                    <i class="bi bi-kanban text-primary"></i>
+                </div>
+                <div class="ms-kpi-value tabular-nums">{{ active_projects_count|default:0 }}</div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card p-3 p-sm-4 h-100 ms-card-accent-success">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <span class="small text-secondary fw-semibold">{% trans "Archived Theses" %}</span>
+                    <i class="bi bi-archive text-success"></i>
+                </div>
+                <div class="ms-kpi-value tabular-nums">{{ archived_projects_count|default:0 }}</div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card p-3 p-sm-4 h-100 ms-card-accent-warning">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <span class="small text-secondary fw-semibold">{% trans "Faculty Supervisors" %}</span>
+                    <i class="bi bi-person-badge text-warning"></i>
+                </div>
+                <div class="ms-kpi-value tabular-nums">{{ supervisors_count|default:0 }}</div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card p-3 p-sm-4 h-100">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <span class="small text-secondary fw-semibold">{% trans "Departments" %}</span>
+                    <i class="bi bi-building text-secondary"></i>
+                </div>
+                <div class="ms-kpi-value tabular-nums">{{ departments_count|default:0 }}</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 3. End-to-End Graduation Lifecycle (4-Step Grid) -->
+<section class="mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end ms-page-header gap-2">
+        <div>
+            <h2 class="h4 fw-bold text-primary mb-1">{% trans "End-to-End Graduation Lifecycle" %}</h2>
+            <p class="text-secondary small mb-0">{% trans "Four structured academic stages from team registration to thesis archiving." %}</p>
+        </div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3">
+        <div class="col">
+            <div class="card h-100 p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="ms-step-num">01</span>
+                    <i class="bi bi-people text-secondary"></i>
+                </div>
+                <h3 class="h6 fw-bold mb-2">{% trans "Team Formation & Proposal" %}</h3>
+                <p class="small text-secondary mb-0">
+                    {% trans "Students form teams via invitation codes, select a Team Leader, and submit proposals within the active deadline." %}
+                </p>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="ms-step-num">02</span>
+                    <i class="bi bi-cpu text-secondary"></i>
+                </div>
+                <h3 class="h6 fw-bold mb-2">{% trans "AI Plagiarism & Supervisor Matching" %}</h3>
+                <p class="small text-secondary mb-0">
+                    {% trans "Automated similarity screening against archived theses and ranked supervisor recommendations balanced by workload." %}
+                </p>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="ms-step-num">03</span>
+                    <i class="bi bi-file-earmark-check text-secondary"></i>
+                </div>
+                <h3 class="h6 fw-bold mb-2">{% trans "Milestones, Versioning & Template QA" %}</h3>
+                <p class="small text-secondary mb-0">
+                    {% trans "Weighted milestones, task tracking, threaded document feedback, and automated college template compliance checks." %}
+                </p>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="ms-step-num">04</span>
+                    <i class="bi bi-award text-secondary"></i>
+                </div>
+                <h3 class="h6 fw-bold mb-2">{% trans "Rubric Defense & Digital Archive" %}</h3>
+                <p class="small text-secondary mb-0">
+                    {% trans "Conflict-free defense scheduling, structured examiner rubric grading, and permanent read-only thesis archiving." %}
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 4. Core Capabilities (Compact 3-Column Feature Cards) -->
+<section class="mb-5">
+    <div class="ms-page-header">
+        <h2 class="h4 fw-bold text-primary mb-1">{% trans "Core Platform Capabilities" %}</h2>
+        <p class="text-secondary small mb-0">{% trans "Purpose-built tools for academic integrity, supervision quality, and departmental governance." %}</p>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+        <div class="col">
+            <div class="card h-100 p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="ms-feature-icon"><i class="bi bi-person-check"></i></span>
+                    <div>
+                        <span class="badge-soft badge-soft-neutral mb-1">UC-07</span>
+                        <h3 class="h6 fw-bold mb-0">{% trans "AI Supervisor Matching" %}</h3>
+                    </div>
+                </div>
+                <p class="small text-secondary mb-0">
+                    {% trans "Matches proposal domains with supervisor expertise, academic degree, and available supervision capacity." %}
+                </p>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100 p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="ms-feature-icon"><i class="bi bi-shield-check"></i></span>
+                    <div>
+                        <span class="badge-soft badge-soft-neutral mb-1">UC-16</span>
+                        <h3 class="h6 fw-bold mb-0">{% trans "Plagiarism & Duplication Detection" %}</h3>
+                    </div>
+                </div>
+                <p class="small text-secondary mb-0">
+                    {% trans "Compares submitted abstracts and attachments against archived graduation projects with highlighted matches." %}
+                </p>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100 p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="ms-feature-icon"><i class="bi bi-file-earmark-ruled"></i></span>
+                    <div>
+                        <span class="badge-soft badge-soft-neutral mb-1">UC-17</span>
+                        <h3 class="h6 fw-bold mb-0">{% trans "Automated Template Quality Check" %}</h3>
+                    </div>
+                </div>
+                <p class="small text-secondary mb-0">
+                    {% trans "Evaluates uploaded thesis drafts against college front-matter, chapter structure, and formatting standards." %}
+                </p>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100 p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="ms-feature-icon"><i class="bi bi-calendar2-check"></i></span>
+                    <div>
+                        <span class="badge-soft badge-soft-neutral mb-1">UC-18</span>
+                        <h3 class="h6 fw-bold mb-0">{% trans "Conflict-Free Defense Scheduling" %}</h3>
+                    </div>
+                </div>
+                <p class="small text-secondary mb-0">
+                    {% trans "Detects room, supervisor, and examiner overlaps automatically and recommends conflict-free time slots." %}
+                </p>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100 p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="ms-feature-icon"><i class="bi bi-clipboard2-data"></i></span>
+                    <div>
+                        <span class="badge-soft badge-soft-neutral mb-1">UC-10</span>
+                        <h3 class="h6 fw-bold mb-0">{% trans "Rubric-Based Evaluation" %}</h3>
+                    </div>
+                </div>
+                <p class="small text-secondary mb-0">
+                    {% trans "Enables committee members and supervisors to score weighted documentation, implementation, and defense criteria." %}
+                </p>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card h-100 p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="ms-feature-icon"><i class="bi bi-translate"></i></span>
+                    <div>
+                        <span class="badge-soft badge-soft-neutral mb-1">{% trans "Governance" %}</span>
+                        <h3 class="h6 fw-bold mb-0">{% trans "Bilingual RTL/LTR & Audit Trail" %}</h3>
+                    </div>
+                </div>
+                <p class="small text-secondary mb-0">
+                    {% trans "Full Arabic and English interface mirroring, light and dark themes, and immutable audit logging for academic actions." %}
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 5. Dynamic Public Archive Showcase (UC-13) -->
+<section id="archive" class="mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end ms-page-header gap-3">
+        <div>
+            <h2 class="h4 fw-bold text-primary mb-1">{% trans "Public Digital Archive" %}</h2>
+            <p class="text-secondary small mb-0">{% trans "Explore completed and archived graduation projects from the faculty repository." %}</p>
+        </div>
+
+        <form method="get" action="#archive" class="d-flex gap-2">
+            <input type="text"
+                   name="q"
+                   value="{{ archive_query }}"
+                   class="form-control form-control-sm"
+                   style="min-width: 220px;"
+                   placeholder="{% trans 'Search title, domain, or team...' %}"
+                   aria-label="{% trans 'Search archived graduation projects' %}">
+            <button type="submit" class="btn btn-primary btn-sm text-nowrap">
+                <i class="bi bi-search me-1"></i>{% trans "Search" %}
+            </button>
+            {% if archive_query %}
+            <a href="{% url 'landing' %}#archive" class="btn btn-outline-secondary btn-sm text-nowrap">
+                {% trans "Reset" %}
+            </a>
+            {% endif %}
+        </form>
+    </div>
+
+    {% if archived_projects %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+        {% for proj in archived_projects %}
+        <div class="col">
+            <div class="card h-100 p-4 ms-card-accent-success">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <span class="badge-soft badge-soft-neutral">{{ proj.proposal.domain }}</span>
+                    <span class="badge-soft badge-soft-success tabular-nums">
+                        {{ proj.ended_at|date:"Y"|default:proj.started_at|date:"Y" }}
+                    </span>
+                </div>
+                <h3 class="h6 fw-bold mb-2">{{ proj.proposal.title }}</h3>
+                <dl class="row small mb-0 mt-auto pt-2 border-top g-1">
+                    <dt class="col-4 text-secondary fw-normal">{% trans "Team" %}</dt>
+                    <dd class="col-8 fw-semibold mb-0 text-truncate">{{ proj.team.name }}</dd>
+                    <dt class="col-4 text-secondary fw-normal">{% trans "Supervisor" %}</dt>
+                    <dd class="col-8 text-secondary mb-0 text-truncate">
+                        {{ proj.supervisor.full_name|default:_("Unassigned") }}
+                    </dd>
+                </dl>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card">
+        <div class="ms-empty-state">
+            <i class="bi bi-archive"></i>
+            <div class="small">
+                {% if archive_query %}
+                    {% trans "No archived graduation projects matched your search query." %}
+                {% else %}
+                    {% trans "No graduation projects have been archived yet. Completed theses will appear here once archived." %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+<!-- 6. Role Access Strip -->
+<section class="card p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 pb-3 border-bottom">
+        <div>
+            <h2 class="h5 fw-bold text-primary mb-1">{% trans "Role-Based Academic Portals" %}</h2>
+            <p class="text-secondary small mb-0">{% trans "Dedicated workspaces tailored for every participant in the graduation project cycle." %}</p>
+        </div>
+        {% if user.is_authenticated %}
+        <a href="{{ dashboard_url }}" class="btn btn-primary btn-sm px-3">
+            <i class="bi bi-speedometer2 me-1"></i>{% trans "Go to My Dashboard" %}
+        </a>
+        {% else %}
+        <a href="{% url 'login' %}" class="btn btn-primary btn-sm px-3">
+            <i class="bi bi-box-arrow-in-right me-1"></i>{% trans "Sign In to Portal" %}
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 small">
+        <div class="col">
+            <div class="ms-subtle-box p-3 h-100">
+                <div class="fw-bold text-primary mb-1"><i class="bi bi-mortarboard me-1"></i>{% trans "Students" %}</div>
+                <p class="text-secondary mb-0">{% trans "Form teams, submit proposals, track milestone tasks, and upload versioned thesis drafts." %}</p>
+            </div>
+        </div>
+        <div class="col">
+            <div class="ms-subtle-box p-3 h-100">
+                <div class="fw-bold text-primary mb-1"><i class="bi bi-person-badge me-1"></i>{% trans "Supervisors" %}</div>
+                <p class="text-secondary mb-0">{% trans "Define weighted milestones, review document quality reports, and guide teams with threaded feedback." %}</p>
+            </div>
+        </div>
+        <div class="col">
+            <div class="ms-subtle-box p-3 h-100">
+                <div class="fw-bold text-primary mb-1"><i class="bi bi-clipboard-check me-1"></i>{% trans "Committee Members" %}</div>
+                <p class="text-secondary mb-0">{% trans "Inspect assigned defense projects, review final theses, and submit rubric-based evaluations." %}</p>
+            </div>
+        </div>
+        <div class="col">
+            <div class="ms-subtle-box p-3 h-100">
+                <div class="fw-bold text-primary mb-1"><i class="bi bi-diagram-3 me-1"></i>{% trans "Coordinators" %}</div>
+                <p class="text-secondary mb-0">{% trans "Approve proposals, confirm AI supervisor matches, schedule conflict-free defenses, and archive theses." %}</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/tubes-bg.js' %}"></script>
+<script src="{% static 'js/headline-typing.js' %}" defer></script>
+{% endblock %}

@@ -1383,3 +1383,308 @@ msgstr "مثال: أنظمة الحرم الجامعي الذكي"
 
 msgid "© 2026 Sana'a University — Faculty of Computer & Information Technology."
 msgstr "© 2026 جامعة صنعاء — كلية الحاسوب وتكنولوجيا المعلومات."
+
+msgid "Administration"
+msgstr "الإدارة"
+
+msgid "All Projects"
+msgstr "جميع المشاريع"
+
+msgid "Archive"
+msgstr "أرشفة"
+
+msgid "Archive this project as read-only?"
+msgstr "هل تريد أرشفة هذا المشروع للقراءة فقط؟"
+
+msgid "Back to Projects"
+msgstr "العودة إلى المشاريع"
+
+msgid "Back to Team"
+msgstr "العودة إلى الفريق"
+
+msgid "Defense"
+msgstr "المناقشة"
+
+msgid "Defense Schedule"
+msgstr "موعد المناقشة"
+
+msgid "Defense:"
+msgstr "المناقشة:"
+
+msgid "Documents"
+msgstr "الوثائق"
+
+msgid "Evaluate"
+msgstr "تقييم"
+
+msgid "Graduation Projects Workspace"
+msgstr "مساحة عمل مشاريع التخرج"
+
+msgid "Manage active and archived graduation projects, milestones, documents, defenses, and evaluations."
+msgstr "إدارة مشاريع التخرج النشطة والمؤرشفة، والمراحل، والوثائق، ومواعيد المناقشة، والتقييمات."
+
+msgid "Milestones"
+msgstr "المراحل"
+
+msgid "Milestones & Tasks"
+msgstr "المراحل والمهام"
+
+msgid "No active projects found. Approve a proposal and assign a supervisor to start a project."
+msgstr "لا توجد مشاريع نشطة حالياً. قم باعتماد مقترح وتعيين مشرف لبدء المشروع."
+
+msgid "No projects are assigned to your defense committee yet."
+msgstr "لم يتم إسناد أي مشاريع إلى لجنة مناقشتك حتى الآن."
+
+msgid "No supervised or committee projects found yet."
+msgstr "لا توجد مشاريع تحت إشرافك أو في لجنتك حتى الآن."
+
+msgid "Not Scheduled"
+msgstr "غير مجدول"
+
+msgid "Portal Navigation"
+msgstr "روابط البوابة"
+
+msgid "Projects"
+msgstr "المشاريع"
+
+msgid "Projects Workspace | Mashrooi"
+msgstr "مساحة عمل المشاريع | مشروعي"
+
+msgid "Projects assigned to your defense committee for document review and rubric evaluation."
+msgstr "المشاريع المسندة إلى لجنة مناقشتك لمراجعة الوثائق وإدخال التقييم وفق المعايير."
+
+msgid "Projects you supervise or examine — manage milestones, review documents, and submit evaluations."
+msgstr "المشاريع التي تشرف عليها أو تناقشها — إدارة المراحل، ومراجعة الوثائق، وتقديم التقييمات."
+
+msgid "Projects, Milestones & Documents"
+msgstr "المشاريع والمراحل والوثائق"
+
+msgid "Proposals Review"
+msgstr "مراجعة المقترحات"
+
+msgid "Review Proposal"
+msgstr "مراجعة المقترح"
+
+msgid "Role Workspace"
+msgstr "مساحة العمل حسب الصلاحية"
+
+msgid "Schedule Defense"
+msgstr "جدولة المناقشة"
+
+msgid "Supervisor:"
+msgstr "المشرف:"
+
+msgid "System Audit Log"
+msgstr "سجل عمليات النظام"
+
+msgid "Team & Proposal Dashboard"
+msgstr "لوحة الفريق والمقترحات"
+
+msgid "View"
+msgstr "عرض"
+
+msgid "Workspace Pages"
+msgstr "صفحات مساحة العمل"
+
+msgid "3 / 4 Milestones"
+msgstr "3 / 4 مراحل"
+
+msgid "AI Plagiarism & Supervisor Matching"
+msgstr "فحص الاستلال ومطابقة المشرفين بالذكاء الاصطناعي"
+
+msgid "AI Similarity Score"
+msgstr "نسبة التشابه بالذكاء الاصطناعي"
+
+msgid "AI Supervisor Match"
+msgstr "تطابق المشرف الذكي"
+
+msgid "AI Supervisor Matching"
+msgstr "مطابقة المشرفين بالذكاء الاصطناعي"
+
+msgid "Active Projects"
+msgstr "المشاريع النشطة"
+
+msgid "An integrated academic platform for team formation, AI-assisted plagiarism and supervisor matching, milestone tracking, automated documentation checks, and conflict-free defense scheduling."
+msgstr "منصة أكاديمية متكاملة لتكوين الفرق، وفحص الاستلال، ومطابقة المشرفين بالذكاء الاصطناعي، ومتابعة المراحل، وفحص جودة التوثيق، وجدولة المناقشات دون تعارض."
+
+msgid "Approve proposals, confirm AI supervisor matches, schedule conflict-free defenses, and archive theses."
+msgstr "اعتماد المقترحات، وتأكيد ترشيحات المشرفين، وجدولة المناقشات دون تعارض، وأرشفة الرسائل العلمية."
+
+msgid "Archived Theses"
+msgstr "المشاريع المؤرشفة"
+
+msgid "Automated Template Quality Check"
+msgstr "الفحص الآلي لجودة القالب"
+
+msgid "Automated similarity screening against archived theses and ranked supervisor recommendations balanced by workload."
+msgstr "فحص آلي للتشابه مقارنة بالمشاريع المؤرشفة وترشيح المشرفين مرتبين وفق التخصص ونصاب الإشراف."
+
+msgid "Best Fit"
+msgstr "أفضل تطابق"
+
+msgid "Bilingual RTL/LTR & Audit Trail"
+msgstr "واجهة ثنائية اللغة وسجل تدقيق"
+
+msgid "Browse Digital Archive"
+msgstr "تصفح الأرشيف الرقمي"
+
+msgid "Committee Members"
+msgstr "أعضاء لجان المناقشة"
+
+msgid "Compares submitted abstracts and attachments against archived graduation projects with highlighted matches."
+msgstr "مقارنة الملخصات والمرفقات المقدمة مع مشاريع التخرج المؤرشفة مع إبراز الجمل المتطابقة."
+
+msgid "Conflict-Free Defense Scheduling"
+msgstr "جدولة المناقشات دون تعارض"
+
+msgid "Conflict-free defense scheduling, structured examiner rubric grading, and permanent read-only thesis archiving."
+msgstr "جدولة المناقشات دون تعارض، وتقييم لجان المناقشة وفق المعايير، وأرشفة الرسائل العلمية للقراءة فقط."
+
+msgid "Coordinators"
+msgstr "منسقو الأقسام"
+
+msgid "Core Platform Capabilities"
+msgstr "القدرات الأساسية للمنصة"
+
+msgid "Deadline:"
+msgstr "الموعد النهائي:"
+
+msgid "Dedicated workspaces tailored for every participant in the graduation project cycle."
+msgstr "مساحات عمل مخصصة لكل مشارك في دورة مشروع التخرج."
+
+msgid "Define weighted milestones, review document quality reports, and guide teams with threaded feedback."
+msgstr "تحديد المراحل الموزونة، ومراجعة تقارير جودة الوثائق، وتوجيه الفرق عبر التعليقات المتسلسلة."
+
+msgid "Detects room, supervisor, and examiner overlaps automatically and recommends conflict-free time slots."
+msgstr "اكتشاف تعارض القاعات والمشرفين والممتحنين تلقائياً واقتراح مواعيد بديلة خالية من التعارض."
+
+msgid "Enables committee members and supervisors to score weighted documentation, implementation, and defense criteria."
+msgstr "تمكين أعضاء اللجنة والمشرفين من رصد الدرجات وفق معايير التوثيق والتنفيذ والمناقشة."
+
+msgid "End-to-End Graduation Lifecycle"
+msgstr "دورة حياة مشروع التخرج المتكاملة"
+
+msgid "Evaluates uploaded thesis drafts against college front-matter, chapter structure, and formatting standards."
+msgstr "تقييم مسودات التقرير المرفوعة وفق هيكل الفصول والصفحات التمهيدية ومعايير تنسيق الكلية."
+
+msgid "Explore completed and archived graduation projects from the faculty repository."
+msgstr "استكشف مشاريع التخرج المكتملة والمؤرشفة في مستودع الكلية الرقمي."
+
+msgid "Faculty Supervisors"
+msgstr "المشرفون الأكاديميون"
+
+msgid "Form teams, submit proposals, track milestone tasks, and upload versioned thesis drafts."
+msgstr "تكوين الفرق، وتقديم المقترحات، ومتابعة المهام، ورفع إصدارات مسودات المشروع."
+
+msgid "Four structured academic stages from team registration to thesis archiving."
+msgstr "أربع مراحل أكاديمية منظمة بدءاً من تسجيل الفريق وحتى أرشفة المشروع."
+
+msgid "Full Arabic and English interface mirroring, light and dark themes, and immutable audit logging for academic actions."
+msgstr "دعم كامل للغتين العربية والإنجليزية مع عكس الاتجاه والوضعين الفاتح والداكن وسجل تدقيق للعمليات الأكاديمية."
+
+msgid "Go to My Dashboard"
+msgstr "الانتقال إلى لوحة التحكم"
+
+msgid "Governance"
+msgstr "الحوكمة"
+
+msgid "Inspect assigned defense projects, review final theses, and submit rubric-based evaluations."
+msgstr "استعراض المشاريع المسندة للمناقشة، ومراجعة التقارير النهائية، وإدخال التقييم المعياري."
+
+msgid "Intelligent Academic Advising & Course Planner"
+msgstr "نظام الإرشاد الأكاديمي الذكي وتخطيط المقررات"
+
+msgid "Live Faculty Metrics"
+msgstr "إحصائيات الكلية المباشرة"
+
+msgid "Mashrooi | Smart Graduation Projects Management System — Sana'a University"
+msgstr "مشروعي | النظام الذكي لإدارة مشاريع التخرج — جامعة صنعاء"
+
+msgid "Matches proposal domains with supervisor expertise, academic degree, and available supervision capacity."
+msgstr "مطابقة مجالات المقترحات مع خبرات المشرفين والدرجة العلمية والسعة الإشرافية المتاحة."
+
+msgid "Milestone Progress"
+msgstr "تقدم المراحل"
+
+msgid "Milestones, Versioning & Template QA"
+msgstr "المراحل والإصدارات وفحص القالب"
+
+msgid "No archived graduation projects matched your search query."
+msgstr "لا توجد مشاريع تخرج مؤرشفة تطابق عبارة البحث."
+
+msgid "No graduation projects have been archived yet. Completed theses will appear here once archived."
+msgstr "لم تتم أرشفة أي مشاريع تخرج بعد. ستظهر المشاريع المكتملة هنا فور أرشفتها."
+
+msgid "Original"
+msgstr "أصيل"
+
+msgid "Plagiarism & Duplication Detection"
+msgstr "كشف الاستلال والتكرار"
+
+msgid "Project Lifecycle Snapshot"
+msgstr "ملخص دورة حياة المشروع"
+
+msgid "Proposal Submissions Closed"
+msgstr "تقديم المقترحات مغلق"
+
+msgid "Proposal Submissions Open"
+msgstr "تقديم المقترحات مفتوح"
+
+msgid "Public Digital Archive"
+msgstr "الأرشيف الرقمي العام"
+
+msgid "Purpose-built tools for academic integrity, supervision quality, and departmental governance."
+msgstr "أدوات مصممة خصيصاً لضمان الأمانة العلمية، وجودة الإشراف، وحوكمة الأقسام الأكاديمية."
+
+msgid "Role-Based Academic Portals"
+msgstr "بوابات أكاديمية حسب الصلاحية"
+
+msgid "Rubric Defense & Digital Archive"
+msgstr "المناقشة المعيارية والأرشيف الرقمي"
+
+msgid "Rubric-Based Evaluation"
+msgstr "التقييم المبني على المعايير"
+
+msgid "Sample Graduation Thesis"
+msgstr "نموذج مشروع تخرج"
+
+msgid "Search archived graduation projects"
+msgstr "البحث في مشاريع التخرج المؤرشفة"
+
+msgid "Search title, domain, or team..."
+msgstr "ابحث بالعنوان أو المجال أو اسم الفريق..."
+
+msgid "Sign In to Portal"
+msgstr "تسجيل الدخول إلى البوابة"
+
+msgid "Structured Graduation Project Management from Proposal to Archive"
+msgstr "إدارة منظمة لمشاريع التخرج من المقترح حتى الأرشيف"
+
+msgid "Student Registration"
+msgstr "تسجيل طالب جديد"
+
+msgid "Students"
+msgstr "الطلاب"
+
+msgid "Students form teams via invitation codes, select a Team Leader, and submit proposals within the active deadline."
+msgstr "يكوّن الطلاب الفرق عبر رموز الدعوة، ويختارون قائد الفريق، ويقدمون المقترحات قبل الموعد النهائي."
+
+msgid "Supervisors"
+msgstr "المشرفون"
+
+msgid "Team"
+msgstr "الفريق"
+
+msgid "Team Formation & Proposal"
+msgstr "تكوين الفريق وتقديم المقترح"
+
+msgid "Template QA Passed"
+msgstr "اجتاز فحص القالب"
+
+msgid "University of Sana'a • Faculty of Computer Science & IT"
+msgstr "جامعة صنعاء • كلية الحاسوب وتكنولوجيا المعلومات"
+
+msgid "Weighted milestones, task tracking, threaded document feedback, and automated college template compliance checks."
+msgstr "مراحل موزونة، ومتابعة مهام، وملاحظات متسلسلة على الوثائق، وفحص آلي لمطابقة قالب الكلية."
+
+

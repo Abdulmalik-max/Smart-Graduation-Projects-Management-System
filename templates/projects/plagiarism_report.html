@@ -14,12 +14,12 @@
     <div class="d-flex flex-wrap gap-2">
         <form method="post" class="m-0">
             {% csrf_token %}
-            <button type="submit" name="rerun_check" class="btn btn-outline-primary btn-sm">
+            <button type="submit" name="rerun_check" class="btn btn-beam btn-beam-rect btn-beam-sm">
                 <i class="bi bi-arrow-repeat me-1"></i>{% trans "Re-run Similarity Check" %}
             </button>
         </form>
         {% if user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
-        <a href="{% url 'projects:supervisor_matching' proposal.proposal_id %}" class="btn btn-primary btn-sm">
+        <a href="{% url 'projects:supervisor_matching' proposal.proposal_id %}" class="btn btn-beam btn-beam-rect btn-beam-sm">
             <i class="bi bi-person-check me-1"></i>{% trans "Supervisor Matching" %}
         </a>
         {% endif %}
