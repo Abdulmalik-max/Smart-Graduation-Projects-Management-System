@@ -1687,4 +1687,92 @@ msgstr "جامعة صنعاء • كلية الحاسوب وتكنولوجيا �
 msgid "Weighted milestones, task tracking, threaded document feedback, and automated college template compliance checks."
 msgstr "مراحل موزونة، ومتابعة مهام، وملاحظات متسلسلة على الوثائق، وفحص آلي لمطابقة قالب الكلية."
 
+msgid "Graduation projects, from proposal to archive."
+msgstr "مشاريع التخرج، من المقترح إلى الأرشيف."
 
+msgid "Form a team, submit your proposal, track milestones with your supervisor, and deposit your final thesis in one shared workspace."
+msgstr "كوّن فريقك، قدّم مقترحك، تابع المراحل مع مشرفك، وأودِع أطروحتك النهائية في مساحة عمل واحدة."
+
+msgid "project / workspace"
+msgstr "المشروع / مساحة العمل"
+
+msgid "Graduation Thesis"
+msgstr "أطروحة التخرج"
+
+msgid "Chapter 4 Draft · v2.1"
+msgstr "مسودة الفصل الرابع · الإصدار 2.1"
+
+msgid "Proposal & Similarity Check"
+msgstr "فحص المقترح والتشابه"
+
+msgid "College Template Check"
+msgstr "فحص مطابقة قالب الكلية"
+
+msgid "Verified"
+msgstr "تم التحقق"
+
+msgid "How It Works"
+msgstr "آلية العمل"
+
+msgid "From Team Formation to Final Archive"
+msgstr "من تكوين الفريق إلى الأرشفة النهائية"
+
+msgid "Four steps covering the full academic year."
+msgstr "أربع مراحل تغطي العام الجامعي بالكامل."
+
+msgid "Teams"
+msgstr "الفرق"
+
+msgid "Form a Team & Propose"
+msgstr "تكوين الفريق وتقديم المقترح"
+
+msgid "Join teammates with an invite code, pick a team leader, and submit your proposal before the window closes."
+msgstr "انضم إلى زملائك برمز الدعوة، واختر قائد الفريق، وقدّم المقترح قبل إغلاق فترة التقديم."
+
+msgid "Screening & Supervisor Match"
+msgstr "الفحص الأولي وترشيح المشرف"
+
+msgid "Proposals are checked against past theses for overlap and matched with an available faculty supervisor."
+msgstr "يُفحص المقترح مقارنةً بالأطروحات السابقة، ويُرشَّح له مشرف أكاديمي متاح وفق التخصص والعبء."
+
+msgid "Execution"
+msgstr "التنفيذ"
+
+msgid "Milestones & Thesis Drafts"
+msgstr "المراحل ومسودات الأطروحة"
+
+msgid "Track weighted deliverables, upload versioned chapters, run template checks, and reply to supervisor notes."
+msgstr "تابع المهام الموزونة، وارفع مسودات الفصول بإصداراتها، وافحص مطابقة القالب، وتواصل مع ملاحظات المشرف."
+
+msgid "Committee Grading & Archive"
+msgstr "تقييم اللجنة والأرشفة"
+
+msgid "Defend on a conflict-free schedule, receive rubric scores from examiners, and archive the final thesis."
+msgstr "ناقش مشروعك في موعد خالٍ من التعارضات، واستلم تقييم اللجنة وفق المعايير، وأرشف النسخة النهائية."
+
+msgid "Repository"
+msgstr "المستودع"
+
+msgid "Browse completed graduation projects from the faculty repository."
+msgstr "تصفّح مشاريع التخرج المكتملة في مستودع الكلية."
+
+msgid "Access"
+msgstr "بوابات الوصول"
+
+msgid "Built for Every Role in the Cycle"
+msgstr "مصمم لكل دور في مسيرة مشروع التخرج"
+
+msgid "Sign in to open the workspace assigned to your account."
+msgstr "سجّل الدخول لفتح مساحة العمل المخصصة لحسابك."
+
+msgid "Create or join a team, submit proposals, check off milestone tasks, and upload thesis drafts."
+msgstr "أنشئ فريقًا أو انضم إليه، قدّم المقترحات، أنجز مهام المراحل، وارفع مسودات الأطروحة."
+
+msgid "Set milestone weights, inspect template reports, and leave threaded comments on student drafts."
+msgstr "حدّد أوزان المراحل، راجع تقارير القالب، وقدّم ملاحظات منظمة على مسودات الطلبة."
+
+msgid "Review assigned defense projects, read final submissions, and enter rubric grades."
+msgstr "اطّلع على المشاريع المسندة للجنة، راجع التسليمات النهائية، وسجّل درجات التقييم."
+
+msgid "Review proposals, assign supervisors, schedule conflict-free defenses, and archive completed projects."
+msgstr "راجع المقترحات، أسند المشرفين، جدول المناقشات دون تعارض، وأرشف المشاريع المكتملة."
