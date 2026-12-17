@@ -96,9 +96,17 @@
     --ms-beam-gold: #d4a853;
     --ms-beam-gold-bright: #eab308;
 
-    /* Bootstrap 5.3 Overrides */
+    /* Bootstrap 5.3 Overrides (Identical across LTR & RTL) */
     --bs-primary: #0f766e;
     --bs-primary-rgb: 15, 118, 110;
+    --bs-success: #0f766e;
+    --bs-success-rgb: 15, 118, 110;
+    --bs-warning: #d4a853;
+    --bs-warning-rgb: 212, 168, 83;
+    --bs-danger: #dc2626;
+    --bs-danger-rgb: 220, 38, 38;
+    --bs-info: #0369a1;
+    --bs-info-rgb: 3, 105, 161;
     --bs-body-bg: var(--ms-bg-page);
     --bs-body-color: var(--ms-text);
     --bs-secondary-color: var(--ms-text-muted);
@@ -209,9 +217,17 @@
     --ms-beam-gold: #d4a853;
     --ms-beam-gold-bright: #eab308;
 
-    /* Bootstrap 5.3 Overrides */
+    /* Bootstrap 5.3 Overrides (Identical across LTR & RTL) */
     --bs-primary: #14b8a6;
     --bs-primary-rgb: 20, 184, 166;
+    --bs-success: #14b8a6;
+    --bs-success-rgb: 20, 184, 166;
+    --bs-warning: #eab308;
+    --bs-warning-rgb: 234, 179, 8;
+    --bs-danger: #ef4444;
+    --bs-danger-rgb: 239, 68, 68;
+    --bs-info: #38bdf8;
+    --bs-info-rgb: 56, 189, 248;
     --bs-body-bg: var(--ms-bg-page);
     --bs-body-color: var(--ms-text);
     --bs-secondary-color: var(--ms-text-muted);
@@ -310,9 +326,65 @@ dl dd {
     color: var(--ms-brand-ink) !important;
 }
 
+.bg-primary {
+    background-color: var(--ms-brand) !important;
+}
+
+.text-success {
+    color: var(--ms-brand-ink) !important;
+}
+
+.text-danger {
+    color: var(--destructive) !important;
+}
+
+.text-warning {
+    color: var(--ms-gold) !important;
+}
+
 .text-muted,
 .text-secondary {
     color: var(--ms-text-muted) !important;
+}
+
+/* Committee Checkbox Grid (schedule_defense.html) */
+.ms-committee-checklist ul,
+.ms-committee-checklist > div {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.5rem 1rem;
+}
+
+.ms-committee-checklist li,
+.ms-committee-checklist > div > div {
+    margin: 0;
+}
+
+.ms-committee-checklist label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) - 2px);
+    background-color: var(--card);
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--foreground);
+    transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.ms-committee-checklist label:hover {
+    border-color: var(--ms-brand);
+    background-color: var(--ms-bg-hover);
+}
+
+.ms-committee-checklist .form-check-input {
+    margin: 0;
+    flex-shrink: 0;
 }
 
 /* --------------------------------------------------------------------------
@@ -1092,8 +1164,11 @@ a.badge:hover {
 .ms-plagiarism-highlight {
     background-color: var(--ms-badge-warning-bg);
     color: var(--ms-badge-warning-fg);
-    padding: 0.1rem 0.25rem;
-    border-radius: 0.2rem;
+    padding: 0.15rem 0.35rem;
+    border-radius: 0.25rem;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    line-height: 1.65;
 }
 
 .ms-progress {

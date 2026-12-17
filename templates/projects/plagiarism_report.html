@@ -73,32 +73,38 @@
         </div>
     </div>
 
-    <div class="card-body">
-        {% if source.highlights %}
-        <div class="table-responsive">
-            <table class="table table-sm align-middle mb-0 small">
-                <thead>
-                    <tr>
-                        <th style="width: 45%;">{% trans "Submitted Proposal Segment" %}</th>
-                        <th style="width: 45%;">{% trans "Matched Archived Segment" %}</th>
-                        <th style="width: 10%;" class="text-center">{% trans "Match" %}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for pair in source.highlights %}
-                    <tr>
-                        <td><span class="ms-plagiarism-highlight">{{ pair.submitted_sentence }}</span></td>
-                        <td class="text-secondary">{{ pair.matched_sentence }}</td>
-                        <td class="text-center fw-semibold text-danger tabular-nums">{{ pair.similarity }}%</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        {% else %}
-        <p class="small text-secondary mb-0">{% trans "Conceptual or topic similarity detected without verbatim sentence overlap." %}</p>
-        {% endif %}
+    {% if source.highlights %}
+    <div class="table-responsive">
+        <table class="table table-hover align-top mb-0 small" style="table-layout: fixed;">
+            <thead>
+                <tr>
+                    <th style="width: 44%;">{% trans "Submitted Proposal Segment" %}</th>
+                    <th style="width: 44%;">{% trans "Matched Archived Segment" %}</th>
+                    <th style="width: 12%;" class="text-end">{% trans "Match" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pair in source.highlights %}
+                <tr>
+                    <td class="text-break">
+                        <span class="ms-plagiarism-highlight">{{ pair.submitted_sentence }}</span>
+                    </td>
+                    <td class="text-secondary text-break">{{ pair.matched_sentence }}</td>
+                    <td class="text-end text-nowrap tabular-nums">
+                        <span class="badge-soft {% if pair.similarity >= 85 %}badge-soft-danger{% else %}badge-soft-warning{% endif %}">
+                            {{ pair.similarity }}%
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
+    {% else %}
+    <div class="card-body">
+        <p class="small text-secondary mb-0">{% trans "Conceptual or topic similarity detected without verbatim sentence overlap." %}</p>
+    </div>
+    {% endif %}
 </div>
 {% empty %}
 <div class="card">
