@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n ui_extras %}
 
 {% block title %}{% trans "Supervisor Matching | Mashrooi" %}{% endblock %}
 
@@ -63,8 +63,13 @@
                 <tr>
                     <td class="tabular-nums"><span class="badge-soft badge-soft-neutral">#{{ forloop.counter }}</span></td>
                     <td>
-                        <div class="fw-semibold">{{ item.supervisor.full_name }}</div>
-                        <span class="badge-soft badge-soft-info mt-1">{{ item.supervisor.get_academic_degree_display }}</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="avatar-initials avatar-initials-navy">{{ item.supervisor.full_name|initials }}</span>
+                            <div>
+                                <div class="fw-semibold">{{ item.supervisor.full_name }}</div>
+                                <span class="badge-soft badge-soft-info mt-1">{{ item.supervisor.get_academic_degree_display }}</span>
+                            </div>
+                        </div>
                     </td>
                     <td class="text-secondary" style="max-width: 260px;">{{ item.supervisor.expertise|default:_("General CS/IS") }}</td>
                     <td class="fw-semibold tabular-nums">{{ item.semantic_score }}%</td>
@@ -93,9 +98,10 @@
                 {% empty %}
                 <tr>
                     <td colspan="7">
-                        <div class="ms-empty-state">
-                            <i class="bi bi-person-x"></i>
-                            <div class="small">{% trans "No available supervisors found with open workload capacity." %}</div>
+                        <div class="empty-state">
+                            <span class="empty-state-icon"><i class="bi bi-people"></i></span>
+                            <div class="empty-state-title">{% trans "No available supervisors found" %}</div>
+                            <p class="empty-state-copy">{% trans "All eligible supervisors may currently be at full supervision capacity. Try recalculating matches or adjusting workload limits." %}</p>
                         </div>
                     </td>
                 </tr>

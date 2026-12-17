@@ -1,4 +1,4 @@
-{% load static i18n %}
+{% load static i18n ui_extras %}
 {% get_current_language as CURRENT_LANG %}
 {% get_current_language_bidi as IS_RTL %}
 <!DOCTYPE html>
@@ -26,64 +26,22 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
-    <link id="bootstrapCss"
-        href="{% if IS_RTL %}{% static 'css/bootstrap.rtl.min.css' %}{% else %}{% static 'css/bootstrap.min.css' %}{% endif %}"
-        rel="stylesheet">
+    <!-- Webpixels CSS (Bootstrap 5 UI System) -->
+    <link href="https://unpkg.com/@webpixels/css@3.0.0/dist/all.css" rel="stylesheet">
+    {% if IS_RTL %}
+    <link id="bootstrapCss" href="{% static 'css/bootstrap.rtl.min.css' %}" rel="stylesheet">
+    {% endif %}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="{% static 'css/mashrooi.css' %}" rel="stylesheet">
 </head>
 
 <body class="d-flex flex-column min-vh-100">
 
-    <!-- Institutional Top Utility Bar -->
-    <div class="ms-topbar py-1">
-        <div class="container py-1 d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <div class="d-flex align-items-center flex-wrap gap-2">
-                <i class="bi bi-bank2 text-warning opacity-75"></i>
-                <span class="fw-semibold">{% trans "Republic of Yemen — Sana'a University" %}</span>
-                <span class="ms-topbar-muted d-none d-md-inline">·</span>
-                <span class="ms-topbar-muted d-none d-md-inline">{% trans "Faculty of Computer & Information Technology" %}</span>
-            </div>
-            <div class="d-flex align-items-center gap-2">
-                <span class="ms-topbar-muted d-none d-lg-inline tabular-nums me-1">{% trans "Academic Year 2026 / 2027" %}</span>
-
-                <!-- Language Switcher -->
-                <form action="{% url 'set_language' %}" method="post" class="d-inline m-0">
-                    {% csrf_token %}
-                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                    {% if CURRENT_LANG|slice:":2" == 'ar' %}
-                    <input type="hidden" name="language" value="en">
-                    <button type="submit" class="ms-topbar-btn"
-                        aria-label="{% trans 'Switch language to English' %}">
-                        <i class="bi bi-translate"></i>
-                        <span>EN</span>
-                    </button>
-                    {% else %}
-                    <input type="hidden" name="language" value="ar">
-                    <button type="submit" class="ms-topbar-btn"
-                        aria-label="{% trans 'Switch language to Arabic' %}">
-                        <i class="bi bi-translate"></i>
-                        <span>عربي</span>
-                    </button>
-                    {% endif %}
-                </form>
-
-                <!-- Theme Toggle -->
-                <button type="button" id="themeToggleBtn"
-                    class="ms-topbar-btn"
-                    onclick="toggleTheme()"
-                    aria-label="{% trans 'Toggle color theme' %}"
-                    title="{% trans 'Toggle color theme' %}">
-                    <i class="bi bi-moon" id="themeToggleIcon"></i>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Primary Academic Navigation -->
-    <nav class="navbar navbar-expand-lg ms-navbar sticky-top">
+    <!-- Unified Primary Academic Header -->
+    <header class="sticky-top">
+    <nav class="navbar navbar-expand-lg ms-navbar">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-2 py-0 me-3 flex-shrink-0" href="{% url 'landing' %}">
                 <img src="{% static 'img/logo-light.png' %}" alt="{% trans 'Mashrooi' %}" width="34" height="34" class="ms-logo-light rounded">
@@ -176,18 +134,55 @@
                 </ul>
 
                 <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0 flex-shrink-0">
+                    <!-- Language Switcher -->
+                    <form action="{% url 'set_language' %}" method="post" class="d-inline m-0">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        {% if CURRENT_LANG|slice:":2" == 'ar' %}
+                        <input type="hidden" name="language" value="en">
+                        <button type="submit" class="ms-header-utility-btn"
+                            aria-label="{% trans 'Switch language to English' %}">
+                            <i class="bi bi-translate"></i>
+                            <span>EN</span>
+                        </button>
+                        {% else %}
+                        <input type="hidden" name="language" value="ar">
+                        <button type="submit" class="ms-header-utility-btn"
+                            aria-label="{% trans 'Switch language to Arabic' %}">
+                            <i class="bi bi-translate"></i>
+                            <span>عربي</span>
+                        </button>
+                        {% endif %}
+                    </form>
+
+                    <!-- Theme Toggle -->
+                    <button type="button" id="themeToggleBtn"
+                        class="ms-header-utility-btn"
+                        onclick="toggleTheme()"
+                        aria-label="{% trans 'Toggle color theme' %}"
+                        title="{% trans 'Toggle color theme' %}">
+                        <i class="bi bi-moon" id="themeToggleIcon"></i>
+                    </button>
+
                     {% if user.is_authenticated %}
                     <div class="dropdown">
-                        <button class="btn btn-outline-primary btn-sm dropdown-toggle d-flex align-items-center gap-2"
+                        <button class="btn btn-neutral btn-sm dropdown-toggle d-flex align-items-center gap-2 rounded-pill pe-3 ps-1 py-1"
                             type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-person-circle"></i>
+                            <span class="avatar-initials avatar-initials-sm">
+                                {{ user.full_name|default:user.email|initials }}
+                            </span>
                             <span class="ms-user-name">{{ user.full_name|default:user.email }}</span>
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                            <li class="px-3 py-2 border-bottom">
-                                <div class="fw-semibold small">{{ user.full_name|default:user.email }}</div>
-                                <div class="text-secondary small">{{ user.email }}</div>
-                                <span class="badge-soft badge-soft-neutral mt-1">{{ user.get_role_display }}</span>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border">
+                            <li class="px-3 py-2 border-bottom d-flex align-items-center gap-2">
+                                <span class="avatar-initials">
+                                    {{ user.full_name|default:user.email|initials }}
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="fw-semibold small text-truncate">{{ user.full_name|default:user.email }}</div>
+                                    <div class="text-secondary small text-truncate">{{ user.email }}</div>
+                                    <span class="badge-soft badge-soft-neutral mt-1">{{ user.get_role_display }}</span>
+                                </div>
                             </li>
                             <li>
                                 <a class="dropdown-item small" href="{% url 'profile' %}">
@@ -205,31 +200,34 @@
                         </ul>
                     </div>
                     {% else %}
-                    <a href="{% url 'login' %}" class="btn btn-outline-primary btn-sm px-3 text-nowrap">{% trans "Sign In" %}</a>
+                    <a href="{% url 'login' %}" class="btn btn-neutral btn-sm px-3 text-nowrap">{% trans "Sign In" %}</a>
                     <a href="{% url 'student_register' %}" class="btn btn-primary btn-sm px-3 text-nowrap">{% trans "Student Register" %}</a>
                     {% endif %}
                 </div>
             </div>
         </div>
     </nav>
+    </header>
 
     <!-- Main Content -->
     <main class="container py-4 flex-grow-1">
         {% if messages %}
-        <div class="mb-3">
+        <div class="mb-4 d-flex flex-column gap-2">
             {% for message in messages %}
-            <div class="alert ms-alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'secondary' }}{% endif %} alert-dismissible fade show py-2 px-3 d-flex align-items-center gap-2 mb-2"
+            <div class="alert ms-alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'secondary' }}{% endif %} alert-dismissible fade show py-2 px-3 d-flex align-items-center gap-3 mb-0 rounded-3 shadow-xs"
                 role="alert">
-                {% if message.tags == 'error' %}
-                <i class="bi bi-exclamation-circle flex-shrink-0"></i>
-                {% elif message.tags == 'success' %}
-                <i class="bi bi-check-circle flex-shrink-0"></i>
-                {% elif message.tags == 'warning' %}
-                <i class="bi bi-exclamation-triangle flex-shrink-0"></i>
-                {% else %}
-                <i class="bi bi-info-circle flex-shrink-0"></i>
-                {% endif %}
-                <div class="flex-grow-1">{{ message }}</div>
+                <span class="icon icon-shape icon-xs rounded-circle flex-shrink-0 {% if message.tags == 'error' %}bg-danger text-white{% elif message.tags == 'success' %}bg-success text-white{% elif message.tags == 'warning' %}bg-warning text-dark{% else %}bg-primary text-white{% endif %}">
+                    {% if message.tags == 'error' %}
+                    <i class="bi bi-exclamation-circle"></i>
+                    {% elif message.tags == 'success' %}
+                    <i class="bi bi-check-lg"></i>
+                    {% elif message.tags == 'warning' %}
+                    <i class="bi bi-exclamation-triangle"></i>
+                    {% else %}
+                    <i class="bi bi-info-lg"></i>
+                    {% endif %}
+                </span>
+                <div class="flex-grow-1 small fw-medium">{{ message }}</div>
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}"></button>
             </div>
             {% endfor %}

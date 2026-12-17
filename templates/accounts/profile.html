@@ -1,18 +1,28 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n ui_extras %}
 
 {% block title %}{% trans "Profile | Mashrooi — Sana'a University" %}{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-end ms-page-header gap-2">
-    <div>
-        <h1 class="h4 fw-bold text-primary mb-1">{% trans "Profile" %}</h1>
-        <p class="text-secondary small mb-0">{{ user.get_role_display }} — {% trans "Faculty of Computer & Information Technology" %}</p>
+<header class="border-bottom pb-4 mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-auto">
+            <span class="avatar-initials avatar-initials-lg">
+                {{ user.full_name|default:user.email|initials }}
+            </span>
+        </div>
+        <div class="col">
+            <p class="text-secondary small mb-1">{% blocktrans with name=user.full_name|default:user.email %}Welcome back, {{ name }}{% endblocktrans %}</p>
+            <h1 class="h4 fw-bold text-primary mb-1">{{ user.full_name|default:_("Profile") }}</h1>
+            <p class="text-secondary small mb-0">{{ user.get_role_display }} — {% trans "Faculty of Computer & Information Technology" %}</p>
+        </div>
+        <div class="col-auto">
+            <span class="badge-soft {% if user.status == 'ACTIVE' %}badge-soft-success{% elif user.status == 'LOCKED' or user.status == 'SUSPENDED' %}badge-soft-danger{% else %}badge-soft-warning{% endif %}">
+                {{ user.get_status_display }}
+            </span>
+        </div>
     </div>
-    <span class="badge-soft {% if user.status == 'ACTIVE' %}badge-soft-success{% elif user.status == 'LOCKED' or user.status == 'SUSPENDED' %}badge-soft-danger{% else %}badge-soft-warning{% endif %}">
-        {{ user.get_status_display }}
-    </span>
-</div>
+</header>
 
 <div class="row g-4">
     <div class="col-lg-4">

@@ -4,16 +4,24 @@
 {% block title %}{% trans "Coordinator Analytics & Archive | Mashrooi" %}{% endblock %}
 
 {% block content %}
-<div class="ms-page-header">
+<header class="border-bottom pb-4 mb-4">
+    <p class="text-secondary small mb-1">{% blocktrans with name=user.full_name|default:user.email %}Welcome back, {{ name }}{% endblocktrans %}</p>
     <h1 class="h4 fw-bold text-primary mb-1">{% trans "Coordinator Analytics & Archive" %}</h1>
-    <p class="text-secondary small mb-0">{% trans "Overview of managed graduation projects, supervisor workloads, and the institutional archive." %}</p>
-</div>
+    <p class="text-secondary small mb-0">{% blocktrans with total=total_projects %}Tracking {{ total }} graduation project(s), supervisor workloads, and the institutional archive.{% endblocktrans %}</p>
+</header>
 
 <div class="row g-4 mb-4">
     <div class="col-md-4">
-        <div class="card p-4 h-100 ms-card-accent-primary d-flex flex-column justify-content-center">
-            <div class="small text-secondary mb-1">{% trans "Total Projects Managed" %}</div>
-            <div class="ms-kpi-value tabular-nums">{{ total_projects }}</div>
+        <div class="card shadow-xs p-4 h-100 ms-card-accent-primary d-flex flex-column justify-content-center">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-primary text-white rounded-circle flex-shrink-0">
+                    <i class="bi bi-kanban"></i>
+                </div>
+                <div>
+                    <div class="small text-secondary mb-1">{% trans "Total Projects Managed" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ total_projects }}</div>
+                </div>
+            </div>
         </div>
     </div>
     <div class="col-md-8">
@@ -44,8 +52,10 @@
                         {% empty %}
                         <tr>
                             <td colspan="3">
-                                <div class="ms-empty-state py-3">
-                                    <div class="small">{% trans "No active supervisors found." %}</div>
+                                <div class="empty-state py-4">
+                                    <span class="empty-state-icon"><i class="bi bi-people"></i></span>
+                                    <div class="empty-state-title">{% trans "No active supervisors found" %}</div>
+                                    <p class="empty-state-copy mb-0">{% trans "Invited supervisors will appear here once they activate their accounts." %}</p>
                                 </div>
                             </td>
                         </tr>
@@ -92,9 +102,10 @@
                 {% empty %}
                 <tr>
                     <td colspan="6">
-                        <div class="ms-empty-state">
-                            <i class="bi bi-archive"></i>
-                            <div class="small">{% trans "No archived projects found." %}</div>
+                        <div class="empty-state">
+                            <span class="empty-state-icon"><i class="bi bi-archive"></i></span>
+                            <div class="empty-state-title">{% trans "No archived projects yet" %}</div>
+                            <p class="empty-state-copy">{% trans "Completed and defended graduation projects will be preserved here for future reference and similarity checks." %}</p>
                         </div>
                     </td>
                 </tr>

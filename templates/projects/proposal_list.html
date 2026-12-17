@@ -6,8 +6,9 @@
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-end ms-page-header gap-2">
     <div>
+        <p class="text-secondary small mb-1">{% blocktrans with name=user.full_name|default:user.email %}Welcome back, {{ name }}{% endblocktrans %}</p>
         <h1 class="h4 fw-bold text-primary mb-1">{% trans "Submitted Project Proposals" %}</h1>
-        <p class="text-secondary small mb-0">{% trans "Review graduation project proposals, similarity checks, and supervisor matching." %}</p>
+        <p class="text-secondary small mb-0">{% blocktrans with count=proposals|length %}Currently displaying {{ count }} proposal(s) for review, similarity checks, and supervisor matching.{% endblocktrans %}</p>
     </div>
     <form method="get" class="d-flex gap-2">
         <select name="status" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="{% trans 'Filter by status' %}">
@@ -74,9 +75,13 @@
                 {% empty %}
                 <tr>
                     <td colspan="6">
-                        <div class="ms-empty-state">
-                            <i class="bi bi-inbox"></i>
-                            <div class="small">{% trans "No proposals found." %}</div>
+                        <div class="empty-state">
+                            <span class="empty-state-icon"><i class="bi bi-folder2-open"></i></span>
+                            <div class="empty-state-title">{% trans "No proposals awaiting review" %}</div>
+                            <p class="empty-state-copy">{% trans "Submitted student proposals will appear here once teams complete their drafts and submit them for review." %}</p>
+                            {% if request.GET.status %}
+                            <a href="{% url 'projects:proposal_list' %}" class="btn btn-sm btn-neutral">{% trans "Show all proposals" %}</a>
+                            {% endif %}
                         </div>
                     </td>
                 </tr>
