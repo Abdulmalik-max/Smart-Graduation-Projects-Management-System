@@ -1,34 +1,40 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n ui_extras %}
 
 {% block title %}{% trans "Team Management | Mashrooi" %}{% endblock %}
 
 {% block content %}
 {% if team %}
-<div class="d-flex flex-wrap justify-content-between align-items-end ms-page-header gap-2">
-    <div>
-        <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
-            <h1 class="h4 fw-bold text-primary mb-0">{{ team.name }}</h1>
-            <span class="badge-soft badge-soft-primary font-monospace tabular-nums">{{ team.team_code }}</span>
+<header class="border-bottom pb-4 mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-6">
+            <p class="text-secondary small mb-1">{% blocktrans with name=user.full_name|default:user.email %}Welcome back, {{ name }}{% endblocktrans %}</p>
+            <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                <h1 class="h4 fw-bold text-primary mb-0">{{ team.name }}</h1>
+                <span class="badge-soft badge-soft-primary font-monospace tabular-nums">{{ team.team_code }}</span>
+                <span class="badge-soft badge-soft-neutral tabular-nums">{% blocktrans with count=team.approved_members_count %}{{ count }} approved member(s){% endblocktrans %}</span>
+            </div>
+            <p class="text-secondary small mb-0">{{ team.description|default:_("No description provided.") }}</p>
         </div>
-        <p class="text-secondary small mb-0">{{ team.description|default:_("No description provided.") }}</p>
+        <div class="col-lg-6 text-lg-end">
+            <div class="d-inline-flex flex-wrap gap-2">
+                {% if project %}
+                <a href="{% url 'projects:milestones_dashboard' project.project_id %}" class="btn btn-neutral btn-sm px-3">
+                    <i class="bi bi-flag me-1"></i>{% trans "Milestones & Tasks" %}
+                </a>
+                <a href="{% url 'projects:document_workspace' project.project_id %}" class="btn btn-neutral btn-sm px-3">
+                    <i class="bi bi-folder2-open me-1"></i>{% trans "Document Workspace" %}
+                </a>
+                {% endif %}
+                {% if user == team.leader %}
+                <a href="{% url 'projects:submit_proposal' %}" class="btn btn-beam btn-beam-rect btn-beam-sm px-3">
+                    <i class="bi bi-file-earmark-plus me-1"></i>{% trans "Submit Proposal" %}
+                </a>
+                {% endif %}
+            </div>
+        </div>
     </div>
-    <div class="d-flex flex-wrap gap-2">
-        {% if project %}
-        <a href="{% url 'projects:milestones_dashboard' project.project_id %}" class="btn btn-outline-primary btn-sm px-3">
-            <i class="bi bi-flag me-1"></i>{% trans "Milestones & Tasks" %}
-        </a>
-        <a href="{% url 'projects:document_workspace' project.project_id %}" class="btn btn-outline-primary btn-sm px-3">
-            <i class="bi bi-folder2-open me-1"></i>{% trans "Document Workspace" %}
-        </a>
-        {% endif %}
-        {% if user == team.leader %}
-        <a href="{% url 'projects:submit_proposal' %}" class="btn btn-beam btn-beam-rect btn-beam-sm px-3">
-            <i class="bi bi-file-earmark-plus me-1"></i>{% trans "Submit Proposal" %}
-        </a>
-        {% endif %}
-    </div>
-</div>
+</header>
 
 {% if project %}
 <div class="card mb-4 ms-card-accent-primary">
@@ -82,7 +88,14 @@
                     <tbody>
                         {% for m in team.memberships.all %}
                         <tr>
-                            <td class="fw-semibold">{{ m.user.full_name }}</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="avatar-initials avatar-initials-sm">
+                                        {{ m.user.full_name|default:m.user.email|initials }}
+                                    </span>
+                                    <span class="fw-semibold">{{ m.user.full_name }}</span>
+                                </div>
+                            </td>
                             <td class="font-monospace text-secondary tabular-nums">{{ m.user.student_id|default:"—" }}</td>
                             <td>
                                 {% if m.user == team.leader %}
@@ -140,9 +153,9 @@
                         <div class="small text-secondary mb-2 tabular-nums">
                             {% trans "Domain:" %} {{ prop.domain }} · {% trans "Submitted:" %} {{ prop.submitted_at|date:"Y-m-d H:i" }}
                         </div>
-                        <p class="small mb-2">{{ prop.abstract|truncatewords:35 }}</p>
+                        <p class="small mb-2 ms-prose">{{ prop.abstract|truncatewords:35 }}</p>
                         {% if prop.review_comment %}
-                            <div class="ms-subtle-box p-2 px-3 small mb-2">
+                            <div class="ms-subtle-box p-2 px-3 small mb-2 ms-prose">
                                 <strong>{% trans "Reviewer Feedback:" %}</strong> {{ prop.review_comment }}
                             </div>
                         {% endif %}
@@ -153,9 +166,15 @@
                         {% endif %}
                     </div>
                 {% empty %}
-                    <div class="ms-empty-state py-3">
-                        <i class="bi bi-file-earmark-text"></i>
-                        <div class="small">{% trans "No proposals submitted yet. At least 2 approved team members are required to submit." %}</div>
+                    <div class="empty-state py-4">
+                        <span class="empty-state-icon"><i class="bi bi-file-earmark-text"></i></span>
+                        <div class="empty-state-title">{% trans "No proposals submitted yet" %}</div>
+                        <p class="empty-state-copy">{% trans "Once your team has at least two approved members, your team leader can submit a proposal here." %}</p>
+                        {% if user == team.leader %}
+                        <a href="{% url 'projects:submit_proposal' %}" class="btn btn-sm btn-primary">
+                            <i class="bi bi-file-earmark-plus me-1"></i>{% trans "Submit Proposal" %}
+                        </a>
+                        {% endif %}
                     </div>
                 {% endfor %}
             </div>
@@ -264,8 +283,10 @@
                         </form>
                     </div>
                     {% empty %}
-                    <div class="ms-empty-state py-3">
-                        <div class="small">{% trans "No open teams found." %}</div>
+                    <div class="empty-state py-4">
+                        <span class="empty-state-icon"><i class="bi bi-people"></i></span>
+                        <div class="empty-state-title">{% trans "No open teams available" %}</div>
+                        <p class="empty-state-copy">{% trans "No teams match your search or have open spots right now. You can create a new team and share its code with classmates." %}</p>
                     </div>
                     {% endfor %}
                 </div>

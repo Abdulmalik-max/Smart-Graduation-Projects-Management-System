@@ -4,52 +4,70 @@
 {% block title %}{% trans "Milestones & Tasks | Mashrooi" %}{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-end ms-page-header gap-2">
-    <div>
-        <h1 class="h4 fw-bold text-primary mb-1">{% trans "Milestones & Task Tracking" %}</h1>
-        <p class="text-secondary small mb-0">
-            {% trans "Project:" %} <strong>{{ project.proposal.title }}</strong> · {% trans "Team:" %} {{ project.team.name }}
-        </p>
+<header class="border-bottom pb-4 mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-6">
+            <h1 class="h4 fw-bold text-primary mb-1">{% trans "Milestones & Task Tracking" %}</h1>
+            <p class="text-secondary small mb-0">
+                {% trans "Project:" %} <strong>{{ project.proposal.title }}</strong> · {% trans "Team:" %} {{ project.team.name }}
+            </p>
+        </div>
+        <div class="col-lg-6 text-lg-end">
+            <div class="d-inline-flex flex-wrap gap-2">
+                <a href="{% url 'projects:document_workspace' project.project_id %}" class="btn btn-neutral btn-sm">
+                    <i class="bi bi-folder2-open me-1"></i>{% trans "Document Workspace" %}
+                </a>
+                {% if project.status != 'ARCHIVED' %}
+                    {% if user.role == 'COMMITTEE' or user.role == 'SUPERVISOR' or user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
+                    <a href="{% url 'projects:evaluate_project' project.project_id %}" class="btn btn-neutral btn-sm">
+                        <i class="bi bi-clipboard-check me-1"></i>{% trans "Evaluate" %}
+                    </a>
+                    {% endif %}
+                    {% if user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
+                    <a href="{% url 'projects:schedule_defense' project.project_id %}" class="btn btn-neutral btn-sm">
+                        <i class="bi bi-calendar-event me-1"></i>{% trans "Schedule Defense" %}
+                    </a>
+                    <form method="post" action="{% url 'projects:archive_project' project.project_id %}" class="d-inline" onsubmit="return confirm('{% trans "Archive this project as read-only?" %}');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-archive me-1"></i>{% trans "Archive" %}
+                        </button>
+                    </form>
+                    {% endif %}
+                {% endif %}
+                {% if user.role == 'STUDENT' %}
+                    <a href="{% url 'projects:team_dashboard' %}" class="btn btn-neutral btn-sm">{% trans "Back to Team" %}</a>
+                {% else %}
+                    <a href="{% url 'projects:project_list' %}" class="btn btn-neutral btn-sm">{% trans "All Projects" %}</a>
+                {% endif %}
+            </div>
+        </div>
     </div>
-    <div class="d-flex flex-wrap gap-2">
-        <a href="{% url 'projects:document_workspace' project.project_id %}" class="btn btn-outline-primary btn-sm">
-            <i class="bi bi-folder2-open me-1"></i>{% trans "Document Workspace" %}
-        </a>
-        {% if project.status != 'ARCHIVED' %}
-            {% if user.role == 'COMMITTEE' or user.role == 'SUPERVISOR' or user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
-            <a href="{% url 'projects:evaluate_project' project.project_id %}" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-clipboard-check me-1"></i>{% trans "Evaluate" %}
-            </a>
-            {% endif %}
-            {% if user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
-            <a href="{% url 'projects:schedule_defense' project.project_id %}" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-calendar-event me-1"></i>{% trans "Schedule Defense" %}
-            </a>
-            <form method="post" action="{% url 'projects:archive_project' project.project_id %}" class="d-inline" onsubmit="return confirm('{% trans "Archive this project as read-only?" %}');">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-outline-danger btn-sm">
-                    <i class="bi bi-archive me-1"></i>{% trans "Archive" %}
-                </button>
-            </form>
-            {% endif %}
-        {% endif %}
-        {% if user.role == 'STUDENT' %}
-            <a href="{% url 'projects:team_dashboard' %}" class="btn btn-outline-secondary btn-sm">{% trans "Back to Team" %}</a>
-        {% else %}
-            <a href="{% url 'projects:project_list' %}" class="btn btn-outline-secondary btn-sm">{% trans "All Projects" %}</a>
-        {% endif %}
-    </div>
-</div>
+</header>
 
-<!-- Weighted Project Progress Bar -->
-<div class="card p-4 mb-4">
-    <div class="d-flex justify-content-between align-items-center mb-2">
-        <span class="fw-semibold small">{% trans "Overall Weighted Project Progress" %}</span>
-        <span class="badge-soft badge-soft-primary tabular-nums">{{ overall_progress }}% {% trans "Completed" %}</span>
-    </div>
-    <div class="progress ms-progress">
-        <div class="progress-bar" role="progressbar" style="width: {{ overall_progress }}%;"
-             aria-valuenow="{{ overall_progress }}" aria-valuemin="0" aria-valuemax="100">
+<!-- Webpixels Progress Card -->
+<div class="card shadow-xs mb-4">
+    <div class="card-body p-4">
+        <div class="row align-items-center g-3">
+            <div class="col-auto">
+                <div class="icon icon-shape bg-primary text-white rounded-circle">
+                    <i class="bi bi-flag-fill"></i>
+                </div>
+            </div>
+            <div class="col">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <div>
+                        <span class="text-xs fw-semibold text-uppercase text-secondary d-block">{% trans "Progress" %}</span>
+                        <span class="fw-bold">{% trans "Overall Weighted Project Progress" %}</span>
+                    </div>
+                    <span class="badge-soft badge-soft-primary tabular-nums fs-6">{{ overall_progress }}% {% trans "Completed" %}</span>
+                </div>
+                <div class="progress ms-progress" style="height: 0.5rem;">
+                    <div class="progress-bar" role="progressbar" style="width: {{ overall_progress }}%;"
+                         aria-valuenow="{{ overall_progress }}" aria-valuemin="0" aria-valuemax="100">
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -126,9 +144,10 @@
         </div>
         {% empty %}
         <div class="card">
-            <div class="ms-empty-state">
-                <i class="bi bi-flag"></i>
-                <div class="small">{% trans "No milestones defined yet. The assigned supervisor can add project milestones with due dates and weights." %}</div>
+            <div class="empty-state">
+                <span class="empty-state-icon"><i class="bi bi-flag"></i></span>
+                <div class="empty-state-title">{% trans "No milestones defined yet" %}</div>
+                <p class="empty-state-copy mb-0">{% trans "The assigned supervisor can add project milestones with due dates and weights using the sidebar form." %}</p>
             </div>
         </div>
         {% endfor %}
