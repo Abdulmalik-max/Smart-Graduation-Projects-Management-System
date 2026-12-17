@@ -933,7 +933,9 @@ def supervisor_matching_view(request, proposal_id):
     if request.GET.get("refresh") == "1" or not proposal.ai_suggestions.exists():
         MashrooiAIEngine.generate_supervisor_suggestions(proposal)
 
-    suggestions = proposal.ai_suggestions.select_related("supervisor", "supervisor__department").all()
+    suggestions = list(
+        proposal.ai_suggestions.select_related("supervisor", "supervisor__department").all()
+    )
 
     # All active supervisors with live project load for manual override dropdown
     all_supervisors = (
@@ -951,6 +953,19 @@ def supervisor_matching_view(request, proposal_id):
         )
         .order_by("full_name")
     )
+
+    # Keep displayed workload availability and composite score live as projects are assigned
+    live_load_map = {sup.user_id: sup.current_load for sup in all_supervisors}
+    for s in suggestions:
+        current_load = live_load_map.get(s.supervisor_id, 0)
+        max_load = max(s.supervisor.max_supervision_load, 1)
+        free_ratio = max(0.0, (max_load - current_load) / max_load)
+        s.workload_score = round(free_ratio * 100.0, 1)
+        s.final_match_score = round(
+            (0.70 * s.semantic_score) + (0.20 * s.workload_score) + (0.10 * s.degree_bonus),
+            1,
+        )
+    suggestions.sort(key=lambda x: x.final_match_score, reverse=True)
 
     if request.method == "POST":
         selected_sup_id = request.POST.get("supervisor_id")
