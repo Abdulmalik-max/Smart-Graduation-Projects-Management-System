@@ -97,17 +97,18 @@
                 {% empty %}
                 <tr>
                     <td colspan="6">
-                        <div class="ms-empty-state">
-                            <i class="bi bi-kanban"></i>
-                            <div class="small">
+                        <div class="empty-state">
+                            <span class="empty-state-icon"><i class="bi bi-kanban"></i></span>
+                            <div class="empty-state-title">{% trans "No projects to display yet" %}</div>
+                            <p class="empty-state-copy mb-0">
                                 {% if user.role == 'COMMITTEE' %}
-                                    {% trans "No projects are assigned to your defense committee yet." %}
+                                    {% trans "Projects assigned to your defense committee will appear here once scheduled." %}
                                 {% elif user.role == 'SUPERVISOR' %}
-                                    {% trans "No supervised or committee projects found yet." %}
+                                    {% trans "Projects you supervise or examine will appear here once proposals are approved and assigned." %}
                                 {% else %}
-                                    {% trans "No active projects found. Approve a proposal and assign a supervisor to start a project." %}
+                                    {% trans "Approve a student proposal and assign a supervisor to start tracking a graduation project here." %}
                                 {% endif %}
-                            </div>
+                            </p>
                         </div>
                     </td>
                 </tr>

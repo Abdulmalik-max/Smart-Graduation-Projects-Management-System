@@ -63,9 +63,10 @@
                 {% empty %}
                 <tr>
                     <td colspan="5">
-                        <div class="ms-empty-state">
-                            <i class="bi bi-journal-text"></i>
-                            <div class="small">{% trans "No audit records match the current search criteria." %}</div>
+                        <div class="empty-state">
+                            <span class="empty-state-icon"><i class="bi bi-shield-check"></i></span>
+                            <div class="empty-state-title">{% trans "No audit activity recorded yet" %}</div>
+                            <p class="empty-state-copy">{% trans "Account logins, role changes, and administrative actions will appear here as they occur." %}</p>
                         </div>
                     </td>
                 </tr>

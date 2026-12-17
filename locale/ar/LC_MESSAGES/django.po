@@ -1776,3 +1776,99 @@ msgstr "اطّلع على المشاريع المسندة للجنة، راجع 
 
 msgid "Review proposals, assign supervisors, schedule conflict-free defenses, and archive completed projects."
 msgstr "راجع المقترحات، أسند المشرفين، جدول المناقشات دون تعارض، وأرشف المشاريع المكتملة."
+
+msgid "Welcome back, %(name)s"
+msgstr "مرحبًا بعودتك، %(name)s"
+
+msgid "Showing %(count)s account(s) across students and academic staff."
+msgstr "عرض %(count)s حسابًا من الطلبة وأعضاء الهيئة الأكاديمية."
+
+msgid "No matching accounts found"
+msgstr "لم يتم العثور على حسابات مطابقة"
+
+msgid "Try adjusting your search query, role, or status filter, or invite new academic staff to join the portal."
+msgstr "جرّب تعديل كلمات البحث أو تصفية الدور والحالة، أو ادعُ أعضاء هيئة تدريس جدد للانضمام إلى البوابة."
+
+msgid "Clear filters"
+msgstr "مسح الفلاتر"
+
+msgid "No audit activity recorded yet"
+msgstr "لا توجد سجلات تدقيق مسجلة بعد"
+
+msgid "Account logins, role changes, and administrative actions will appear here as they occur."
+msgstr "ستظهر عمليات تسجيل الدخول وتغيير الأدوار والإجراءات الإدارية هنا فور حدوثها."
+
+msgid "%(count)s approved member(s)"
+msgstr "%(count)s عضوًا معتمدًا"
+
+msgid "No proposals submitted yet"
+msgstr "لم تُقدَّم أي مقترحات بعد"
+
+msgid "Once your team has at least two approved members, your team leader can submit a proposal here."
+msgstr "بمجرد انضمام عضوين معتمدين على الأقل إلى فريقك، يمكن لقائد الفريق تقديم المقترح من هنا."
+
+msgid "No open teams available"
+msgstr "لا توجد فرق مفتوحة متاحة حاليًا"
+
+msgid "No teams match your search or have open spots right now. You can create a new team and share its code with classmates."
+msgstr "لا توجد فرق تطابق بحثك أو تحتوي على مقاعد متاحة حاليًا. يمكنك إنشاء فريق جديد ومشاركة رمزه مع زملائك."
+
+msgid "Currently displaying %(count)s proposal(s) for review, similarity checks, and supervisor matching."
+msgstr "يتم حاليًا عرض %(count)s مقترحًا للمراجعة وفحص التشابه ومطابقة المشرفين."
+
+msgid "No proposals awaiting review"
+msgstr "لا توجد مقترحات بانتظار المراجعة"
+
+msgid "Submitted student proposals will appear here once teams complete their drafts and submit them for review."
+msgstr "ستظهر مقترحات الطلبة المقدَّمة هنا بمجرد إكمال الفرق لمسوداتها وإرسالها للمراجعة."
+
+msgid "Show all proposals"
+msgstr "عرض جميع المقترحات"
+
+msgid "No available supervisors found"
+msgstr "لا يوجد مشرفون متاحون حاليًا"
+
+msgid "All eligible supervisors may currently be at full supervision capacity. Try recalculating matches or adjusting workload limits."
+msgstr "قد يكون جميع المشرفين المؤهلين قد بلغوا الحد الأقصى للإشراف حاليًا. جرّب إعادة حساب المطابقة أو تعديل حدود العبء الإشرافي."
+
+msgid "No project documents uploaded yet"
+msgstr "لم يتم رفع أي مستندات للمشروع بعد"
+
+msgid "Upload your first draft or .docx report using the upload panel to start version tracking and automated template checks."
+msgstr "ارفع المسودة الأولى أو تقرير .docx من لوحة الرفع لبدء تتبع الإصدارات وفحص القالب تلقائيًا."
+
+msgid "Tracking %(total)s graduation project(s), supervisor workloads, and the institutional archive."
+msgstr "متابعة %(total)s مشروع تخرج، وأعباء المشرفين، والأرشيف المؤسسي."
+
+msgid "Invited supervisors will appear here once they activate their accounts."
+msgstr "سيظهر المشرفون المدعوون هنا بمجرد تفعيل حساباتهم."
+
+msgid "No archived projects yet"
+msgstr "لا توجد مشاريع مؤرشفة بعد"
+
+msgid "Completed and defended graduation projects will be preserved here for future reference and similarity checks."
+msgstr "سيتم حفظ مشاريع التخرج المكتملة والمناقَشة هنا للرجوع إليها وفحص التشابه مستقبلاً."
+
+msgid "No milestones defined yet"
+msgstr "لم تُحدَّد أي مراحل بعد"
+
+msgid "The assigned supervisor can add project milestones with due dates and weights using the sidebar form."
+msgstr "يمكن للمشرف المعيَّن إضافة مراحل المشروع مع تواريخ الاستحقاق والأوزان من النموذج الجانبي."
+
+msgid "No significant overlap found"
+msgstr "لم يتم العثور على تشابه ملحوظ"
+
+msgid "This proposal passed similarity screening with no notable overlap against archived graduation projects."
+msgstr "اجتاز هذا المقترح فحص التشابه دون وجود تطابق ملحوظ مع مشاريع التخرج المؤرشفة."
+
+msgid "No projects to display yet"
+msgstr "لا توجد مشاريع للعرض بعد"
+
+msgid "Projects assigned to your defense committee will appear here once scheduled."
+msgstr "ستظهر المشاريع المسندة إلى لجنة مناقشتك هنا بمجرد جدولتها."
+
+msgid "Projects you supervise or examine will appear here once proposals are approved and assigned."
+msgstr "ستظهر المشاريع التي تشرف عليها أو تناقشها هنا بمجرد اعتماد المقترحات وتعيينها."
+
+msgid "Approve a student proposal and assign a supervisor to start tracking a graduation project here."
+msgstr "اعتمد مقترحًا طلابيًا وعيّن مشرفًا لبدء متابعة مشروع التخرج هنا."

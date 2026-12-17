@@ -5,7 +5,7 @@
 
 :root,
 [data-bs-theme="light"] {
-    /* Institutional Palette: Academic Navy, Teal & University Gold */
+    /* Institutional Palette: Academic Teal & University Gold */
     --ms-brand: #0f766e;
     --ms-brand-hover: #115e59;
     --ms-brand-active: #134e4a;
@@ -15,46 +15,75 @@
     --beam-c1: #0f766e;
     --beam-c2: #d4a853;
 
+    /* shadcn/ui Neutral Design Tokens (Light - Warm Neutrals) */
+    --background: #f7f8f6;
+    --foreground: #1e293b;
+    --card: #ffffff;
+    --card-foreground: #1e293b;
+    --popover: #ffffff;
+    --popover-foreground: #1e293b;
+    --primary: #0f766e;
+    --primary-foreground: #ffffff;
+    --secondary: #f1f5f9;
+    --secondary-foreground: #1e293b;
+    --muted: #f1f5f9;
+    --muted-foreground: #64748b;
+    --accent: #f1f5f9;
+    --accent-foreground: #1e293b;
+    --destructive: #dc2626;
+    --destructive-foreground: #ffffff;
+    --border: #e2e8f0;
+    --input: #e2e8f0;
+    --ring: #0f766e;
+    --radius: 0.5rem;
+
+    /* Minimal Shadows & Focus Ring */
+    --ms-shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+    --ms-shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.07), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+    --ms-shadow-md: 0 10px 30px -10px rgba(15, 23, 42, 0.14);
+    --ms-focus-ring: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
+    --ms-input-ring: 0 0 0 3px rgba(15, 118, 110, 0.18);
+
     /* Surfaces */
-    --ms-bg-page: #f8fafc;
-    --ms-bg-surface: #ffffff;
-    --ms-bg-subtle: #f1f5f9;
+    --ms-bg-page: #f7f8f6;
+    --ms-bg-surface: var(--card);
+    --ms-bg-subtle: var(--muted);
     --ms-bg-hover: rgba(15, 118, 110, 0.045);
     --ms-bg-topbar: #091b2c;
     --ms-bg-header: #0f2942;
 
     /* Borders */
-    --ms-border: #e2e8f0;
+    --ms-border: var(--border);
     --ms-border-strong: #cbd5e1;
 
     /* Typography */
-    --ms-text: #0f172a;
-    --ms-text-muted: #475569;
+    --ms-text: #1e293b;
+    --ms-text-muted: #64748b;
 
-    /* Soft Badges (WCAG AA) */
-    --ms-badge-primary-bg: rgba(15, 118, 110, 0.1);
+    /* Soft Pill Badges (WCAG AA) */
+    --ms-badge-primary-bg: rgba(15, 118, 110, 0.12);
     --ms-badge-primary-fg: #0f766e;
     --ms-badge-primary-bd: rgba(15, 118, 110, 0.24);
 
-    --ms-badge-success-bg: #e6f7f5;
+    --ms-badge-success-bg: #ecfdf5;
     --ms-badge-success-fg: #0f5f58;
-    --ms-badge-success-bd: #a7e3dc;
+    --ms-badge-success-bd: #a7f3d0;
 
-    --ms-badge-warning-bg: #fef7e6;
-    --ms-badge-warning-fg: #7c520a;
-    --ms-badge-warning-bd: #efd59a;
+    --ms-badge-warning-bg: #fef9ec;
+    --ms-badge-warning-fg: #85580a;
+    --ms-badge-warning-bd: rgba(212, 168, 83, 0.5);
 
-    --ms-badge-danger-bg: #fdeceb;
-    --ms-badge-danger-fg: #8c2318;
-    --ms-badge-danger-bd: #f3c1bc;
+    --ms-badge-danger-bg: #fef2f2;
+    --ms-badge-danger-fg: #b91c1c;
+    --ms-badge-danger-bd: #fecaca;
 
-    --ms-badge-info-bg: #e9f0f7;
-    --ms-badge-info-fg: #0f2942;
-    --ms-badge-info-bd: #bfd0e2;
+    --ms-badge-info-bg: #f0f9ff;
+    --ms-badge-info-fg: #0369a1;
+    --ms-badge-info-bd: #bae6fd;
 
-    --ms-badge-neutral-bg: #f1f5f9;
-    --ms-badge-neutral-fg: #334155;
-    --ms-badge-neutral-bd: #cbd5e1;
+    --ms-badge-neutral-bg: #f4f4f5;
+    --ms-badge-neutral-fg: #3f3f46;
+    --ms-badge-neutral-bd: #e4e4e7;
 
     /* LightBeam Tokens */
     --ms-beam-surface: #0f2942;
@@ -74,16 +103,18 @@
     --bs-body-color: var(--ms-text);
     --bs-secondary-color: var(--ms-text-muted);
     --bs-tertiary-bg: var(--ms-bg-subtle);
-    --bs-border-color: var(--ms-border);
+    --bs-border-color: var(--border);
     --bs-link-color: #0f766e;
     --bs-link-color-rgb: 15, 118, 110;
     --bs-link-hover-color: #115e59;
     --bs-link-hover-color-rgb: 17, 94, 89;
-    --bs-focus-ring-color: rgba(15, 118, 110, 0.25);
-    --bs-card-bg: var(--ms-bg-surface);
-    --bs-card-border-color: var(--ms-border);
-    --bs-border-radius: 0.5rem;
-    --bs-border-radius-sm: 0.375rem;
+    --bs-focus-ring-color: rgba(15, 118, 110, 0.22);
+    --bs-card-bg: var(--card);
+    --bs-card-border-color: var(--border);
+    --bs-border-radius: var(--radius);
+    --bs-border-radius-sm: calc(var(--radius) - 2px);
+    --bs-font-sans-serif: "Inter", "Cairo", system-ui, -apple-system, sans-serif;
+    --bs-font-monospace: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 [data-bs-theme="dark"] {
@@ -92,58 +123,87 @@
     --ms-brand-hover: #2dd4bf;
     --ms-brand-active: #0d9488;
     --ms-brand-ink: #2dd4bf;
-    --ms-navy: #0d1822;
-    --ms-gold: #eab308;
+    --ms-navy: #09090b;
+    --ms-gold: #d4a853;
     --beam-c1: #14b8a6;
-    --beam-c2: #eab308;
+    --beam-c2: #d4a853;
+
+    /* shadcn/ui Neutral Design Tokens (Dark - Soft Off-White Text) */
+    --background: #09090b;
+    --foreground: #eef2f6;
+    --card: #111114;
+    --card-foreground: #eef2f6;
+    --popover: #111114;
+    --popover-foreground: #eef2f6;
+    --primary: #14b8a6;
+    --primary-foreground: #042f2e;
+    --secondary: #27272a;
+    --secondary-foreground: #fafafa;
+    --muted: #18181b;
+    --muted-foreground: #a1a1aa;
+    --accent: #18181b;
+    --accent-foreground: #fafafa;
+    --destructive: #ef4444;
+    --destructive-foreground: #fafafa;
+    --border: #27272a;
+    --input: #27272a;
+    --ring: #14b8a6;
+    --radius: 0.5rem;
+
+    /* Minimal Shadows & Focus Ring */
+    --ms-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.28);
+    --ms-shadow-sm: 0 2px 6px -1px rgba(0, 0, 0, 0.45);
+    --ms-shadow-md: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+    --ms-focus-ring: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
+    --ms-input-ring: 0 0 0 3px rgba(20, 184, 166, 0.22);
 
     /* Surfaces */
-    --ms-bg-page: #0b131b;
-    --ms-bg-surface: #111c26;
-    --ms-bg-subtle: #162330;
-    --ms-bg-hover: rgba(20, 184, 166, 0.06);
-    --ms-bg-topbar: #070e15;
-    --ms-bg-header: #0d1822;
+    --ms-bg-page: var(--background);
+    --ms-bg-surface: var(--card);
+    --ms-bg-subtle: var(--muted);
+    --ms-bg-hover: rgba(20, 184, 166, 0.08);
+    --ms-bg-topbar: #050507;
+    --ms-bg-header: #111114;
 
     /* Borders */
-    --ms-border: #1e2f3f;
-    --ms-border-strong: #2c4358;
+    --ms-border: var(--border);
+    --ms-border-strong: #3f3f46;
 
     /* Typography */
-    --ms-text: #f8fafc;
-    --ms-text-muted: #94a3b8;
+    --ms-text: var(--foreground);
+    --ms-text-muted: var(--muted-foreground);
 
-    /* Soft Badges (WCAG AA on dark) */
-    --ms-badge-primary-bg: rgba(20, 184, 166, 0.16);
+    /* Soft Pill Badges (WCAG AA on dark) */
+    --ms-badge-primary-bg: rgba(20, 184, 166, 0.14);
     --ms-badge-primary-fg: #5eead4;
-    --ms-badge-primary-bd: rgba(20, 184, 166, 0.34);
+    --ms-badge-primary-bd: rgba(20, 184, 166, 0.32);
 
-    --ms-badge-success-bg: rgba(20, 184, 166, 0.16);
+    --ms-badge-success-bg: rgba(20, 184, 166, 0.14);
     --ms-badge-success-fg: #5eead4;
-    --ms-badge-success-bd: rgba(20, 184, 166, 0.34);
+    --ms-badge-success-bd: rgba(20, 184, 166, 0.32);
 
-    --ms-badge-warning-bg: rgba(234, 179, 8, 0.16);
+    --ms-badge-warning-bg: rgba(212, 168, 83, 0.16);
     --ms-badge-warning-fg: #fde047;
-    --ms-badge-warning-bd: rgba(234, 179, 8, 0.36);
+    --ms-badge-warning-bd: rgba(212, 168, 83, 0.38);
 
-    --ms-badge-danger-bg: rgba(220, 82, 70, 0.18);
+    --ms-badge-danger-bg: rgba(239, 68, 68, 0.16);
     --ms-badge-danger-fg: #fca5a5;
-    --ms-badge-danger-bd: rgba(220, 82, 70, 0.36);
+    --ms-badge-danger-bd: rgba(239, 68, 68, 0.34);
 
     --ms-badge-info-bg: rgba(56, 189, 248, 0.14);
     --ms-badge-info-fg: #7dd3fc;
     --ms-badge-info-bd: rgba(56, 189, 248, 0.3);
 
-    --ms-badge-neutral-bg: rgba(148, 163, 184, 0.14);
-    --ms-badge-neutral-fg: #cbd5e1;
-    --ms-badge-neutral-bd: rgba(148, 163, 184, 0.28);
+    --ms-badge-neutral-bg: rgba(161, 161, 170, 0.12);
+    --ms-badge-neutral-fg: #d4d4d8;
+    --ms-badge-neutral-bd: rgba(161, 161, 170, 0.25);
 
     /* LightBeam Tokens */
     --ms-beam-surface: #0d1822;
     --ms-beam-surface-hover: #132434;
     --ms-beam-surface-active: #081119;
     --ms-beam-text: #f8fafc;
-    --ms-beam-track: rgba(148, 163, 184, 0.22);
+    --ms-beam-track: rgba(161, 161, 170, 0.22);
     --ms-beam-teal: #14b8a6;
     --ms-beam-teal-bright: #2dd4bf;
     --ms-beam-gold: #d4a853;
@@ -156,24 +216,25 @@
     --bs-body-color: var(--ms-text);
     --bs-secondary-color: var(--ms-text-muted);
     --bs-tertiary-bg: var(--ms-bg-subtle);
-    --bs-border-color: var(--ms-border);
+    --bs-border-color: var(--border);
     --bs-link-color: #2dd4bf;
     --bs-link-color-rgb: 45, 212, 191;
     --bs-link-hover-color: #5eead4;
     --bs-link-hover-color-rgb: 94, 234, 212;
-    --bs-focus-ring-color: rgba(20, 184, 166, 0.25);
-    --bs-card-bg: var(--ms-bg-surface);
-    --bs-card-border-color: var(--ms-border);
+    --bs-focus-ring-color: rgba(20, 184, 166, 0.24);
+    --bs-card-bg: var(--card);
+    --bs-card-border-color: var(--border);
     --bs-table-bg: transparent;
     --bs-table-color: var(--ms-text);
-    --bs-table-border-color: var(--ms-border);
+    --bs-table-border-color: var(--border);
     --bs-table-hover-bg: var(--ms-bg-hover);
     --bs-list-group-bg: transparent;
-    --bs-list-group-border-color: var(--ms-border);
-    --bs-dropdown-bg: var(--ms-bg-surface);
-    --bs-dropdown-border-color: var(--ms-border);
-    --bs-dropdown-link-color: var(--ms-text);
-    --bs-dropdown-link-hover-bg: var(--ms-bg-subtle);
+    --bs-list-group-border-color: var(--border);
+    --bs-dropdown-bg: var(--popover);
+    --bs-dropdown-border-color: var(--border);
+    --bs-dropdown-link-color: var(--popover-foreground);
+    --bs-dropdown-link-hover-bg: var(--accent);
+    --bs-font-sans-serif: "Inter", "Cairo", system-ui, -apple-system, sans-serif;
     --bs-font-monospace: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -182,15 +243,25 @@
    -------------------------------------------------------------------------- */
 body {
     background-color: var(--ms-bg-page);
-    color: var(--ms-text);
-    font-family: "Inter", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+    color: var(--foreground);
+    font-family: "Inter", "Cairo", system-ui, -apple-system, sans-serif;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     transition: background-color 150ms ease, color 150ms ease;
 }
 
 [dir="rtl"] body {
-    font-family: "IBM Plex Sans Arabic", "Inter", system-ui, -apple-system, sans-serif;
+    font-family: "Cairo", "Inter", system-ui, -apple-system, sans-serif;
+    font-weight: 500;
+}
+
+.ms-prose,
+.ms-abstract,
+.ms-feedback-card p,
+.ms-feedback-reply p {
+    max-width: 68ch;
+    line-height: 1.65;
 }
 
 [dir="ltr"] h1,
@@ -227,6 +298,9 @@ dl dd {
 }
 
 [dir="rtl"] .bi-box-arrow-in-right,
+[dir="rtl"] .bi-box-arrow-right,
+[dir="rtl"] .bi-arrow-right,
+[dir="rtl"] .bi-chevron-right,
 [dir="rtl"] .ms-rtl-flip {
     display: inline-block;
     transform: scaleX(-1);
@@ -280,14 +354,40 @@ dl dd {
     color: #ffffff;
 }
 
+.ms-header-utility-btn {
+    border: 1px solid var(--border);
+    background-color: var(--card);
+    color: var(--muted-foreground);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
+    padding: 0.35rem 0.65rem;
+    border-radius: calc(var(--radius) - 2px);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: var(--ms-shadow-xs);
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.ms-header-utility-btn:hover,
+.ms-header-utility-btn:focus-visible {
+    background-color: var(--accent);
+    border-color: var(--ms-border-strong);
+    color: var(--foreground);
+    outline: none;
+}
+
 .ms-navbar {
-    background-color: rgba(255, 255, 255, 0.9);
+    background-color: rgba(255, 255, 255, 0.92);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--ms-border);
-    box-shadow: 0 1px 2px rgba(11, 32, 20, 0.04);
-    padding-top: 0.55rem;
-    padding-bottom: 0.55rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
     transition: background-color 150ms ease, border-color 150ms ease;
 }
 
@@ -348,10 +448,41 @@ dl dd {
     box-shadow: inset 0 -2px 0 var(--ms-gold);
 }
 
+.dropdown-menu {
+    background-color: var(--popover);
+    color: var(--popover-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.25rem;
+    box-shadow: var(--ms-shadow-sm);
+    min-width: 11.5rem;
+}
+
+.dropdown-item {
+    border-radius: calc(var(--radius) - 4px);
+    padding: 0.425rem 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--popover-foreground);
+    transition: background-color 120ms ease, color 120ms ease;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus-visible {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+    outline: none;
+}
+
 .dropdown-item.active,
 .dropdown-item:active {
     background-color: var(--ms-brand);
     color: #ffffff;
+}
+
+.dropdown-divider {
+    border-top-color: var(--border);
+    margin: 0.25rem 0;
 }
 
 .form-check-input:checked {
@@ -359,9 +490,10 @@ dl dd {
     border-color: var(--ms-brand);
 }
 
-.form-check-input:focus {
-    border-color: var(--ms-brand);
-    box-shadow: 0 0 0 0.2rem var(--bs-focus-ring-color);
+.form-check-input:focus-visible {
+    border-color: var(--ring);
+    box-shadow: var(--ms-input-ring);
+    outline: none;
 }
 
 .ms-user-name {
@@ -432,15 +564,16 @@ dl dd {
 }
 
 /* --------------------------------------------------------------------------
-   Surfaces, Cards & Page Headers
+   Surfaces, Cards & Page Headers (shadcn/ui Card)
    -------------------------------------------------------------------------- */
 .card,
 .ms-surface {
-    background-color: var(--ms-bg-surface);
-    border: 1px solid var(--ms-border);
-    border-radius: 0.5rem;
-    box-shadow: none;
-    transition: background-color 150ms ease, border-color 150ms ease;
+    background-color: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--ms-shadow-xs);
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
 
 [data-bs-theme="dark"] .card,
@@ -448,38 +581,44 @@ dl dd {
 [data-bs-theme="dark"] .ms-metrics-strip,
 [data-bs-theme="dark"] .ms-role-strip,
 [data-bs-theme="dark"] .ms-archive-card {
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+    box-shadow: var(--ms-shadow-xs), inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
 [data-bs-theme="dark"] .input-group-text {
-    background-color: var(--ms-bg-subtle);
-    border-color: var(--ms-border-strong);
-    color: var(--ms-text-muted);
+    background-color: var(--muted);
+    border-color: var(--input);
+    color: var(--muted-foreground);
 }
 
 [data-bs-theme="dark"] .form-control::placeholder {
-    color: #64748b;
+    color: var(--muted-foreground);
+    opacity: 0.75;
 }
 
 .card-header {
     background-color: transparent;
-    border-bottom: 1px solid var(--ms-border);
-    padding: 0.875rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 1.25rem;
+}
+
+.card-body {
+    padding: 1.25rem;
 }
 
 .card-footer {
-    background-color: var(--ms-bg-subtle);
-    border-top: 1px solid var(--ms-border);
+    background-color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding: 0.875rem 1.25rem;
 }
 
 .ms-subtle-box {
-    background-color: var(--ms-bg-subtle);
-    border: 1px solid var(--ms-border);
-    border-radius: 0.5rem;
+    background-color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
 }
 
 .ms-page-header {
-    border-bottom: 1px solid var(--ms-border);
+    border-bottom: 1px solid var(--border);
     padding-bottom: 1rem;
     margin-bottom: 1.5rem;
 }
@@ -497,7 +636,7 @@ dl dd {
 }
 
 .ms-card-accent-danger {
-    border-inline-start: 3px solid #b83227 !important;
+    border-inline-start: 3px solid var(--destructive) !important;
 }
 
 .ms-kpi-value {
@@ -508,12 +647,38 @@ dl dd {
 }
 
 /* --------------------------------------------------------------------------
-   Buttons
+   Buttons (shadcn/ui Variants & Focus Rings)
    -------------------------------------------------------------------------- */
 .btn {
-    border-radius: 0.375rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    border-radius: calc(var(--radius) - 2px);
+    font-size: 0.875rem;
     font-weight: 500;
+    line-height: 1.25rem;
+    padding: 0.475rem 0.95rem;
+    box-shadow: var(--ms-shadow-xs);
     transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.btn-sm {
+    padding: 0.325rem 0.725rem;
+    font-size: 0.8125rem;
+    line-height: 1.15rem;
+    border-radius: calc(var(--radius) - 2px);
+}
+
+.btn-lg {
+    padding: 0.625rem 1.375rem;
+    font-size: 0.9375rem;
+    border-radius: var(--radius);
+}
+
+.btn:focus-visible {
+    outline: none;
+    box-shadow: var(--ms-focus-ring);
 }
 
 .btn-primary {
@@ -539,31 +704,79 @@ dl dd {
     --bs-btn-color: #ffffff;
 }
 
-.btn-outline-primary {
-    --bs-btn-color: var(--ms-brand-ink);
-    --bs-btn-border-color: var(--ms-brand);
-    --bs-btn-hover-bg: var(--ms-brand);
-    --bs-btn-hover-border-color: var(--ms-brand);
-    --bs-btn-hover-color: #ffffff;
-    --bs-btn-active-bg: var(--ms-brand-active);
-    --bs-btn-active-color: #ffffff;
-    --bs-btn-focus-shadow-rgb: 15, 118, 110;
+.btn-secondary {
+    --bs-btn-bg: var(--secondary);
+    --bs-btn-border-color: var(--border);
+    --bs-btn-color: var(--secondary-foreground);
+    --bs-btn-hover-bg: var(--accent);
+    --bs-btn-hover-border-color: var(--ms-border-strong);
+    --bs-btn-hover-color: var(--accent-foreground);
+    --bs-btn-active-bg: var(--border);
+    --bs-btn-active-color: var(--foreground);
 }
 
-[data-bs-theme="dark"] .btn-outline-primary {
-    --bs-btn-color: #2dd4bf;
-    --bs-btn-border-color: #14b8a6;
-    --bs-btn-hover-bg: #0f766e;
-    --bs-btn-hover-border-color: #14b8a6;
-    --bs-btn-hover-color: #ffffff;
+.btn-neutral {
+    --bs-btn-bg: var(--card);
+    --bs-btn-border-color: var(--border);
+    --bs-btn-color: var(--foreground);
+    --bs-btn-hover-bg: var(--accent);
+    --bs-btn-hover-border-color: var(--ms-border-strong);
+    --bs-btn-hover-color: var(--accent-foreground);
+    --bs-btn-active-bg: var(--muted);
+    --bs-btn-active-color: var(--foreground);
+}
+
+.btn-outline-primary {
+    --bs-btn-bg: transparent;
+    --bs-btn-color: var(--ms-brand-ink);
+    --bs-btn-border-color: var(--ms-brand);
+    --bs-btn-hover-bg: var(--ms-badge-primary-bg);
+    --bs-btn-hover-border-color: var(--ms-brand);
+    --bs-btn-hover-color: var(--ms-brand-ink);
+    --bs-btn-active-bg: var(--ms-brand);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-focus-shadow-rgb: 15, 118, 110;
+    box-shadow: none;
 }
 
 .btn-outline-secondary {
-    --bs-btn-color: var(--ms-text-muted);
-    --bs-btn-border-color: var(--ms-border-strong);
-    --bs-btn-hover-bg: var(--ms-bg-subtle);
+    --bs-btn-bg: transparent;
+    --bs-btn-color: var(--foreground);
+    --bs-btn-border-color: var(--border);
+    --bs-btn-hover-bg: var(--accent);
     --bs-btn-hover-border-color: var(--ms-border-strong);
-    --bs-btn-hover-color: var(--ms-text);
+    --bs-btn-hover-color: var(--accent-foreground);
+    box-shadow: none;
+}
+
+.btn-outline-danger {
+    --bs-btn-bg: transparent;
+    --bs-btn-color: var(--destructive);
+    --bs-btn-border-color: var(--ms-badge-danger-bd);
+    --bs-btn-hover-bg: var(--ms-badge-danger-bg);
+    --bs-btn-hover-border-color: var(--destructive);
+    --bs-btn-hover-color: var(--destructive);
+    box-shadow: none;
+}
+
+.btn-ghost,
+.btn-link {
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: transparent;
+    --bs-btn-color: var(--muted-foreground);
+    --bs-btn-hover-bg: var(--accent);
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-hover-color: var(--accent-foreground);
+    --bs-btn-active-bg: var(--muted);
+    --bs-btn-active-color: var(--foreground);
+    box-shadow: none;
+    text-decoration: none;
+}
+
+.btn-danger {
+    --bs-btn-bg: var(--destructive);
+    --bs-btn-border-color: var(--destructive);
+    --bs-btn-color: var(--destructive-foreground);
 }
 
 .btn-success {
@@ -574,82 +787,92 @@ dl dd {
 }
 
 /* --------------------------------------------------------------------------
-   Soft Status Badges (High-Contrast Institutional Tints)
+   Soft Pill Badges (shadcn/ui Pill Aesthetic + WCAG AA)
    -------------------------------------------------------------------------- */
+.badge,
 .badge-soft {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    padding: 0.3em 0.6em;
+    padding: 0.22rem 0.625rem;
     font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.25;
-    border-radius: 0.375rem;
+    border-radius: 9999px;
     border: 1px solid transparent;
     text-decoration: none;
     white-space: nowrap;
 }
 
+.badge.text-bg-primary,
 .badge-soft-primary {
-    background-color: var(--ms-badge-primary-bg);
-    color: var(--ms-badge-primary-fg);
+    background-color: var(--ms-badge-primary-bg) !important;
+    color: var(--ms-badge-primary-fg) !important;
     border-color: var(--ms-badge-primary-bd);
 }
 
+.badge.text-bg-success,
 .badge-soft-success {
-    background-color: var(--ms-badge-success-bg);
-    color: var(--ms-badge-success-fg);
+    background-color: var(--ms-badge-success-bg) !important;
+    color: var(--ms-badge-success-fg) !important;
     border-color: var(--ms-badge-success-bd);
 }
 
+.badge.text-bg-warning,
 .badge-soft-warning {
-    background-color: var(--ms-badge-warning-bg);
-    color: var(--ms-badge-warning-fg);
+    background-color: var(--ms-badge-warning-bg) !important;
+    color: var(--ms-badge-warning-fg) !important;
     border-color: var(--ms-badge-warning-bd);
 }
 
+.badge.text-bg-danger,
 .badge-soft-danger {
-    background-color: var(--ms-badge-danger-bg);
-    color: var(--ms-badge-danger-fg);
+    background-color: var(--ms-badge-danger-bg) !important;
+    color: var(--ms-badge-danger-fg) !important;
     border-color: var(--ms-badge-danger-bd);
 }
 
+.badge.text-bg-info,
 .badge-soft-info {
-    background-color: var(--ms-badge-info-bg);
-    color: var(--ms-badge-info-fg);
+    background-color: var(--ms-badge-info-bg) !important;
+    color: var(--ms-badge-info-fg) !important;
     border-color: var(--ms-badge-info-bd);
 }
 
+.badge.text-bg-secondary,
+.badge.text-bg-light,
 .badge-soft-neutral {
-    background-color: var(--ms-badge-neutral-bg);
-    color: var(--ms-badge-neutral-fg);
+    background-color: var(--ms-badge-neutral-bg) !important;
+    color: var(--ms-badge-neutral-fg) !important;
     border-color: var(--ms-badge-neutral-bd);
 }
 
-a.badge-soft:hover {
+a.badge-soft:hover,
+a.badge:hover {
     filter: brightness(0.95);
 }
 
 /* --------------------------------------------------------------------------
-   Tables
+   Tables (shadcn/ui Data Table)
    -------------------------------------------------------------------------- */
 .table {
     --bs-table-bg: transparent;
-    --bs-table-color: var(--ms-text);
-    --bs-table-border-color: var(--ms-border);
+    --bs-table-color: var(--foreground);
+    --bs-table-border-color: var(--border);
     --bs-table-hover-bg: var(--ms-bg-hover);
+    font-size: 0.875rem;
     margin-bottom: 0;
 }
 
 .table > thead > tr > th {
-    background-color: var(--ms-bg-subtle);
-    color: var(--ms-text-muted);
+    background-color: var(--muted);
+    color: var(--muted-foreground);
     font-size: 0.75rem;
-    font-weight: 600;
+    font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.03em;
-    padding: 0.65rem 0.85rem;
-    border-bottom: 1px solid var(--ms-border);
+    padding: 0.65rem 0.875rem;
+    border-bottom: 1px solid var(--border);
     white-space: nowrap;
 }
 
@@ -660,9 +883,9 @@ a.badge-soft:hover {
 }
 
 .table > tbody > tr > td {
-    padding: 0.7rem 0.85rem;
+    padding: 0.85rem 1rem;
     vertical-align: middle;
-    border-color: var(--ms-border);
+    border-color: var(--border);
     transition: background-color 150ms ease;
 }
 
@@ -672,40 +895,85 @@ a.badge-soft:hover {
 }
 
 /* --------------------------------------------------------------------------
-   Forms & Validation
+   Forms & Modals (shadcn/ui Inputs & Dialogs)
    -------------------------------------------------------------------------- */
 .form-label {
     font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--ms-text);
+    font-weight: 500;
+    color: var(--foreground);
     margin-bottom: 0.375rem;
 }
 
 .form-control,
 .form-select {
-    background-color: var(--ms-bg-surface);
-    border-color: var(--ms-border-strong);
-    color: var(--ms-text);
-    border-radius: 0.375rem;
+    background-color: var(--background);
+    border: 1px solid var(--input);
+    color: var(--foreground);
+    border-radius: calc(var(--radius) - 2px);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    box-shadow: var(--ms-shadow-xs);
     transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.form-control-sm,
+.form-select-sm {
+    padding: 0.325rem 0.625rem;
+    font-size: 0.8125rem;
+}
+
+.form-control::placeholder {
+    color: var(--muted-foreground);
+    opacity: 0.8;
 }
 
 .form-control:focus,
 .form-select:focus {
-    background-color: var(--ms-bg-surface);
-    color: var(--ms-text);
-    border-color: var(--ms-brand);
-    box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, 0.25);
-}
-
-[data-bs-theme="dark"] .form-control:focus,
-[data-bs-theme="dark"] .form-select:focus {
-    box-shadow: 0 0 0 0.2rem rgba(20, 184, 166, 0.25);
+    background-color: var(--background);
+    color: var(--foreground);
+    border-color: var(--ring);
+    box-shadow: var(--ms-input-ring);
+    outline: none;
 }
 
 .form-text {
-    color: var(--ms-text-muted);
+    color: var(--muted-foreground);
     font-size: 0.8rem;
+}
+
+.modal-content {
+    background-color: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--ms-shadow-md);
+}
+
+.modal-header {
+    padding: 1.125rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.modal-title {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+
+.modal-body {
+    padding: 1.25rem;
+}
+
+.modal-footer {
+    padding: 0.875rem 1.25rem;
+    border-top: 1px solid var(--border);
+    background-color: var(--muted);
+    gap: 0.5rem;
+}
+
+.modal-backdrop.show {
+    backdrop-filter: blur(2px);
 }
 
 /* --------------------------------------------------------------------------
@@ -717,17 +985,93 @@ a.badge-soft:hover {
     font-size: 0.875rem;
 }
 
-.ms-empty-state {
-    padding: 2.5rem 1.5rem;
-    text-align: center;
-    color: var(--ms-text-muted);
+/* --------------------------------------------------------------------------
+   Circular Initials Avatars (.avatar-initials)
+   -------------------------------------------------------------------------- */
+.avatar-initials {
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    background-color: var(--ms-badge-primary-bg);
+    color: var(--ms-badge-primary-fg);
+    border: 1px solid var(--ms-badge-primary-bd);
+    user-select: none;
 }
 
+.avatar-initials-lg {
+    width: 40px;
+    height: 40px;
+    font-size: 0.875rem;
+}
+
+.avatar-initials-sm {
+    width: 28px;
+    height: 28px;
+    font-size: 0.7rem;
+}
+
+.avatar-initials-gold {
+    background-color: var(--ms-badge-warning-bg);
+    color: var(--ms-badge-warning-fg);
+    border-color: var(--ms-badge-warning-bd);
+}
+
+.avatar-initials-navy {
+    background-color: var(--ms-badge-info-bg);
+    color: var(--ms-badge-info-fg);
+    border-color: var(--ms-badge-info-bd);
+}
+
+/* --------------------------------------------------------------------------
+   Empathetic Empty States (.empty-state & .ms-empty-state)
+   -------------------------------------------------------------------------- */
+.empty-state,
+.ms-empty-state {
+    padding: 2.75rem 1.5rem;
+    text-align: center;
+    color: var(--ms-text-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.empty-state .empty-state-icon,
 .ms-empty-state i {
-    font-size: 1.75rem;
-    opacity: 0.65;
-    display: block;
-    margin-bottom: 0.5rem;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 9999px;
+    background-color: var(--muted);
+    border: 1px solid var(--border);
+    color: var(--ms-text-muted);
+    font-size: 1.35rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.85rem;
+}
+
+.empty-state-title {
+    font-size: 0.975rem;
+    font-weight: 600;
+    color: var(--foreground);
+    margin-bottom: 0.35rem;
+}
+
+.empty-state-copy {
+    font-size: 0.875rem;
+    color: var(--ms-text-muted);
+    max-width: 46ch;
+    line-height: 1.6;
+    margin-bottom: 1rem;
 }
 
 .ms-feedback-card {

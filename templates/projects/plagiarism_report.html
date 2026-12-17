@@ -102,9 +102,10 @@
 </div>
 {% empty %}
 <div class="card">
-    <div class="ms-empty-state">
-        <i class="bi bi-shield-check text-success"></i>
-        <div class="small">{% trans "No significant overlap found with archived graduation projects." %}</div>
+    <div class="empty-state">
+        <span class="empty-state-icon"><i class="bi bi-shield-check text-success"></i></span>
+        <div class="empty-state-title">{% trans "No significant overlap found" %}</div>
+        <p class="empty-state-copy mb-0">{% trans "This proposal passed similarity screening with no notable overlap against archived graduation projects." %}</p>
     </div>
 </div>
 {% endfor %}
