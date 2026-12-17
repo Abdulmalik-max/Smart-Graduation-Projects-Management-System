@@ -4,8 +4,8 @@ import joblib
 import numpy as np
 from django.conf import settings
 from django.db.models import Count, Q
+from rank_bm25 import BM25Okapi
 from sentence_transformers import SentenceTransformer
-from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 from accounts.models import User
@@ -22,8 +22,48 @@ os.makedirs(CACHE_DIR, exist_ok=True)
 EMBEDDING_CACHE_FILE = os.path.join(CACHE_DIR, "past_projects_embeddings.joblib")
 
 
+_ARABIC_DIACRITICS_RE = re.compile(r"[\u064B-\u065F\u0670\u0640]")
+_PUNCTUATION_RE = re.compile(r"[^\w\s]", re.UNICODE)
+
+
+def tokenize_bilingual(text: str) -> list[str]:
+    """
+    Tokenize Arabic and English text for BM25 lexical matching:
+    lowercases, strips Arabic diacritics/tatweel, normalizes Arabic variants
+    (أ/إ/آ -> ا, ى -> ي, ة -> ه), removes punctuation, and splits on whitespace.
+    """
+    if not text:
+        return []
+    cleaned = text.lower()
+    cleaned = _ARABIC_DIACRITICS_RE.sub("", cleaned)
+    cleaned = (
+        cleaned.replace("أ", "ا")
+        .replace("إ", "ا")
+        .replace("آ", "ا")
+        .replace("ى", "ي")
+        .replace("ة", "ه")
+    )
+    cleaned = _PUNCTUATION_RE.sub(" ", cleaned)
+    return [tok for tok in cleaned.split() if tok]
+
+
+def normalize_bm25_scores(scores) -> np.ndarray:
+    """Safely normalize raw BM25 scores into [0.0, 1.0]."""
+    arr = np.asarray(scores, dtype=float)
+    if arr.size == 0:
+        return arr
+    arr = np.clip(arr, 0.0, None)
+    max_score = float(np.max(arr))
+    if max_score <= 0.0:
+        return np.zeros_like(arr, dtype=float)
+    return arr / max_score
+
+
 class MashrooiAIEngine:
     _model = None
+
+    tokenize_bilingual = staticmethod(tokenize_bilingual)
+    normalize_bm25_scores = staticmethod(normalize_bm25_scores)
 
     @classmethod
     def get_model(cls) -> SentenceTransformer:
@@ -112,12 +152,17 @@ class MashrooiAIEngine:
         past_embeddings = model.encode(past_texts, normalize_embeddings=True)
         semantic_sims = cosine_similarity(target_embedding, past_embeddings)[0]
 
-        # 2. Lexical / Exact phrasing similarity using TF-IDF (word + character n-grams)
-        tfidf = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5))
-        tfidf_matrix = tfidf.fit_transform([target_text] + past_texts)
-        lexical_sims = cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:])[0]
+        # 2. Lexical / Exact phrasing similarity using BM25Okapi
+        tokenized_corpus = [tokenize_bilingual(text) or ["_empty_"] for text in past_texts]
+        tokenized_query = tokenize_bilingual(target_text)
+        if tokenized_query and tokenized_corpus:
+            bm25 = BM25Okapi(tokenized_corpus)
+            raw_bm25 = bm25.get_scores(tokenized_query)
+            lexical_sims = normalize_bm25_scores(raw_bm25)
+        else:
+            lexical_sims = np.zeros(len(past_texts), dtype=float)
 
-        # Hybrid score: 65% semantic similarity + 35% lexical overlap
+        # Hybrid score: 65% semantic similarity + 35% BM25 lexical overlap
         combined_scores = (0.65 * semantic_sims) + (0.35 * lexical_sims)
 
         # Sentence-level highlighting for top matching sources
@@ -246,12 +291,23 @@ class MashrooiAIEngine:
         sup_embeddings = model.encode(sup_profiles, normalize_embeddings=True)
         sem_scores = cosine_similarity(prop_emb, sup_embeddings)[0]
 
+        # Lexical similarity between proposal summary and supervisor profiles via BM25Okapi
+        tokenized_profiles = [tokenize_bilingual(p) or ["_empty_"] for p in sup_profiles]
+        tokenized_summary = tokenize_bilingual(proposal_summary)
+        if tokenized_summary and tokenized_profiles:
+            bm25_sup = BM25Okapi(tokenized_profiles)
+            bm25_sup_scores = normalize_bm25_scores(bm25_sup.get_scores(tokenized_summary))
+        else:
+            bm25_sup_scores = np.zeros(len(sup_profiles), dtype=float)
+
         # Clear outdated suggestions for this proposal
         SupervisorSuggestion.objects.filter(proposal=proposal).delete()
 
         suggestions = []
         for idx, sup in enumerate(valid_supervisors):
-            semantic_pct = max(0.0, float(sem_scores[idx]) * 100.0)
+            sem_unit = max(0.0, float(sem_scores[idx]))
+            bm25_unit = float(bm25_sup_scores[idx])
+            expertise_pct = round(((0.70 * sem_unit) + (0.30 * bm25_unit)) * 100.0, 1)
 
             # Workload availability score: more free capacity -> higher score
             max_load = max(sup.max_supervision_load, 1)
@@ -268,14 +324,14 @@ class MashrooiAIEngine:
 
             # Weighted composite score: 70% Expertise + 20% Workload + 10% Academic Degree
             final_score = round(
-                (0.70 * semantic_pct) + (0.20 * workload_pct) + (0.10 * degree_score),
+                (0.70 * expertise_pct) + (0.20 * workload_pct) + (0.10 * degree_score),
                 1,
             )
 
             suggestion = SupervisorSuggestion.objects.create(
                 proposal=proposal,
                 supervisor=sup,
-                semantic_score=round(semantic_pct, 1),
+                semantic_score=expertise_pct,
                 workload_score=workload_pct,
                 degree_bonus=degree_score,
                 final_match_score=final_score,
