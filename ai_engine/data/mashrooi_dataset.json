@@ -1,6 +1,6 @@
 {
   "dataset_name": "Mashrooi Bilingual Graduation Projects Benchmark Dataset",
-  "version": "1.0",
+  "version": "2.0",
   "languages": ["en", "ar"],
   "supervisors": [
     {
@@ -47,6 +47,69 @@
       "expertise": "Enterprise Information Systems, E-Learning Platforms, University Management Systems, Database Optimization",
       "max_supervision_load": 5,
       "active_load": 3
+    },
+    {
+      "email": "dr.yasser.cs@su.edu.ye",
+      "full_name": "Dr. Yasser Al-Ansi",
+      "department": "CS",
+      "academic_degree": "PHD",
+      "expertise": "Compilers, Distributed Systems, Consensus Algorithms, Graph Algorithms, High Performance Computing",
+      "max_supervision_load": 5,
+      "active_load": 2
+    },
+    {
+      "email": "dr.noura.ai@su.edu.ye",
+      "full_name": "Dr. Noura Al-Awadhi",
+      "department": "AI",
+      "academic_degree": "PHD",
+      "expertise": "Computer Vision, Object Detection, Autonomous Drones, Agricultural Imaging, Edge AI",
+      "max_supervision_load": 4,
+      "active_load": 1
+    },
+    {
+      "email": "eng.bilal.cys@su.edu.ye",
+      "full_name": "Eng. Bilal Al-Haddad",
+      "department": "CYS",
+      "academic_degree": "MASTER",
+      "expertise": "Web Application Security, Penetration Testing, OWASP, Digital Forensics, SIEM",
+      "max_supervision_load": 4,
+      "active_load": 2
+    },
+    {
+      "email": "dr.hana.ds@su.edu.ye",
+      "full_name": "Dr. Hana Al-Maqtari",
+      "department": "DS",
+      "academic_degree": "PHD",
+      "expertise": "Time Series Forecasting, Financial Fraud Detection, Big Data Pipelines, Apache Spark, Recommender Systems",
+      "max_supervision_load": 5,
+      "active_load": 1
+    },
+    {
+      "email": "eng.omar.it@su.edu.ye",
+      "full_name": "Eng. Omar Al-Jubari",
+      "department": "IT",
+      "academic_degree": "MASTER",
+      "expertise": "Mobile Application Development, Flutter, Progressive Web Apps, RESTful APIs, UI/UX Accessibility",
+      "max_supervision_load": 4,
+      "active_load": 0
+    },
+    {
+      "email": "dr.samira.is@su.edu.ye",
+      "full_name": "Dr. Samira Al-Kibsi",
+      "department": "IS",
+      "academic_degree": "PHD",
+      "expertise": "Business Intelligence, ERP Integration, Supply Chain Analytics, Knowledge Management Systems",
+      "max_supervision_load": 5,
+      "active_load": 2
+    },
+    {
+      "email": "dr.mazen.cs@su.edu.ye",
+      "full_name": "Dr. Mazen Al-Sakkaf",
+      "department": "CS",
+      "academic_degree": "PHD",
+      "expertise": "Blockchain, Smart Contracts, Privacy-Preserving Computation, Applied Cryptography, Zero-Knowledge Proofs",
+      "max_supervision_load": 4,
+      "active_load": 1
     }
   ],
   "historical_proposals": [
@@ -91,6 +154,104 @@
       "title": "Adaptive E-Learning Platform with Personalized Student Progress Analytics",
       "domain": "Information Systems",
       "abstract": "An interactive learning management system that tracks student quiz performance, identifies knowledge gaps using collaborative filtering, and recommends targeted study materials."
+    },
+    {
+      "id": "hist-07",
+      "team_name": "Team AgroEye",
+      "title": "Plant Disease Detection in Yemeni Coffee Crops Using Edge Computer Vision",
+      "domain": "Computer Vision",
+      "abstract": "A mobile-first object detection and image classification system trained to identify coffee leaf rust and pests offline on low-cost Android devices for rural farmers."
+    },
+    {
+      "id": "hist-08",
+      "team_name": "Team Verichain",
+      "title": "Tamper-Proof Academic Credential Verification Using Blockchain",
+      "domain": "Applied Cryptography & Blockchain",
+      "abstract": "A decentralized university transcript and degree verification platform utilizing smart contracts and cryptographic hashing to eliminate forged academic certificates."
+    },
+    {
+      "id": "hist-09",
+      "team_name": "Team FinGuard",
+      "title": "Real-Time Mobile Banking Fraud Detection Using Gradient Boosted Trees",
+      "domain": "Data Science",
+      "abstract": "An anomaly scoring pipeline built with Apache Spark and XGBoost to flag suspicious mobile wallet transactions and velocity attacks with low false-positive rates."
+    },
+    {
+      "id": "hist-10",
+      "team_name": "Team RedHawk",
+      "title": "Automated Web Vulnerability Scanner for University Portals",
+      "domain": "Cybersecurity",
+      "abstract": "An OWASP-aligned security auditing tool that crawls Django and Laravel web applications to detect SQL injection, XSS, and misconfigured authentication headers."
+    },
+    {
+      "id": "hist-11",
+      "team_name": "Team Shifa",
+      "title": "نظام ذكي لفرز الحالات الطبية الطارئة والتنبؤ بإشغال الأسرة في المستشفيات",
+      "domain": "تحليلات الرعاية الصحية",
+      "abstract": "منصة تحليلية تعتمد على السلاسل الزمنية وتعلم الآلة لتقدير أولوية الحالات في أقسام الطوارئ والتنبؤ بنسبة إشغال غرف العناية المركزة خلال المواسم الوبائية."
+    },
+    {
+      "id": "hist-12",
+      "team_name": "Team SanaaGrid",
+      "title": "Solar Microgrid Load Forecasting and Battery Optimization",
+      "domain": "Data Science & IoT",
+      "abstract": "A time-series forecasting engine using LSTM networks to predict solar generation and household demand in urban microgrids, optimizing battery charge-discharge schedules."
+    },
+    {
+      "id": "hist-13",
+      "team_name": "Team Fasih",
+      "title": "أداة تدقيق نحوي وإملائي آلي للأبحاث الأكاديمية العربية باستخدام النماذج اللغوية",
+      "domain": "معالجة اللغات الطبيعية",
+      "abstract": "نظام معالجة لغوية يكتشف الأخطاء الإملائية والنحوية الشائعة في رسائل الماجستير ومشاريع التخرج المكتوبة باللغة العربية ويقترح تصحيحات سياقية دقيقة."
+    },
+    {
+      "id": "hist-14",
+      "team_name": "Team AccessBridge",
+      "title": "Arabic Sign Language Recognition to Text and Speech Mobile App",
+      "domain": "Computer Vision & Accessibility",
+      "abstract": "A real-time hand gesture recognition application using MediaPipe and temporal convolutional networks to translate Arabic Sign Language into spoken and written Arabic."
+    },
+    {
+      "id": "hist-15",
+      "team_name": "Team LogiFlow",
+      "title": "نظام تخطيط موارد المؤسسات وإدارة سلاسل الإمداد للشركات الصغيرة",
+      "domain": "نظم المعلومات الإدارية",
+      "abstract": "تطبيق سحابي متكامل لإدارة المخزون والمشتريات والفواتير وتحليل أداء الموردين مع لوحات مؤشرات تفاعلية لدعم اتخاذ القرار في المؤسسات المحلية."
+    },
+    {
+      "id": "hist-16",
+      "team_name": "Team NetPulse",
+      "title": "Software-Defined Networking Traffic Optimizer for Campus Labs",
+      "domain": "Computer Networks",
+      "abstract": "An SDN controller module using OpenFlow to dynamically prioritize academic video conferencing and exam traffic while throttling non-essential bandwidth."
+    },
+    {
+      "id": "hist-17",
+      "team_name": "Team RayCast",
+      "title": "Pneumonia and Tuberculosis Detection from Chest X-Rays with Explainable AI",
+      "domain": "Healthcare AI",
+      "abstract": "A deep learning diagnostic assistant that classifies chest radiographs and renders Grad-CAM heatmaps to highlight suspicious lung regions for radiologists."
+    },
+    {
+      "id": "hist-18",
+      "team_name": "Team ExamSafe",
+      "title": "Privacy-Preserving Online Examination Proctoring System",
+      "domain": "Information Security & EdTech",
+      "abstract": "A browser-based assessment platform combining randomized question banks, encrypted session logs, and lightweight gaze-deviation alerts without storing raw student video."
+    },
+    {
+      "id": "hist-19",
+      "team_name": "Team GeoWater",
+      "title": "مراقبة جودة المياه الجوفية واكتشاف التسربات باستخدام حساسات إنترنت الأشياء",
+      "domain": "إنترنت الأشياء والمدن الذكية",
+      "abstract": "شبكة استشعار لاسلكية منخفضة الطاقة لقياس نسبة الملوحة والعكارة وضغط الأنابيب في شبكات المياه وإرسال تنبيهات فورية عند رصد تسرب أو تلوث."
+    },
+    {
+      "id": "hist-20",
+      "team_name": "Team QueryCraft",
+      "title": "Automated SQL Query Performance Tuner for PostgreSQL Workloads",
+      "domain": "Database Systems",
+      "abstract": "An indexing and execution-plan advisor that parses slow PostgreSQL query logs, simulates candidate B-tree and GIN indexes, and recommends optimal schema changes."
     }
   ],
   "evaluation_queries": [
@@ -104,12 +265,66 @@
       "expect_flagged": true
     },
     {
-      "id": "eval-novel-ar",
+      "id": "eval-dup-ar",
+      "title": "منصة ذكية لإدارة مشاريع التخرج وكشف الانتحال العلمي بالعربية",
+      "domain": "الذكاء الاصطناعي ونظم المعلومات",
+      "abstract": "تطوير منصة جامعية لإدارة مشاريع التخرج وتوزيع المشرفين تلقائياً مع محرك لاكتشاف التشابه الدلالي واللفظي في مقترحات الطلبة باللغتين العربية والإنجليزية.",
+      "expected_top_historical": "hist-05",
+      "expected_top_supervisor_dept": "AI",
+      "expect_flagged": true
+    },
+    {
+      "id": "eval-novel-ar-cys",
       "title": "كشف الهجمات السيبرانية في شبكات إنترنت الأشياء باستخدام التعلم الآلي",
       "domain": "الأمن السيبراني",
       "abstract": "تطوير نظام ذكي لرصد التسلل واكتشاف الأنماط الشاذة في حركة بيانات أجهزة إنترنت الأشياء داخل الشبكات الجامعية لحمايتها من هجمات حجب الخدمة والبرمجيات الخبيثة.",
       "expected_top_historical": "hist-02",
       "expected_top_supervisor_dept": "CYS",
+      "expect_flagged": false
+    },
+    {
+      "id": "eval-partial-healthcare",
+      "title": "Deep Learning Assistant for Tuberculosis Screening in Rural Clinics",
+      "domain": "Healthcare AI",
+      "abstract": "A lightweight chest X-ray screening tool with Grad-CAM visual explanations designed for rural clinics with intermittent internet connectivity.",
+      "expected_top_historical": "hist-17",
+      "expected_top_supervisor_dept": "DS",
+      "expect_flagged": false
+    },
+    {
+      "id": "eval-novel-cloud",
+      "title": "Zero-Downtime Kubernetes Deployment Pipeline for Academic Portals",
+      "domain": "Cloud Computing",
+      "abstract": "An automated GitOps workflow using Helm charts, Prometheus monitoring, and canary rollouts to deploy multi-tenant university web services reliably.",
+      "expected_top_historical": "hist-04",
+      "expected_top_supervisor_dept": "IT",
+      "expect_flagged": false
+    },
+    {
+      "id": "eval-novel-blockchain",
+      "title": "Zero-Knowledge Proof Voting System for Student Union Elections",
+      "domain": "Applied Cryptography",
+      "abstract": "A verifiable electronic voting protocol built on smart contracts and zero-knowledge proofs to guarantee ballot secrecy and public auditability.",
+      "expected_top_historical": "hist-08",
+      "expected_top_supervisor_dept": "CS",
+      "expect_flagged": false
+    },
+    {
+      "id": "eval-novel-fintech",
+      "title": "Anomaly Detection Engine for Instant Payment Transfers",
+      "domain": "Data Science",
+      "abstract": "A streaming machine learning service that scores real-time payment events for account takeover and money-mule patterns using Spark Structured Streaming.",
+      "expected_top_historical": "hist-09",
+      "expected_top_supervisor_dept": "DS",
+      "expect_flagged": false
+    },
+    {
+      "id": "eval-novel-is-ar",
+      "title": "بوابة ذكية لإدارة المختبرات الجامعية وجدولة الأجهزة",
+      "domain": "نظم المعلومات",
+      "abstract": "نظام ويب لإدارة حجز المعامل الجامعية وتتبع صيانة الأجهزة وتقارير الاستخدام الفصلي مع تكامل مع بوابة شؤون الطلبة.",
+      "expected_top_historical": "hist-06",
+      "expected_top_supervisor_dept": "IS",
       "expect_flagged": false
     }
   ]
