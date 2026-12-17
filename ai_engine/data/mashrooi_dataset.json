@@ -1,0 +1,116 @@
+{
+  "dataset_name": "Mashrooi Bilingual Graduation Projects Benchmark Dataset",
+  "version": "1.0",
+  "languages": ["en", "ar"],
+  "supervisors": [
+    {
+      "email": "dr.ahmed.ai@su.edu.ye",
+      "full_name": "Dr. Ahmed Al-Mansoor",
+      "department": "AI",
+      "academic_degree": "PHD",
+      "expertise": "Natural Language Processing, Arabic Text Mining, Large Language Models, Plagiarism Detection, Deep Learning",
+      "max_supervision_load": 5,
+      "active_load": 1
+    },
+    {
+      "email": "dr.fatima.cys@su.edu.ye",
+      "full_name": "Dr. Fatima Al-Harazi",
+      "department": "CYS",
+      "academic_degree": "PHD",
+      "expertise": "Network Security, Intrusion Detection Systems, IoT Cryptography, Malware Analysis, Zero Trust Architecture",
+      "max_supervision_load": 5,
+      "active_load": 2
+    },
+    {
+      "email": "eng.tareq.it@su.edu.ye",
+      "full_name": "Eng. Tareq Al-Qadasi",
+      "department": "IT",
+      "academic_degree": "MASTER",
+      "expertise": "Cloud Computing, Microservices, Kubernetes, DevOps Pipelines, Distributed Web Applications",
+      "max_supervision_load": 4,
+      "active_load": 1
+    },
+    {
+      "email": "dr.salma.ds@su.edu.ye",
+      "full_name": "Dr. Salma Al-Sabri",
+      "department": "DS",
+      "academic_degree": "PHD",
+      "expertise": "Medical Imaging, Healthcare Analytics, Predictive Modeling, Computer Vision, Electronic Health Records",
+      "max_supervision_load": 5,
+      "active_load": 0
+    },
+    {
+      "email": "dr.khaled.is@su.edu.ye",
+      "full_name": "Dr. Khaled Al-Sharafi",
+      "department": "IS",
+      "academic_degree": "PHD",
+      "expertise": "Enterprise Information Systems, E-Learning Platforms, University Management Systems, Database Optimization",
+      "max_supervision_load": 5,
+      "active_load": 3
+    }
+  ],
+  "historical_proposals": [
+    {
+      "id": "hist-01",
+      "team_name": "Team Alpha",
+      "title": "Intelligent Arabic Plagiarism Detection Using Multilingual Transformers",
+      "domain": "Natural Language Processing",
+      "abstract": "This project develops a bilingual plagiarism detection system for university graduation proposals using Sentence-BERT embeddings and lexical matching to identify semantic paraphrasing and verbatim overlap across Arabic and English documents."
+    },
+    {
+      "id": "hist-02",
+      "team_name": "Team Shield",
+      "title": "Real-Time IoT Intrusion Detection System for Smart Campus Networks",
+      "domain": "Cybersecurity",
+      "abstract": "A lightweight anomaly-based intrusion detection system deployed on edge gateways to monitor MQTT and HTTP traffic, detect botnet lateral movement, and alert university network administrators in real time."
+    },
+    {
+      "id": "hist-03",
+      "team_name": "Team MedVision",
+      "title": "Automated Diabetic Retinopathy Screening from Fundus Images",
+      "domain": "Healthcare AI",
+      "abstract": "A deep convolutional neural network pipeline for early detection and severity grading of diabetic retinopathy in retinal fundus photographs, integrated into a clinical decision support web portal."
+    },
+    {
+      "id": "hist-04",
+      "team_name": "Team CloudOps",
+      "title": "Automated CI/CD Deployment Platform for University Microservices",
+      "domain": "Cloud Computing",
+      "abstract": "Design and implementation of a containerized microservices orchestration platform using Docker and Kubernetes with automated rollback, telemetry dashboards, and blue-green deployment workflows."
+    },
+    {
+      "id": "hist-05",
+      "team_name": "Team Bayan",
+      "title": "نظام ذكي لإدارة مشاريع التخرج واكتشاف التشابه النصي باللغة العربية",
+      "domain": "نظم المعلومات والذكاء الاصطناعي",
+      "abstract": "يهدف المشروع إلى بناء منصة جامعية متكاملة لإدارة مشاريع التخرج وتوزيع المشرفين آلياً، مع محرك ذكي لاكتشاف التشابه الدلالي واللفظي في مقترحات الطلبة باللغتين العربية والإنجليزية."
+    },
+    {
+      "id": "hist-06",
+      "team_name": "Team EduPulse",
+      "title": "Adaptive E-Learning Platform with Personalized Student Progress Analytics",
+      "domain": "Information Systems",
+      "abstract": "An interactive learning management system that tracks student quiz performance, identifies knowledge gaps using collaborative filtering, and recommends targeted study materials."
+    }
+  ],
+  "evaluation_queries": [
+    {
+      "id": "eval-dup-en",
+      "title": "Smart Bilingual Plagiarism Checker Using Multilingual Transformers",
+      "domain": "Natural Language Processing",
+      "abstract": "This project builds a bilingual plagiarism detection tool for university graduation proposals using Sentence-BERT embeddings and lexical matching to detect semantic paraphrasing and verbatim overlap across Arabic and English submissions.",
+      "expected_top_historical": "hist-01",
+      "expected_top_supervisor_dept": "AI",
+      "expect_flagged": true
+    },
+    {
+      "id": "eval-novel-ar",
+      "title": "كشف الهجمات السيبرانية في شبكات إنترنت الأشياء باستخدام التعلم الآلي",
+      "domain": "الأمن السيبراني",
+      "abstract": "تطوير نظام ذكي لرصد التسلل واكتشاف الأنماط الشاذة في حركة بيانات أجهزة إنترنت الأشياء داخل الشبكات الجامعية لحمايتها من هجمات حجب الخدمة والبرمجيات الخبيثة.",
+      "expected_top_historical": "hist-02",
+      "expected_top_supervisor_dept": "CYS",
+      "expect_flagged": false
+    }
+  ]
+}

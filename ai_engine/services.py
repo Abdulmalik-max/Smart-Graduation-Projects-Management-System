@@ -4,7 +4,8 @@ import joblib
 import numpy as np
 from django.conf import settings
 from django.db.models import Count, Q
-from sentence_transformers import SentenceTransformer
+import torch
+from sentence_transformers import CrossEncoder, SentenceTransformer
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
@@ -22,8 +23,18 @@ os.makedirs(CACHE_DIR, exist_ok=True)
 EMBEDDING_CACHE_FILE = os.path.join(CACHE_DIR, "past_projects_embeddings.joblib")
 
 
+def sigmoid(logits) -> np.ndarray:
+    """Convert raw CrossEncoder logits into [0.0, 1.0] probabilities."""
+    arr = np.asarray(logits, dtype=float)
+    clipped = np.clip(arr, -60.0, 60.0)
+    return 1.0 / (1.0 + np.exp(-clipped))
+
+
 class MashrooiAIEngine:
     _model = None
+    _reranker = None
+
+    sigmoid = staticmethod(sigmoid)
 
     @classmethod
     def get_model(cls) -> SentenceTransformer:
@@ -34,6 +45,20 @@ class MashrooiAIEngine:
             # Supports 50+ languages including Arabic and English
             cls._model = SentenceTransformer("sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
         return cls._model
+
+    @classmethod
+    def get_reranker(cls) -> CrossEncoder:
+        """
+            - Lazy singleton loader for BAAI/bge-reranker-v2-m3 CrossEncoder.
+        """
+        if cls._reranker is None:
+            device = "cuda" if torch.cuda.is_available() else "cpu"
+            cls._reranker = CrossEncoder(
+                "BAAI/bge-reranker-v2-m3",
+                max_length=512,
+                device=device,
+            )
+        return cls._reranker
 
     @staticmethod
     def split_sentences(text: str) -> list[str]:
@@ -117,8 +142,23 @@ class MashrooiAIEngine:
         tfidf_matrix = tfidf.fit_transform([target_text] + past_texts)
         lexical_sims = cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:])[0]
 
-        # Hybrid score: 65% semantic similarity + 35% lexical overlap
-        combined_scores = (0.65 * semantic_sims) + (0.35 * lexical_sims)
+        # Hybrid retrieval score: 65% semantic similarity + 35% lexical overlap
+        retrieval_scores = (0.65 * semantic_sims) + (0.35 * lexical_sims)
+
+        # Stage 2: Cross-Encoder reranking over top K = 10 retrieved candidates
+        candidate_k = min(10, len(past_texts))
+        candidate_indices = np.argsort(retrieval_scores)[::-1][:candidate_k]
+
+        reranker = cls.get_reranker()
+        pairs = [
+            (target_text[:1500], past_texts[idx][:1500])
+            for idx in candidate_indices
+        ]
+        raw_logits = reranker.predict(pairs)
+        rerank_probs = sigmoid(raw_logits)
+
+        # Rank candidates by reranker score and keep top 5
+        reranked_order = np.argsort(rerank_probs)[::-1][:5]
 
         # Sentence-level highlighting for top matching sources
         target_sentences = cls.split_sentences(target_text)
@@ -129,10 +169,9 @@ class MashrooiAIEngine:
         )
 
         matched_sources = []
-        top_indices = np.argsort(combined_scores)[::-1][:5]
-
-        for idx in top_indices:
-            score_pct = round(float(combined_scores[idx]) * 100, 1)
+        for pos in reranked_order:
+            idx = int(candidate_indices[pos])
+            score_pct = round(float(rerank_probs[pos]) * 100.0, 1)
             if score_pct < 15.0:
                 continue
 
@@ -201,9 +240,7 @@ class MashrooiAIEngine:
             2. Current active supervision workload vs max_supervision_load (20%)
             3. Academic degree bonus for PhD / Master's specialization (10%)
         """
-        model = cls.get_model()
         proposal_summary = f"{proposal.title}. {proposal.domain}. {proposal.abstract}"
-        prop_emb = model.encode([proposal_summary], normalize_embeddings=True)
 
         # Annotate active supervisors with their current active project count
         supervisors = (
@@ -243,15 +280,17 @@ class MashrooiAIEngine:
         if not valid_supervisors:
             return []
 
-        sup_embeddings = model.encode(sup_profiles, normalize_embeddings=True)
-        sem_scores = cosine_similarity(prop_emb, sup_embeddings)[0]
+        reranker = cls.get_reranker()
+        sup_pairs = [(proposal_summary, profile_text) for profile_text in sup_profiles]
+        raw_sup_logits = reranker.predict(sup_pairs)
+        rerank_sup_probs = sigmoid(raw_sup_logits)
 
         # Clear outdated suggestions for this proposal
         SupervisorSuggestion.objects.filter(proposal=proposal).delete()
 
         suggestions = []
         for idx, sup in enumerate(valid_supervisors):
-            semantic_pct = max(0.0, float(sem_scores[idx]) * 100.0)
+            semantic_pct = round(float(rerank_sup_probs[idx]) * 100.0, 1)
 
             # Workload availability score: more free capacity -> higher score
             max_load = max(sup.max_supervision_load, 1)
