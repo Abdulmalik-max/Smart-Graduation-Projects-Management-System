@@ -64,4 +64,21 @@ urlpatterns = [
     # Project Archiving & Coordinator Analytics Dashboard
     path("<uuid:project_id>/archive/", views.archive_project_view, name="archive_project"),
     path("coordinator/analytics/", views.coordinator_analytics_view, name="coordinator_analytics"),
+    path("coordinator/analytics/export/archive/", views.export_archive_csv_view, name="export_archive_csv"),
+    path("coordinator/analytics/export/workload/", views.export_workload_csv_view, name="export_workload_csv"),
+    path("coordinator/analytics/export/defenses/", views.export_defense_schedule_csv_view, name="export_defense_schedule_csv"),
+    path("coordinator/settings/", views.coordinator_settings_view, name="coordinator_settings"),
+
+    # Notifications
+    path(
+        "notifications/<uuid:notification_id>/read/",
+        views.mark_notification_read_view,
+        name="mark_notification_read",
+    ),
+    path(
+        "notifications/read-all/",
+        views.mark_all_notifications_read_view,
+        name="mark_all_notifications_read",
+    ),
+    path("jobs/<uuid:job_id>/status/", views.job_status_view, name="job_status"),
 ]

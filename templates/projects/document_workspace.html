@@ -31,6 +31,8 @@
 <div class="row g-4">
     <!-- Left Column: Documents, Version History & Threaded Feedback -->
     <div class="col-lg-8">
+        {% trans "Automated template quality evaluation is running in the background..." as quality_job_label %}
+        {% include "includes/job_polling_banner.html" with active_job=active_quality_job job_label=quality_job_label %}
         {% for doc in documents %}
         <div class="card mb-4">
             <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">

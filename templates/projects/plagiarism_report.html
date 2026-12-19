@@ -30,6 +30,9 @@
 </div>
 
 <!-- Overall Score Summary Card -->
+{% trans "AI similarity analysis is running in the background..." as plag_job_label %}
+{% include "includes/job_polling_banner.html" with active_job=active_job job_label=plag_job_label %}
+
 <div class="card p-4 mb-4 {% if report.is_flagged %}ms-card-accent-danger{% else %}ms-card-accent-success{% endif %}">
     <div class="row align-items-center g-3">
         <div class="col-md-8">

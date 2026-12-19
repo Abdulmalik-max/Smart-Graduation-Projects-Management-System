@@ -1,3 +1,4 @@
+import hashlib
 import os
 import re
 import joblib
@@ -85,6 +86,27 @@ class MashrooiAIEngine:
         raw_parts = re.split(r"(?<=[.!؟\n])\s+", text)
         return [s.strip() for s in raw_parts if len(s.strip()) >= 25]
 
+    @staticmethod
+    def _corpus_hash(text: str) -> str:
+        return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+    @staticmethod
+    def _load_embedding_cache() -> dict:
+        if not os.path.exists(EMBEDDING_CACHE_FILE):
+            return {}
+        try:
+            data = joblib.load(EMBEDDING_CACHE_FILE)
+            return data if isinstance(data, dict) else {}
+        except Exception:
+            return {}
+
+    @staticmethod
+    def _save_embedding_cache(cache: dict) -> None:
+        cache_dir = os.path.dirname(EMBEDDING_CACHE_FILE)
+        if cache_dir:
+            os.makedirs(cache_dir, exist_ok=True)
+        joblib.dump(cache, EMBEDDING_CACHE_FILE)
+
     @classmethod
     def build_proposal_corpus(cls, proposal: Proposal) -> str:
         """
@@ -141,15 +163,44 @@ class MashrooiAIEngine:
             )
             return report
 
+        cache = cls._load_embedding_cache()
         past_records = []
         past_texts = []
-        for past in past_proposals:
+        cached_vectors = []
+        uncached_items = []
+
+        for idx, past in enumerate(past_proposals):
             corpus = cls.build_proposal_corpus(past)
             past_records.append(past)
             past_texts.append(corpus)
 
-        # 1. Semantic similarity using Sentence-Transformers
-        past_embeddings = model.encode(past_texts, normalize_embeddings=True)
+            prop_key = str(past.proposal_id)
+            corpus_hash = cls._corpus_hash(corpus)
+            entry = cache.get(prop_key)
+            if (
+                isinstance(entry, dict)
+                and entry.get("hash") == corpus_hash
+                and entry.get("embedding") is not None
+            ):
+                cached_vectors.append(np.asarray(entry["embedding"], dtype=float))
+            else:
+                cached_vectors.append(None)
+                uncached_items.append((idx, prop_key, corpus_hash, corpus))
+
+        # 1. Semantic similarity using Sentence-Transformers (with disk embedding cache)
+        if uncached_items:
+            new_embeddings = model.encode(
+                [item[3] for item in uncached_items], normalize_embeddings=True
+            )
+            for (idx, prop_key, corpus_hash, _), vec in zip(
+                uncached_items, new_embeddings
+            ):
+                vec_arr = np.asarray(vec, dtype=float)
+                cached_vectors[idx] = vec_arr
+                cache[prop_key] = {"hash": corpus_hash, "embedding": vec_arr}
+            cls._save_embedding_cache(cache)
+
+        past_embeddings = np.vstack(cached_vectors)
         semantic_sims = cosine_similarity(target_embedding, past_embeddings)[0]
 
         # 2. Lexical / Exact phrasing similarity using BM25Okapi

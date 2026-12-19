@@ -1,6 +1,8 @@
 import importlib
 from pathlib import Path
 from django.conf import settings
+from io import StringIO
+from django.core.management import call_command
 from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
@@ -9,7 +11,7 @@ from django.urls import clear_url_caches, reverse
 from django.utils import timezone
 
 from accounts.models import Department, User
-from projects.models import Defense, DefenseCommittee, Project, Proposal, SubmissionWindow, Team
+from projects.models import BackgroundJob, Defense, DefenseCommittee, Notification, Project, Proposal, SubmissionWindow, Team
 
 
 class MediaServingTests(TestCase):
@@ -258,7 +260,7 @@ class LocalizationAndLayoutTests(TestCase):
         html = resp.content.decode()
         self.assertIn('lang="en"', html)
         self.assertIn('dir="ltr"', html)
-        self.assertIn("bootstrap.min.css", html)
+        self.assertIn("vendor/webpixels/all.css", html)
         self.assertNotIn("bootstrap.rtl.min.css", html)
         self.assertIn("logo-light.png", html)
         self.assertIn("logo-dark.png", html)
@@ -423,3 +425,278 @@ class LandingPageTests(TestCase):
         self.assertNotIn("heroTubesCanvas", login_html)
         self.assertNotIn("tubes-bg.js", login_html)
         self.assertNotIn("headline-typing.js", login_html)
+
+
+class SeedBenchmarkDatasetTests(TestCase):
+    def test_seed_benchmark_dataset_is_idempotent_and_supports_reset(self):
+        out = StringIO()
+        call_command("seed_benchmark_dataset", stdout=out)
+
+        first_counts = (
+            Department.objects.count(),
+            User.objects.count(),
+            Team.objects.count(),
+            Proposal.objects.count(),
+            Project.objects.count(),
+        )
+        self.assertEqual(User.objects.filter(role=User.Role.SUPERVISOR).count(), 12)
+        self.assertEqual(Proposal.objects.filter(status=Proposal.Status.APPROVED).count(), first_counts[3])
+        self.assertEqual(Project.objects.filter(status=Project.Status.IN_PROGRESS).count(), 16)
+
+        # Running a second time must not create any duplicates
+        call_command("seed_benchmark_dataset", stdout=out)
+        second_counts = (
+            Department.objects.count(),
+            User.objects.count(),
+            Team.objects.count(),
+            Proposal.objects.count(),
+            Project.objects.count(),
+        )
+        self.assertEqual(second_counts, first_counts)
+
+        # Running with --reset cleanly removes and re-seeds the exact same counts
+        call_command("seed_benchmark_dataset", reset=True, stdout=out)
+        reset_counts = (
+            Department.objects.count(),
+            User.objects.count(),
+            Team.objects.count(),
+            Proposal.objects.count(),
+            Project.objects.count(),
+        )
+        self.assertEqual(reset_counts, first_counts)
+
+
+class NavbarNotificationTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            email="notif_user@su.edu.ye",
+            full_name="Notif User",
+            password="Passw0rd!",
+            role=User.Role.STUDENT,
+            status=User.Status.ACTIVE,
+        )
+        self.other = User.objects.create_user(
+            email="notif_other@su.edu.ye",
+            full_name="Other User",
+            password="Passw0rd!",
+            role=User.Role.STUDENT,
+            status=User.Status.ACTIVE,
+        )
+
+    def test_navbar_shows_unread_count_and_mark_read_endpoints(self):
+        notifs = [
+            Notification.objects.create(
+                user=self.user, title=f"Title {i}", message=f"Body {i}"
+            )
+            for i in range(10)
+        ]
+        self.client.force_login(self.user)
+        resp = self.client.get(reverse("landing"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.context["nav_unread_notifications_count"], 10)
+        self.assertEqual(len(resp.context["nav_notifications"]), 8)
+
+        # Cannot mark another user's notification
+        other_notif = Notification.objects.create(
+            user=self.other, title="Secret", message="Other"
+        )
+        forbidden_resp = self.client.post(
+            reverse("projects:mark_notification_read", args=[other_notif.notification_id])
+        )
+        self.assertEqual(forbidden_resp.status_code, 404)
+
+        # Mark one as read
+        self.client.post(
+            reverse("projects:mark_notification_read", args=[notifs[0].notification_id]),
+            {"next": reverse("landing")},
+        )
+        notifs[0].refresh_from_db()
+        self.assertTrue(notifs[0].is_read)
+
+        # Mark all as read
+        self.client.post(
+            reverse("projects:mark_all_notifications_read"),
+            {"next": reverse("landing")},
+        )
+        self.assertEqual(
+            Notification.objects.filter(user=self.user, is_read=False).count(), 0
+        )
+
+
+class CoordinatorSettingsTests(TestCase):
+    def setUp(self):
+        self.student = User.objects.create_user(
+            email="set_stu@su.edu.ye",
+            full_name="Student",
+            password="Passw0rd!",
+            role=User.Role.STUDENT,
+            status=User.Status.ACTIVE,
+        )
+        self.coord = User.objects.create_user(
+            email="set_coord@su.edu.ye",
+            full_name="Coordinator",
+            password="Passw0rd!",
+            role=User.Role.COORDINATOR,
+            status=User.Status.ACTIVE,
+        )
+
+    def test_rbac_and_validation_on_coordinator_settings(self):
+        url = reverse("projects:coordinator_settings")
+        self.client.force_login(self.student)
+        self.assertNotEqual(self.client.get(url).status_code, 200)
+
+        self.client.force_login(self.coord)
+        self.assertEqual(self.client.get(url).status_code, 200)
+
+        # Invalid max < min and threshold > 100
+        bad_resp = self.client.post(
+            url,
+            {
+                "academic_year": "2026-2027",
+                "proposal_deadline": "2027-01-15T23:59",
+                "min_team_members": 4,
+                "max_team_members": 2,
+                "plagiarism_flag_threshold": 120.0,
+                "is_active": "on",
+            },
+        )
+        self.assertEqual(bad_resp.status_code, 200)
+        self.assertEqual(SubmissionWindow.objects.count(), 0)
+
+        # Valid submission
+        good_resp = self.client.post(
+            url,
+            {
+                "academic_year": "2026-2027",
+                "proposal_deadline": "2027-01-15T23:59",
+                "min_team_members": 2,
+                "max_team_members": 5,
+                "plagiarism_flag_threshold": 42.5,
+                "is_active": "on",
+            },
+        )
+        self.assertRedirects(good_resp, url)
+        self.assertEqual(SubmissionWindow.get_active_flag_threshold(), 42.5)
+
+
+class AnalyticsPaginationAndCsvTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            email="csv_admin@su.edu.ye",
+            full_name="CSV Admin",
+            password="Passw0rd!",
+            role=User.Role.ADMIN,
+            status=User.Status.ACTIVE,
+        )
+        self.student = User.objects.create_user(
+            email="csv_stu@su.edu.ye",
+            full_name="CSV Student",
+            password="Passw0rd!",
+            role=User.Role.STUDENT,
+            status=User.Status.ACTIVE,
+        )
+
+    def test_analytics_charts_and_csv_exports(self):
+        self.client.force_login(self.student)
+        self.assertNotEqual(
+            self.client.get(reverse("projects:export_archive_csv")).status_code, 200
+        )
+
+        self.client.force_login(self.admin)
+        analytics_resp = self.client.get(reverse("projects:coordinator_analytics"))
+        self.assertEqual(analytics_resp.status_code, 200)
+        self.assertContains(analytics_resp, "proposalChartData")
+        self.assertContains(analytics_resp, "deptChartData")
+
+        for name in ("export_archive_csv", "export_workload_csv", "export_defense_schedule_csv"):
+            resp = self.client.get(reverse(f"projects:{name}"))
+            self.assertEqual(resp.status_code, 200)
+            self.assertIn("text/csv", resp["Content-Type"])
+
+    def test_proposal_and_user_list_pagination_and_csv(self):
+        for i in range(28):
+            leader = User.objects.create_user(
+                email=f"pg_stu_{i}@su.edu.ye",
+                full_name=f"Page Student {i}",
+                role=User.Role.STUDENT,
+                status=User.Status.ACTIVE,
+            )
+            team = Team.objects.create(name=f"Page Team {i}", leader=leader)
+            Proposal.objects.create(
+                team=team,
+                title=f"Page Proposal {i}",
+                abstract="Abstract",
+                domain="CS",
+                status=Proposal.Status.PENDING_REVIEW,
+            )
+
+        self.client.force_login(self.admin)
+        p1 = self.client.get(
+            reverse("projects:proposal_list"), {"status": "PENDING_REVIEW"}
+        )
+        self.assertEqual(p1.status_code, 200)
+        self.assertEqual(len(p1.context["proposals"]), 25)
+        self.assertIn("status=PENDING_REVIEW&amp;page=2", p1.content.decode())
+
+        p2 = self.client.get(
+            reverse("projects:proposal_list"), {"status": "PENDING_REVIEW", "page": 2}
+        )
+        self.assertEqual(len(p2.context["proposals"]), 3)
+
+        csv_resp = self.client.get(
+            reverse("projects:proposal_list"), {"status": "PENDING_REVIEW", "export": "csv"}
+        )
+        self.assertEqual(csv_resp.status_code, 200)
+        self.assertIn("text/csv", csv_resp["Content-Type"])
+        self.assertIn("Page Proposal 0", csv_resp.content.decode("utf-8"))
+
+        user_p1 = self.client.get(reverse("user_list"), {"role": "STUDENT"})
+        self.assertEqual(user_p1.status_code, 200)
+        self.assertEqual(len(user_p1.context["users"]), 25)
+        self.assertIn("role=STUDENT&amp;page=2", user_p1.content.decode())
+
+        user_csv = self.client.get(reverse("user_list"), {"role": "STUDENT", "export": "csv"})
+        self.assertEqual(user_csv.status_code, 200)
+        self.assertIn("text/csv", user_csv["Content-Type"])
+
+
+class BackgroundJobTests(TestCase):
+    def test_job_status_endpoint_and_polling_banner(self):
+        coord = User.objects.create_user(
+            email="job_coord@su.edu.ye",
+            full_name="Job Coord",
+            password="Passw0rd!",
+            role=User.Role.COORDINATOR,
+            status=User.Status.ACTIVE,
+        )
+        stu = User.objects.create_user(
+            email="job_stu@su.edu.ye",
+            full_name="Job Stu",
+            password="Passw0rd!",
+            role=User.Role.STUDENT,
+            status=User.Status.ACTIVE,
+        )
+        team = Team.objects.create(name="Job Team", leader=stu)
+        prop = Proposal.objects.create(
+            team=team,
+            title="Async AI Proposal",
+            abstract="Testing background inference tracking.",
+            domain="AI",
+            status=Proposal.Status.PENDING_REVIEW,
+        )
+        job = BackgroundJob.objects.create(
+            job_type=BackgroundJob.JobType.PLAGIARISM_CHECK,
+            target_id=prop.proposal_id,
+            status=BackgroundJob.Status.RUNNING,
+        )
+
+        self.client.force_login(coord)
+        status_resp = self.client.get(reverse("projects:job_status", args=[job.job_id]))
+        self.assertEqual(status_resp.status_code, 200)
+        self.assertEqual(status_resp.json()["status"], "RUNNING")
+
+        report_resp = self.client.get(
+            reverse("projects:plagiarism_report", args=[prop.proposal_id])
+        )
+        self.assertEqual(report_resp.status_code, 200)
+        self.assertContains(report_resp, "aiJobBanner")

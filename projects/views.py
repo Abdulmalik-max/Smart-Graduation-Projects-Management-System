@@ -1,9 +1,14 @@
+import csv
 import os
 from datetime import time, timedelta
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Avg, Count, Q
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -14,6 +19,7 @@ from ai_engine.extractors import extract_text_from_file
 from ai_engine.services import MashrooiAIEngine
 from ai_engine.doc_quality import TemplateQualityEvaluator
 from ai_engine.scheduler import ConflictFreeDefenseScheduler
+from .tasks import enqueue_background_job
 from .forms import (
     AddMemberByStudentIdForm,
     JoinTeamByCodeForm,
@@ -25,9 +31,11 @@ from .forms import (
     MilestoneForm,
     TaskForm,
     DefenseSchedulingForm,
-    RubricEvaluationForm
+    RubricEvaluationForm,
+    CoordinatorSettingsForm,
 )
 from .models import (
+    BackgroundJob,
     PlagiarismReport,
     Project,
     SupervisorAssignment,
@@ -458,9 +466,21 @@ def submit_proposal_view(request, proposal_id=None):
                     att.extracted_text = extract_text_from_file(att.file.path)
                     att.save(update_fields=["extracted_text"])
 
-                # Trigger Plagiarism Check and AI Supervisor Matching
-                MashrooiAIEngine.run_plagiarism_check(proposal)
-                MashrooiAIEngine.generate_supervisor_suggestions(proposal)
+                # Trigger Plagiarism Check and AI Supervisor Matching asynchronously
+                flag_threshold = SubmissionWindow.get_active_flag_threshold()
+                enqueue_background_job(
+                    BackgroundJob.JobType.PLAGIARISM_CHECK,
+                    proposal.proposal_id,
+                    MashrooiAIEngine.run_plagiarism_check,
+                    proposal,
+                    flag_threshold=flag_threshold,
+                )
+                enqueue_background_job(
+                    BackgroundJob.JobType.SUPERVISOR_MATCHING,
+                    proposal.proposal_id,
+                    MashrooiAIEngine.generate_supervisor_suggestions,
+                    proposal,
+                )
 
                 # Notify Coordinators
                 coordinators = User.objects.filter(
@@ -518,10 +538,37 @@ def proposal_list_view(request):
     if status_filter:
         proposals = proposals.filter(status=status_filter)
 
+    if request.GET.get("export") == "csv":
+        response, writer = _csv_response("proposals.csv")
+        writer.writerow(["Title", "Team", "Leader", "Domain", "Status", "Similarity %", "Submitted At"])
+        for prop in proposals:
+            sim = getattr(prop, "plagiarism_report", None)
+            writer.writerow([
+                prop.title,
+                prop.team.name,
+                prop.team.leader.full_name,
+                prop.domain,
+                prop.get_status_display(),
+                f"{sim.overall_similarity:.1f}" if sim else "",
+                prop.submitted_at.strftime("%Y-%m-%d %H:%M"),
+            ])
+        return response
+
+    qd = request.GET.copy()
+    qd.pop("page", None)
+    paginator = Paginator(proposals, 25)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
     return render(
         request,
         "projects/proposal_list.html",
-        {"proposals": proposals, "statuses": Proposal.Status.choices},
+        {
+            "proposals": page_obj,
+            "page_obj": page_obj,
+            "total_count": paginator.count,
+            "filter_query": qd.urlencode(),
+            "statuses": Proposal.Status.choices,
+        },
     )
 
 
@@ -564,11 +611,32 @@ def project_list_view(request):
     if status_filter:
         projects = projects.filter(status=status_filter)
 
+    if request.GET.get("export") == "csv":
+        response, writer = _csv_response("projects.csv")
+        writer.writerow(["Title", "Team", "Supervisor", "Status", "Started At"])
+        for proj in projects:
+            writer.writerow([
+                proj.proposal.title,
+                proj.team.name,
+                proj.supervisor.full_name if proj.supervisor else "",
+                proj.get_status_display(),
+                proj.started_at.strftime("%Y-%m-%d %H:%M"),
+            ])
+        return response
+
+    qd = request.GET.copy()
+    qd.pop("page", None)
+    paginator = Paginator(projects, 25)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
     return render(
         request,
         "projects/project_list.html",
         {
-            "projects": projects,
+            "projects": page_obj,
+            "page_obj": page_obj,
+            "total_count": paginator.count,
+            "filter_query": qd.urlencode(),
             "statuses": Project.Status.choices,
         },
     )
@@ -652,26 +720,39 @@ def plagiarism_report_view(request, proposal_id):
     )
 
     if request.method == "POST" and "rerun_check" in request.POST:
-        report = MashrooiAIEngine.run_plagiarism_check(proposal)
-        log_audit(
-            user=request.user,
-            action="PLAGIARISM_CHECK_EXECUTED",
-            entity_type="Proposal",
-            entity_id=proposal.proposal_id,
-            new_value=f"Similarity: {report.overall_similarity:.1f}%, Flagged: {report.is_flagged}",
-            request=request,
+        enqueue_background_job(
+            BackgroundJob.JobType.PLAGIARISM_CHECK,
+            proposal.proposal_id,
+            MashrooiAIEngine.run_plagiarism_check,
+            proposal,
+            flag_threshold=SubmissionWindow.get_active_flag_threshold(),
         )
-        messages.info(request, "Similarity check updated successfully.")
+        messages.info(request, "Similarity check queued.")
         return redirect("projects:plagiarism_report", proposal_id=proposal.proposal_id)
 
+    active_job = BackgroundJob.objects.filter(
+        job_type=BackgroundJob.JobType.PLAGIARISM_CHECK,
+        target_id=proposal.proposal_id,
+        status__in=[BackgroundJob.Status.PENDING, BackgroundJob.Status.RUNNING],
+    ).first()
+
     report = getattr(proposal, "plagiarism_report", None)
-    if report is None:
-        report = MashrooiAIEngine.run_plagiarism_check(proposal)
+    if report is None and not active_job:
+        job = enqueue_background_job(
+            BackgroundJob.JobType.PLAGIARISM_CHECK,
+            proposal.proposal_id,
+            MashrooiAIEngine.run_plagiarism_check,
+            proposal,
+            flag_threshold=SubmissionWindow.get_active_flag_threshold(),
+        )
+        report = PlagiarismReport.objects.filter(proposal=proposal).first()
+        if job.status in (BackgroundJob.Status.PENDING, BackgroundJob.Status.RUNNING):
+            active_job = job
 
     return render(
         request,
         "projects/plagiarism_report.html",
-        {"proposal": proposal, "report": report},
+        {"proposal": proposal, "report": report, "active_job": active_job},
     )
 
 
@@ -814,9 +895,18 @@ def document_workspace_view(request, project_id):
                         version_notes=upload_form.cleaned_data["version_notes"],
                     )
 
-                    # UC-17: Run Automated Documentation Quality Evaluation against college template
-                    quality_report = TemplateQualityEvaluator.evaluate_document_version(
-                        new_version
+                    # UC-17: Enqueue Automated Documentation Quality Evaluation
+                    job = enqueue_background_job(
+                        BackgroundJob.JobType.QUALITY_CHECK,
+                        new_version.version_id,
+                        TemplateQualityEvaluator.evaluate_document_version,
+                        new_version,
+                    )
+                    quality_report = getattr(new_version, "quality_report", None)
+                    score_txt = (
+                        f"Template Quality Score: {quality_report.quality_score:.1f}%."
+                        if quality_report
+                        else "Template quality evaluation is running in the background."
                     )
 
                     # UC-09 Step 5: Notify Supervisor
@@ -824,8 +914,7 @@ def document_workspace_view(request, project_id):
                         notify_users(
                             [project.supervisor],
                             f"New Document Version Uploaded ({doc.title} v{new_version.version_number})",
-                            f"{request.user.full_name} uploaded v{new_version.version_number} of '{doc.title}'. "
-                            f"Template Quality Score: {quality_report.quality_score:.1f}%.",
+                            f"{request.user.full_name} uploaded v{new_version.version_number} of '{doc.title}'. {score_txt}",
                             notif_type="DOCUMENT",
                         )
 
@@ -834,14 +923,13 @@ def document_workspace_view(request, project_id):
                         action="DOCUMENT_VERSION_UPLOADED",
                         entity_type="DocumentVersion",
                         entity_id=new_version.version_id,
-                        new_value=f"{doc.title} v{new_version.version_number} (Quality: {quality_report.quality_score:.1f}%)",
+                        new_value=f"{doc.title} v{new_version.version_number} (Job: {job.status})",
                         request=request,
                     )
 
                 messages.success(
                     request,
-                    f"Uploaded '{doc.title}' (v{new_version.version_number}). "
-                    f"Automated Template Quality Score: {quality_report.quality_score:.1f}%.",
+                    f"Uploaded '{doc.title}' (v{new_version.version_number}). {score_txt}",
                 )
                 return redirect("projects:document_workspace", project_id=project.project_id)
 
@@ -890,6 +978,17 @@ def document_workspace_view(request, project_id):
         "versions__feedbacks__replies__user",
     ).order_by("-uploaded_at")
 
+    version_ids = list(
+        DocumentVersion.objects.filter(document__project=project).values_list(
+            "version_id", flat=True
+        )
+    )
+    active_quality_job = BackgroundJob.objects.filter(
+        job_type=BackgroundJob.JobType.QUALITY_CHECK,
+        target_id__in=version_ids,
+        status__in=[BackgroundJob.Status.PENDING, BackgroundJob.Status.RUNNING],
+    ).first()
+
     return render(
         request,
         "projects/document_workspace.html",
@@ -898,6 +997,7 @@ def document_workspace_view(request, project_id):
             "documents": documents,
             "upload_form": upload_form,
             "feedback_form": feedback_form,
+            "active_quality_job": active_quality_job,
         },
     )
 
@@ -929,9 +1029,22 @@ def quality_report_detail_view(request, version_id):
 def supervisor_matching_view(request, proposal_id):
     proposal = get_object_or_404(Proposal.objects.select_related("team"), proposal_id=proposal_id)
 
+    active_job = BackgroundJob.objects.filter(
+        job_type=BackgroundJob.JobType.SUPERVISOR_MATCHING,
+        target_id=proposal.proposal_id,
+        status__in=[BackgroundJob.Status.PENDING, BackgroundJob.Status.RUNNING],
+    ).first()
+
     # Generate or refresh AI supervisor suggestions if requested or missing
-    if request.GET.get("refresh") == "1" or not proposal.ai_suggestions.exists():
-        MashrooiAIEngine.generate_supervisor_suggestions(proposal)
+    if (request.GET.get("refresh") == "1" or not proposal.ai_suggestions.exists()) and not active_job:
+        job = enqueue_background_job(
+            BackgroundJob.JobType.SUPERVISOR_MATCHING,
+            proposal.proposal_id,
+            MashrooiAIEngine.generate_supervisor_suggestions,
+            proposal,
+        )
+        if job.status in (BackgroundJob.Status.PENDING, BackgroundJob.Status.RUNNING):
+            active_job = job
 
     suggestions = list(
         proposal.ai_suggestions.select_related("supervisor", "supervisor__department").all()
@@ -1023,6 +1136,7 @@ def supervisor_matching_view(request, proposal_id):
             "proposal": proposal,
             "suggestions": suggestions,
             "all_supervisors": all_supervisors,
+            "active_job": active_job,
         },
     )
 
@@ -1207,20 +1321,228 @@ def archive_project_view(request, project_id):
 def coordinator_analytics_view(request):
     """Coordinator analytics dashboard showing project statuses, supervisor workload, and grades."""
     total_projects = Project.objects.count()
-    status_counts = Project.objects.values("status").annotate(count=Count("status"))
-    supervisor_workloads = User.objects.filter(role=User.Role.SUPERVISOR).annotate(
-        assigned_count=Count("supervised_projects", filter=Q(supervised_projects__status__in=["APPROVED", "IN_PROGRESS"]))
-    ).order_by("-assigned_count")
+    total_proposals = Proposal.objects.count()
+    total_defenses = Defense.objects.count()
+    avg_sim_raw = PlagiarismReport.objects.aggregate(avg=Avg("overall_similarity"))["avg"]
+    avg_similarity = round(float(avg_sim_raw or 0.0), 1)
 
-    archived_projects = Project.objects.filter(status=Project.Status.ARCHIVED).select_related("team", "supervisor", "proposal")
+    status_counts = Project.objects.values("status").annotate(count=Count("status"))
+
+    proposal_status_map = dict(Proposal.Status.choices)
+    proposal_status_qs = (
+        Proposal.objects.values("status")
+        .annotate(count=Count("proposal_id"))
+        .order_by("status")
+    )
+    proposal_chart_data = {
+        "labels": [
+            str(proposal_status_map.get(row["status"], row["status"]))
+            for row in proposal_status_qs
+        ],
+        "counts": [row["count"] for row in proposal_status_qs],
+    }
+
+    dept_qs = (
+        Project.objects.values("team__leader__department__name")
+        .annotate(count=Count("project_id"))
+        .order_by("-count")
+    )
+    dept_chart_data = {
+        "labels": [
+            row["team__leader__department__name"] or "Unassigned"
+            for row in dept_qs
+        ],
+        "counts": [row["count"] for row in dept_qs],
+    }
+
+    supervisor_workloads = (
+        User.objects.filter(role=User.Role.SUPERVISOR)
+        .select_related("department")
+        .annotate(
+            assigned_count=Count(
+                "supervised_projects",
+                filter=Q(supervised_projects__status__in=["APPROVED", "IN_PROGRESS"]),
+            )
+        )
+        .order_by("-assigned_count")
+    )
+
+    archived_projects = Project.objects.filter(status=Project.Status.ARCHIVED).select_related(
+        "team", "team__leader__department", "supervisor", "proposal"
+    )
 
     return render(
         request,
         "projects/coordinator_analytics.html",
         {
             "total_projects": total_projects,
+            "total_proposals": total_proposals,
+            "total_defenses": total_defenses,
+            "avg_similarity": avg_similarity,
             "status_counts": status_counts,
+            "proposal_chart_data": proposal_chart_data,
+            "dept_chart_data": dept_chart_data,
             "supervisor_workloads": supervisor_workloads,
             "archived_projects": archived_projects,
+        },
+    )
+
+
+def _csv_response(filename: str) -> tuple[HttpResponse, csv.writer]:
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    response.write("\ufeff")
+    return response, csv.writer(response)
+
+
+@login_required
+@role_required(User.Role.COORDINATOR, User.Role.ADMIN)
+def export_archive_csv_view(request):
+    response, writer = _csv_response("digital_project_archive.csv")
+    writer.writerow(["Project Title", "Team", "Department", "Supervisor", "Completed Date", "Status"])
+    archived = Project.objects.filter(status=Project.Status.ARCHIVED).select_related(
+        "proposal", "team", "team__leader__department", "supervisor"
+    )
+    for proj in archived:
+        dept = proj.team.leader.department.name if proj.team.leader.department else ""
+        writer.writerow([
+            proj.proposal.title,
+            proj.team.name,
+            dept,
+            proj.supervisor.full_name if proj.supervisor else "",
+            proj.ended_at.strftime("%Y-%m-%d") if proj.ended_at else "",
+            proj.get_status_display(),
+        ])
+    return response
+
+
+@login_required
+@role_required(User.Role.COORDINATOR, User.Role.ADMIN)
+def export_workload_csv_view(request):
+    response, writer = _csv_response("supervisor_workload.csv")
+    writer.writerow(["Supervisor", "Email", "Department", "Academic Degree", "Active Load", "Max Capacity"])
+    workloads = (
+        User.objects.filter(role=User.Role.SUPERVISOR)
+        .select_related("department")
+        .annotate(
+            assigned_count=Count(
+                "supervised_projects",
+                filter=Q(supervised_projects__status__in=["APPROVED", "IN_PROGRESS"]),
+            )
+        )
+        .order_by("-assigned_count")
+    )
+    for sup in workloads:
+        writer.writerow([
+            sup.full_name,
+            sup.email,
+            sup.department.name if sup.department else "",
+            sup.get_academic_degree_display(),
+            sup.assigned_count,
+            sup.max_supervision_load,
+        ])
+    return response
+
+
+@login_required
+@role_required(User.Role.COORDINATOR, User.Role.ADMIN)
+def export_defense_schedule_csv_view(request):
+    response, writer = _csv_response("defense_schedule.csv")
+    writer.writerow(["Project Title", "Team", "Defense Date", "Defense Time", "Room", "Status", "Committee"])
+    defenses = (
+        Defense.objects.select_related("project", "project__proposal", "project__team")
+        .prefetch_related("committee_members__member")
+        .order_by("defense_date", "defense_time")
+    )
+    for defense in defenses:
+        committee = "; ".join(
+            cm.member.full_name for cm in defense.committee_members.all()
+        )
+        writer.writerow([
+            defense.project.proposal.title,
+            defense.project.team.name,
+            defense.defense_date.strftime("%Y-%m-%d"),
+            defense.defense_time.strftime("%H:%M"),
+            defense.room,
+            defense.get_status_display(),
+            committee,
+        ])
+    return response
+
+
+def _safe_notification_redirect(request):
+    next_url = request.POST.get("next") or request.META.get("HTTP_REFERER")
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return redirect(next_url)
+    return redirect("landing")
+
+
+@login_required
+@require_POST
+def mark_notification_read_view(request, notification_id):
+    notif = get_object_or_404(
+        Notification, notification_id=notification_id, user=request.user
+    )
+    notif.mark_as_read()
+    return _safe_notification_redirect(request)
+
+
+@login_required
+@require_POST
+def mark_all_notifications_read_view(request):
+    Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
+    return _safe_notification_redirect(request)
+
+
+@login_required
+@role_required(User.Role.COORDINATOR, User.Role.ADMIN)
+def coordinator_settings_view(request):
+    """Manage active SubmissionWindow and AI plagiarism flag threshold."""
+    window = (
+        SubmissionWindow.objects.filter(is_active=True).first()
+        or SubmissionWindow.objects.first()
+    )
+    if request.method == "POST":
+        form = CoordinatorSettingsForm(request.POST, instance=window)
+        if form.is_valid():
+            saved_window = form.save()
+            if saved_window.is_active:
+                SubmissionWindow.objects.exclude(pk=saved_window.pk).update(
+                    is_active=False
+                )
+            log_audit(
+                user=request.user,
+                action="COORDINATOR_SETTINGS_UPDATED",
+                entity_type="SubmissionWindow",
+                entity_id=saved_window.window_id,
+                new_value=(
+                    f"Year={saved_window.academic_year}, "
+                    f"Threshold={saved_window.plagiarism_flag_threshold}%, "
+                    f"Active={saved_window.is_active}"
+                ),
+                request=request,
+            )
+            messages.success(request, "Portal settings updated successfully.")
+            return redirect("projects:coordinator_settings")
+    else:
+        form = CoordinatorSettingsForm(instance=window)
+
+    return render(
+        request,
+        "projects/coordinator_settings.html",
+        {"form": form, "window": window},
+    )
+
+
+@login_required
+def job_status_view(request, job_id):
+    job = get_object_or_404(BackgroundJob, job_id=job_id)
+    return JsonResponse(
+        {
+            "job_id": str(job.job_id),
+            "status": job.status,
+            "error": job.error_message,
         }
     )
