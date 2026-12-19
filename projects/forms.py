@@ -2,7 +2,7 @@ import os
 from django import forms
 from accounts.forms import BootstrapFormMixin
 from accounts.models import User
-from .models import Proposal, Team , Document, Feedback, Milestone, Task, TeamMember , Defense
+from .models import Proposal, Team, Document, Feedback, Milestone, Task, TeamMember, Defense, SubmissionWindow
 from django.db.models import Sum
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -362,3 +362,64 @@ class DefenseSchedulingForm(BootstrapFormMixin, forms.ModelForm):
             role__in=[User.Role.COMMITTEE, User.Role.SUPERVISOR],
             status=User.Status.ACTIVE
         ).order_by("full_name")
+
+
+class CoordinatorSettingsForm(BootstrapFormMixin, forms.ModelForm):
+    """Allows coordinators to configure SubmissionWindow and AI plagiarism flag threshold."""
+
+    class Meta:
+        model = SubmissionWindow
+        fields = [
+            "academic_year",
+            "proposal_deadline",
+            "min_team_members",
+            "max_team_members",
+            "plagiarism_flag_threshold",
+            "is_active",
+        ]
+        labels = {
+            "academic_year": _("Academic Year"),
+            "proposal_deadline": _("Proposal Submission Deadline"),
+            "min_team_members": _("Minimum Team Members"),
+            "max_team_members": _("Maximum Team Members"),
+            "plagiarism_flag_threshold": _("AI Plagiarism Flag Threshold (%)"),
+            "is_active": _("Submission Window Active"),
+        }
+        widgets = {
+            "academic_year": forms.TextInput(attrs={"placeholder": _("e.g., 2026-2027")}),
+            "proposal_deadline": forms.DateTimeInput(
+                attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"
+            ),
+            "min_team_members": forms.NumberInput(attrs={"min": 1, "max": 10}),
+            "max_team_members": forms.NumberInput(attrs={"min": 1, "max": 15}),
+            "plagiarism_flag_threshold": forms.NumberInput(
+                attrs={"min": 0, "max": 100, "step": "0.5"}
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["proposal_deadline"].input_formats = [
+            "%Y-%m-%dT%H:%M",
+            "%Y-%m-%d %H:%M:%S",
+            "%Y-%m-%d %H:%M",
+        ]
+
+    def clean(self):
+        cleaned = super().clean()
+        min_m = cleaned.get("min_team_members")
+        max_m = cleaned.get("max_team_members")
+        threshold = cleaned.get("plagiarism_flag_threshold")
+        if min_m is not None and min_m < 1:
+            self.add_error("min_team_members", _("Minimum team members must be at least 1."))
+        if min_m is not None and max_m is not None and max_m < min_m:
+            self.add_error(
+                "max_team_members",
+                _("Maximum team members must be greater than or equal to minimum team members."),
+            )
+        if threshold is not None and not (0.0 <= threshold <= 100.0):
+            self.add_error(
+                "plagiarism_flag_threshold",
+                _("Plagiarism flag threshold must be between 0 and 100."),
+            )
+        return cleaned

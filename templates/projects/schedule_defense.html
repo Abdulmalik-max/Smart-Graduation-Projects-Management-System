@@ -39,15 +39,23 @@
             {% if alternatives %}
             <hr>
             <h3 class="h6 fw-bold mb-2">{% trans "Suggested Conflict-Free Alternatives" %}</h3>
-            <ul class="mb-0 ps-3 small tabular-nums">
+            <p class="small text-secondary mb-2">{% trans "Click a suggested slot below to populate the scheduling form:" %}</p>
+            <div class="d-flex flex-wrap gap-2 tabular-nums" id="defenseAlternativesList">
                 {% for alt in alternatives %}
-                    <li>
-                        {% trans "Date:" %} <strong>{{ alt.date }}</strong> ·
-                        {% trans "Time:" %} <strong>{{ alt.time }}</strong> ·
-                        {% trans "Room:" %} <strong>{{ alt.room }}</strong>
-                    </li>
+                    <button type="button"
+                        class="btn btn-sm btn-neutral border d-inline-flex align-items-center gap-2 ms-alt-slot-btn"
+                        data-date="{{ alt.date }}"
+                        data-time="{{ alt.time }}"
+                        data-room="{{ alt.room }}">
+                        <i class="bi bi-calendar2-check"></i>
+                        <span>{{ alt.date }}</span>
+                        <span>·</span>
+                        <span>{{ alt.time }}</span>
+                        <span>·</span>
+                        <strong>{{ alt.room }}</strong>
+                    </button>
                 {% endfor %}
-            </ul>
+            </div>
             {% endif %}
         </div>
         {% endif %}
@@ -95,4 +103,30 @@
         </div>
     </div>
 </div>
+<script>
+    (function () {
+        var container = document.getElementById("defenseAlternativesList");
+        if (!container) return;
+        var buttons = container.querySelectorAll(".ms-alt-slot-btn");
+        buttons.forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                var dateInput = document.getElementById("id_defense_date");
+                var timeInput = document.getElementById("id_defense_time");
+                var roomInput = document.getElementById("id_room");
+                if (dateInput) dateInput.value = btn.getAttribute("data-date") || "";
+                if (timeInput) timeInput.value = btn.getAttribute("data-time") || "";
+                if (roomInput) roomInput.value = btn.getAttribute("data-room") || "";
+
+                buttons.forEach(function (other) {
+                    other.classList.remove("btn-primary", "text-white", "border-primary");
+                    other.classList.add("btn-neutral");
+                    other.setAttribute("aria-pressed", "false");
+                });
+                btn.classList.remove("btn-neutral");
+                btn.classList.add("btn-primary", "text-white", "border-primary");
+                btn.setAttribute("aria-pressed", "true");
+            });
+        });
+    })();
+</script>
 {% endblock %}

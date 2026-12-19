@@ -11,10 +11,13 @@
         <div class="col-sm-7 col-12">
             <p class="text-secondary small mb-1">{% blocktrans with name=user.full_name|default:user.email %}Welcome back, {{ name }}{% endblocktrans %}</p>
             <h1 class="h4 fw-bold text-primary mb-1">{% trans "User Management" %}</h1>
-            <p class="text-secondary small mb-0">{% blocktrans with count=users|length %}Showing {{ count }} account(s) across students and academic staff.{% endblocktrans %}</p>
+            <p class="text-secondary small mb-0">{% blocktrans with count=total_count|default:users|length %}Showing {{ count }} account(s) across students and academic staff.{% endblocktrans %}</p>
         </div>
         <div class="col-sm-5 col-12 text-sm-end">
             <div class="d-inline-flex flex-wrap gap-2">
+                <a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}export=csv" class="btn btn-sm btn-neutral">
+                    <i class="bi bi-download me-1"></i>{% trans "Export CSV" %}
+                </a>
                 {% if request.GET.q or request.GET.role or request.GET.status %}
                     <a href="{% url 'user_list' %}" class="btn btn-sm btn-neutral">
                         <i class="bi bi-arrow-counterclockwise me-1"></i>{% trans "Reset" %}
@@ -193,5 +196,6 @@
             </tbody>
         </table>
     </div>
+    {% include "includes/pagination.html" %}
 </div>
 {% endblock %}

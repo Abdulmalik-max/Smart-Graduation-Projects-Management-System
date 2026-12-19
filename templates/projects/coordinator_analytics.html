@@ -1,15 +1,29 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load static i18n %}
 
 {% block title %}{% trans "Coordinator Analytics & Archive | Mashrooi" %}{% endblock %}
 
 {% block content %}
-<header class="border-bottom pb-4 mb-4">
-    <p class="text-secondary small mb-1">{% blocktrans with name=user.full_name|default:user.email %}Welcome back, {{ name }}{% endblocktrans %}</p>
-    <h1 class="h4 fw-bold text-primary mb-1">{% trans "Coordinator Analytics & Archive" %}</h1>
-    <p class="text-secondary small mb-0">{% blocktrans with total=total_projects %}Tracking {{ total }} graduation project(s), supervisor workloads, and the institutional archive.{% endblocktrans %}</p>
+<header class="border-bottom pb-4 mb-4 d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+        <p class="text-secondary small mb-1">{% blocktrans with name=user.full_name|default:user.email %}Welcome back, {{ name }}{% endblocktrans %}</p>
+        <h1 class="h4 fw-bold text-primary mb-1">{% trans "Coordinator Analytics & Archive" %}</h1>
+        <p class="text-secondary small mb-0">{% blocktrans with total=total_projects %}Tracking {{ total }} graduation project(s), supervisor workloads, and the institutional archive.{% endblocktrans %}</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'projects:export_archive_csv' %}" class="btn btn-sm btn-neutral">
+            <i class="bi bi-download me-1"></i>{% trans "Export Archive CSV" %}
+        </a>
+        <a href="{% url 'projects:export_workload_csv' %}" class="btn btn-sm btn-neutral">
+            <i class="bi bi-download me-1"></i>{% trans "Export Workload CSV" %}
+        </a>
+        <a href="{% url 'projects:export_defense_schedule_csv' %}" class="btn btn-sm btn-neutral">
+            <i class="bi bi-download me-1"></i>{% trans "Export Defense Schedule CSV" %}
+        </a>
+    </div>
 </header>
 
+<!-- KPI Row -->
 <div class="row g-4 mb-4">
     <div class="col-md-4">
         <div class="card shadow-xs p-4 h-100 ms-card-accent-primary d-flex flex-column justify-content-center">
@@ -24,46 +38,100 @@
             </div>
         </div>
     </div>
-    <div class="col-md-8">
-        <div class="card h-100">
-            <div class="card-header">
-                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Supervisor Workload Distribution" %}</h2>
-            </div>
-            <div class="table-responsive">
-                <table class="table table-sm align-middle mb-0 small">
-                    <thead>
-                        <tr>
-                            <th>{% trans "Supervisor" %}</th>
-                            <th>{% trans "Academic Degree" %}</th>
-                            <th class="text-end">{% trans "Active Load / Max Capacity" %}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for sup in supervisor_workloads %}
-                        <tr>
-                            <td class="fw-semibold">{{ sup.full_name }}</td>
-                            <td class="text-secondary">{{ sup.get_academic_degree_display }}</td>
-                            <td class="text-end tabular-nums">
-                                <span class="badge-soft {% if sup.assigned_count >= sup.max_supervision_load %}badge-soft-danger{% else %}badge-soft-success{% endif %}">
-                                    {{ sup.assigned_count }} / {{ sup.max_supervision_load }}
-                                </span>
-                            </td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="3">
-                                <div class="empty-state py-4">
-                                    <span class="empty-state-icon"><i class="bi bi-people"></i></span>
-                                    <div class="empty-state-title">{% trans "No active supervisors found" %}</div>
-                                    <p class="empty-state-copy mb-0">{% trans "Invited supervisors will appear here once they activate their accounts." %}</p>
-                                </div>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+    <div class="col-md-4">
+        <div class="card shadow-xs p-4 h-100 d-flex flex-column justify-content-center">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-info text-white rounded-circle flex-shrink-0">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div>
+                    <div class="small text-secondary mb-1">{% trans "Average Similarity Score" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ avg_similarity }}%</div>
+                </div>
             </div>
         </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-xs p-4 h-100 d-flex flex-column justify-content-center">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-success text-white rounded-circle flex-shrink-0">
+                    <i class="bi bi-calendar2-week"></i>
+                </div>
+                <div>
+                    <div class="small text-secondary mb-1">{% trans "Scheduled Defenses" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ total_defenses }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Visual Analytics Charts -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Proposals by Status" %}</h2>
+            </div>
+            <div class="card-body">
+                <div style="height: 240px;">
+                    <canvas id="proposalsStatusChart" aria-label="{% trans 'Proposals by Status' %}"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Projects by Department" %}</h2>
+            </div>
+            <div class="card-body">
+                <div style="height: 240px;">
+                    <canvas id="projectsDeptChart" aria-label="{% trans 'Projects by Department' %}"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Supervisor Workload Table -->
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold text-primary mb-0">{% trans "Supervisor Workload Distribution" %}</h2>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0 small">
+            <thead>
+                <tr>
+                    <th>{% trans "Supervisor" %}</th>
+                    <th>{% trans "Academic Degree" %}</th>
+                    <th class="text-end">{% trans "Active Load / Max Capacity" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sup in supervisor_workloads %}
+                <tr>
+                    <td class="fw-semibold">{{ sup.full_name }}</td>
+                    <td class="text-secondary">{{ sup.get_academic_degree_display }}</td>
+                    <td class="text-end tabular-nums">
+                        <span class="badge-soft {% if sup.assigned_count >= sup.max_supervision_load %}badge-soft-danger{% else %}badge-soft-success{% endif %}">
+                            {{ sup.assigned_count }} / {{ sup.max_supervision_load }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3">
+                        <div class="empty-state py-4">
+                            <span class="empty-state-icon"><i class="bi bi-people"></i></span>
+                            <div class="empty-state-title">{% trans "No active supervisors found" %}</div>
+                            <p class="empty-state-copy mb-0">{% trans "Invited supervisors will appear here once they activate their accounts." %}</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
 
@@ -114,4 +182,62 @@
         </table>
     </div>
 </div>
+
+{{ proposal_chart_data|json_script:"proposalChartData" }}
+{{ dept_chart_data|json_script:"deptChartData" }}
+<script src="{% static 'js/chart.umd.min.js' %}"></script>
+<script>
+    (function () {
+        if (typeof Chart === "undefined") return;
+        var isDark = document.documentElement.getAttribute("data-bs-theme") === "dark";
+        var textColor = isDark ? "#cbd5e1" : "#475569";
+        var gridColor = isDark ? "rgba(148, 163, 184, 0.15)" : "rgba(100, 116, 139, 0.12)";
+        var palette = ["#4f46e5", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"];
+
+        var propEl = document.getElementById("proposalChartData");
+        var propCanvas = document.getElementById("proposalsStatusChart");
+        if (propEl && propCanvas) {
+            var propData = JSON.parse(propEl.textContent);
+            new Chart(propCanvas, {
+                type: "doughnut",
+                data: {
+                    labels: propData.labels,
+                    datasets: [{ data: propData.counts, backgroundColor: palette, borderWidth: 0 }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: "bottom", labels: { color: textColor } } }
+                }
+            });
+        }
+
+        var deptEl = document.getElementById("deptChartData");
+        var deptCanvas = document.getElementById("projectsDeptChart");
+        if (deptEl && deptCanvas) {
+            var deptData = JSON.parse(deptEl.textContent);
+            new Chart(deptCanvas, {
+                type: "bar",
+                data: {
+                    labels: deptData.labels,
+                    datasets: [{
+                        label: "{% trans 'Projects' %}",
+                        data: deptData.counts,
+                        backgroundColor: "#4f46e5",
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: textColor }, grid: { display: false } },
+                        y: { beginAtZero: true, ticks: { precision: 0, color: textColor }, grid: { color: gridColor } }
+                    }
+                }
+            });
+        }
+    })();
+</script>
 {% endblock %}

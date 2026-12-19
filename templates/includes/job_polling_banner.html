@@ -1,0 +1,35 @@
+{% load i18n %}
+{% if active_job and active_job.status == 'PENDING' or active_job and active_job.status == 'RUNNING' %}
+<div class="alert ms-alert alert-info d-flex align-items-center justify-content-between gap-3 mb-4"
+     role="status"
+     id="aiJobBanner"
+     data-status-url="{% url 'projects:job_status' active_job.job_id %}">
+    <div class="d-flex align-items-center gap-3">
+        <div class="spinner-border spinner-border-sm text-primary flex-shrink-0" role="status" aria-hidden="true"></div>
+        <div>
+            <div class="fw-semibold small">{{ job_label }}</div>
+            <div class="text-secondary small">{% trans "This page will refresh automatically when processing completes." %}</div>
+        </div>
+    </div>
+    <span class="badge-soft badge-soft-info text-nowrap">{{ active_job.get_status_display }}</span>
+</div>
+<script>
+    (function () {
+        var banner = document.getElementById("aiJobBanner");
+        if (!banner) return;
+        var statusUrl = banner.getAttribute("data-status-url");
+        if (!statusUrl) return;
+        var timer = setInterval(function () {
+            fetch(statusUrl, { credentials: "same-origin" })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (data) {
+                    if (data && (data.status === "COMPLETED" || data.status === "FAILED")) {
+                        clearInterval(timer);
+                        window.location.reload();
+                    }
+                })
+                .catch(function () {});
+        }, 2000);
+    })();
+</script>
+{% endif %}
