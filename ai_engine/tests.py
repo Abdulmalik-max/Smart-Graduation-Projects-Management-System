@@ -190,6 +190,8 @@ class TestBGERerankerIntegration:
 
         mock_model = MagicMock()
         mock_model.encode.side_effect = tracking_encode
+        mock_reranker = MagicMock()
+        mock_reranker.predict.side_effect = _fake_rerank_predict
 
         hist_leader = User.objects.create_user(
             email="cache_hist@su.edu.ye",
@@ -223,7 +225,10 @@ class TestBGERerankerIntegration:
 
         hist_corpus = MashrooiAIEngine.build_proposal_corpus(hist_prop)
 
-        with patch.object(MashrooiAIEngine, "get_model", return_value=mock_model):
+        with (
+            patch.object(MashrooiAIEngine, "get_model", return_value=mock_model),
+            patch.object(MashrooiAIEngine, "get_reranker", return_value=mock_reranker),
+        ):
             # 1. Cache miss: historical proposal should be encoded and persisted
             MashrooiAIEngine.run_plagiarism_check(target_prop)
             assert cache_file.exists()
