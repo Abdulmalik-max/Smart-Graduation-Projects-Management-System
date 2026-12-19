@@ -29,6 +29,9 @@
     </div>
 </div>
 
+{% trans "AI supervisor matching is running in the background..." as match_job_label %}
+{% include "includes/job_polling_banner.html" with active_job=active_job job_label=match_job_label %}
+
 {% if proposal.project and proposal.project.supervisor %}
 <div class="alert ms-alert alert-success d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>

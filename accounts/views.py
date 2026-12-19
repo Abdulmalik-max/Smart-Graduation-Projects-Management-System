@@ -1,6 +1,9 @@
 import logging
 from urllib.parse import urlsplit, urlunsplit
 from django.conf import settings
+import csv
+from django.core.paginator import Paginator
+from django.http import HttpResponse
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
@@ -399,11 +402,37 @@ def user_list_view(request):
     if status_filter:
         users = users.filter(status=status_filter)
 
+    if request.GET.get("export") == "csv":
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = 'attachment; filename="users.csv"'
+        response.write("\ufeff")
+        writer = csv.writer(response)
+        writer.writerow(["Full Name", "Email", "Student ID", "Department", "Role", "Status", "Created At"])
+        for u in users:
+            writer.writerow([
+                u.full_name,
+                u.email,
+                u.student_id or "",
+                u.department.name if u.department else "",
+                u.get_role_display(),
+                u.get_status_display(),
+                u.created_at.strftime("%Y-%m-%d %H:%M"),
+            ])
+        return response
+
+    qd = request.GET.copy()
+    qd.pop("page", None)
+    paginator = Paginator(users, 25)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
     return render(
         request,
         "accounts/user_list.html",
         {
-            "users": users,
+            "users": page_obj,
+            "page_obj": page_obj,
+            "total_count": paginator.count,
+            "filter_query": qd.urlencode(),
             "roles": User.Role.choices,
             "statuses": User.Status.choices,
         },

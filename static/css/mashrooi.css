@@ -1765,3 +1765,33 @@ a.badge:hover {
     opacity: 0;
     transition: opacity 400ms ease;
 }
+
+
+/* shadcn/ui-styled Pagination */
+.ms-pagination .page-link {
+    background-color: var(--card);
+    border-color: var(--border);
+    color: var(--foreground);
+    font-size: 0.8125rem;
+    padding: 0.3rem 0.65rem;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.ms-pagination .page-link:hover {
+    background-color: var(--accent);
+    border-color: var(--ms-border-strong);
+    color: var(--accent-foreground);
+}
+
+.ms-pagination .page-item.active .page-link {
+    background-color: var(--ms-brand);
+    border-color: var(--ms-brand);
+    color: #ffffff;
+}
+
+.ms-pagination .page-item.disabled .page-link {
+    background-color: var(--muted);
+    border-color: var(--border);
+    color: var(--muted-foreground);
+    opacity: 0.6;
+}

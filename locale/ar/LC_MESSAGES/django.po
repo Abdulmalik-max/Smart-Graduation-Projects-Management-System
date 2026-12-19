@@ -1872,3 +1872,153 @@ msgstr "ستظهر المشاريع التي تشرف عليها أو تناقش
 
 msgid "Approve a student proposal and assign a supervisor to start tracking a graduation project here."
 msgstr "اعتمد مقترحًا طلابيًا وعيّن مشرفًا لبدء متابعة مشروع التخرج هنا."
+
+
+msgid "Directory"
+msgstr "الدليل"
+
+msgid "No active supervisors found"
+msgstr "لم يتم العثور على مشرفين نشطين"
+
+msgid "Progress"
+msgstr "التقدم"
+
+msgid "Session Details & Committee Assignment"
+msgstr "تفاصيل الجلسة وتعيين اللجنة"
+
+
+msgid "AI Plagiarism Flag Threshold (%)"
+msgstr "عتبة تنبيه الانتحال بالذكاء الاصطناعي (%)"
+
+msgid "Average Similarity Score"
+msgstr "متوسط نسبة التشابه"
+
+msgid "Click a suggested slot below to populate the scheduling form:"
+msgstr "انقر على أحد المواعيد المقترحة أدناه لتعبئة نموذج الجدولة:"
+
+msgid "Closed"
+msgstr "مغلق"
+
+msgid "Configure the active proposal submission window, team size constraints, and AI plagiarism threshold."
+msgstr "إعداد نافذة تقديم المقترحات النشطة، وقيود حجم الفريق، وعتبة فحص الانتحال بالذكاء الاصطناعي."
+
+msgid "Coordinator Settings"
+msgstr "إعدادات المنسق"
+
+msgid "Coordinator Settings | Mashrooi"
+msgstr "إعدادات المنسق | مشروعي"
+
+msgid "Currently Open"
+msgstr "مفتوح حالياً"
+
+msgid "Export Archive CSV"
+msgstr "تصدير الأرشيف (CSV)"
+
+msgid "Export CSV"
+msgstr "تصدير CSV"
+
+msgid "Export Defense Schedule CSV"
+msgstr "تصدير جدول المناقشات (CSV)"
+
+msgid "Export Workload CSV"
+msgstr "تصدير أعباء المشرفين (CSV)"
+
+msgid "Mark all as read"
+msgstr "تحديد الكل كمقروء"
+
+msgid "Mark as read"
+msgstr "تحديد كمقروء"
+
+msgid "Mark read"
+msgstr "مقروء"
+
+msgid "Maximum Team Members"
+msgstr "الحد الأقصى لأعضاء الفريق"
+
+msgid "Maximum team members must be greater than or equal to minimum team members."
+msgstr "يجب أن يكون الحد الأقصى لأعضاء الفريق أكبر من أو يساوي الحد الأدنى."
+
+msgid "Minimum Team Members"
+msgstr "الحد الأدنى لأعضاء الفريق"
+
+msgid "Minimum team members must be at least 1."
+msgstr "يجب أن يكون الحد الأدنى لأعضاء الفريق عضواً واحداً على الأقل."
+
+msgid "Next"
+msgstr "التالي"
+
+msgid "No notifications yet."
+msgstr "لا توجد إشعارات بعد."
+
+msgid "Notifications"
+msgstr "الإشعارات"
+
+msgid "Page %(current)s of %(total)s (%(count)s total)"
+msgstr "صفحة %(current)s من %(total)s (الإجمالي %(count)s)"
+
+msgid "Pagination"
+msgstr "ترقيم الصفحات"
+
+msgid "Plagiarism flag threshold must be between 0 and 100."
+msgstr "يجب أن تكون عتبة تنبيه الانتحال بين 0 و 100."
+
+msgid "Previous"
+msgstr "السابق"
+
+msgid "Projects by Department"
+msgstr "المشاريع حسب القسم"
+
+msgid "Proposal Submission Deadline"
+msgstr "الموعد النهائي لتقديم المقترحات"
+
+msgid "Proposals by Status"
+msgstr "المقترحات حسب الحالة"
+
+msgid "Save Settings"
+msgstr "حفظ الإعدادات"
+
+msgid "Scheduled Defenses"
+msgstr "المناقشات المجدولة"
+
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgid "Submission Window & AI Threshold"
+msgstr "نافذة التقديم وعتبة الذكاء الاصطناعي"
+
+msgid "Submission Window Active"
+msgstr "نافذة التقديم نشطة"
+
+msgid "ago"
+msgstr "مضت"
+
+msgid "e.g., 2026-2027"
+msgstr "مثال: 2026-2027"
+
+
+msgid "This page will refresh automatically when processing completes."
+msgstr "سيتم تحديث هذه الصفحة تلقائياً عند اكتمال المعالجة."
+
+msgid "AI similarity analysis is running in the background..."
+msgstr "جاري تشغيل تحليل التشابه بالذكاء الاصطناعي في الخلفية..."
+
+msgid "AI supervisor matching is running in the background..."
+msgstr "جاري تشغيل مطابقة المشرفين بالذكاء الاصطناعي في الخلفية..."
+
+msgid "Automated template quality evaluation is running in the background..."
+msgstr "جاري تشغيل تقييم جودة القالب الآلي في الخلفية..."
+
+msgid "Running"
+msgstr "قيد التشغيل"
+
+msgid "Failed"
+msgstr "فشل"
+
+msgid "Plagiarism Check"
+msgstr "فحص الانتحال"
+
+msgid "Supervisor Matching"
+msgstr "مطابقة المشرفين"
+
+msgid "Document Quality Check"
+msgstr "فحص جودة المستند"

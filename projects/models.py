@@ -14,14 +14,20 @@ def generate_unique_team_code(length=8):
 
 class SubmissionWindow(models.Model):
     """
-        - Configures proposal submission deadlines.
+        - Configures proposal submission deadlines and AI plagiarism threshold.
     """
     window_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     academic_year = models.CharField(max_length=20, default="2026-2027")
     proposal_deadline = models.DateTimeField()
     min_team_members = models.PositiveSmallIntegerField(default=2)
     max_team_members = models.PositiveSmallIntegerField(default=5)
+    plagiarism_flag_threshold = models.FloatField(default=35.0)
     is_active = models.BooleanField(default=True)
+
+    @classmethod
+    def get_active_flag_threshold(cls) -> float:
+        window = cls.objects.filter(is_active=True).first() or cls.objects.first()
+        return float(window.plagiarism_flag_threshold) if window else 35.0
 
     def is_open(self):
         return self.is_active and timezone.now() <= self.proposal_deadline
@@ -589,3 +595,35 @@ class Defense(models.Model):
 
     def __str__(self):
         return f"Defense for {self.project} on {self.defense_date} at {self.defense_time} in {self.room}"
+
+
+
+class BackgroundJob(models.Model):
+    """Tracks asynchronous AI inference and document quality evaluation jobs."""
+
+    class JobType(models.TextChoices):
+        PLAGIARISM_CHECK = "PLAGIARISM_CHECK", _("Plagiarism Check")
+        SUPERVISOR_MATCHING = "SUPERVISOR_MATCHING", _("Supervisor Matching")
+        QUALITY_CHECK = "QUALITY_CHECK", _("Document Quality Check")
+
+    class Status(models.TextChoices):
+        PENDING = "PENDING", _("Pending")
+        RUNNING = "RUNNING", _("Running")
+        COMPLETED = "COMPLETED", _("Completed")
+        FAILED = "FAILED", _("Failed")
+
+    job_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    job_type = models.CharField(max_length=40, choices=JobType.choices)
+    target_id = models.UUIDField(db_index=True)
+    status = models.CharField(
+        max_length=20, choices=Status.choices, default=Status.PENDING
+    )
+    error_message = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.job_type} ({self.status}) -> {self.target_id}"

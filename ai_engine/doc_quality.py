@@ -23,7 +23,7 @@ class TemplateQualityEvaluator:
 
     REQUIRED_CHAPTER_SECTIONS = [
         ("Chapter 1: Introduction", [r"chapter\s*1", r"introduction", r"الفصل الأول"]),
-        ("1.1 Overview", [r"1\.1\s*overview", r"\boverview\b"]),
+        ("1.1 Overview", [r"1\.1\s*overview", r"\boverview\b", r"نبذة\s+عامة"]),
         ("1.2 Problem Statement", [r"problem\s+statement", r"مشكلة الدراسة"]),
         ("1.3 Project Objectives", [r"project\s+objectives", r"\bobjectives\b", r"أهداف المشروع"]),
         ("1.4 Project Scope and Limitations", [r"project\s+scope", r"limitations", r"نطاق المشروع"]),
@@ -41,7 +41,41 @@ class TemplateQualityEvaluator:
         ("3.2 Fact Finding Tools", [r"fact\s+finding", r"أدوات جمع البيانات"]),
         ("3.3 Functional & Non-Functional Requirements", [r"functional\s+requirements", r"المتطلبات الوظيفية"]),
         ("3.4 Scenarios", [r"\bscenarios\b", r"السيناريوهات"]),
-        ("3.5 UML & E-R Diagrams", [r"use\s+case", r"class\s+diagram", r"e-?r\s+diagram"]),
+        (
+            "3.5 UML & E-R Diagrams",
+            [
+                r"use\s+case",
+                r"class\s+diagram",
+                r"e-?r\s+diagram",
+                r"مخطط\s+حالة\s+الاستخدام",
+                r"مخطط\s+الفئات",
+                r"مخطط\s+الكيان",
+            ],
+        ),
+    ]
+
+    OPTIONAL_FINAL_CHAPTERS = [
+        (
+            "Chapter 4: Implementation & Testing",
+            [
+                r"chapter\s*4",
+                r"implementation\s*(?:&|and)?\s*testing",
+                r"system\s+implementation",
+                r"الفصل\s+الرابع",
+                r"التنفيذ\s+والاختبار",
+            ],
+        ),
+        (
+            "Chapter 5: Conclusion & Future Work",
+            [
+                r"chapter\s*5",
+                r"conclusion\s*(?:&|and)?\s*future\s+work",
+                r"future\s+work",
+                r"الفصل\s+الخامس",
+                r"الخاتمة",
+                r"العمل\s+المستقبلي",
+            ],
+        ),
     ]
 
     @classmethod
@@ -70,7 +104,7 @@ class TemplateQualityEvaluator:
         full_text = "\n".join(paragraphs)
         word_count = len(full_text.split())
 
-        # 1. Check Front Matter & Required Chapter Sections (60% of total score)
+        # 1. Check Front Matter & Required Chapter Sections (54% required + 6% optional Ch 4–5 = 60%)
         section_results = []
         feedback_items = []
         all_required = cls.REQUIRED_FRONT_MATTER + cls.REQUIRED_CHAPTER_SECTIONS
@@ -86,7 +120,19 @@ class TemplateQualityEvaluator:
                 )
             section_results.append({"section": label, "present": found})
 
-        section_score = (matched_sections / len(all_required)) * 60.0
+        optional_points = 0.0
+        per_optional_weight = 6.0 / len(cls.OPTIONAL_FINAL_CHAPTERS)
+        for label, patterns in cls.OPTIONAL_FINAL_CHAPTERS:
+            found = any(re.search(pat, full_text, re.IGNORECASE) for pat in patterns)
+            if found:
+                optional_points += per_optional_weight
+            else:
+                feedback_items.append(
+                    f"Optional final-report section not found: '{label}' (include for final thesis submission)."
+                )
+            section_results.append({"section": label, "present": found, "optional": True})
+
+        section_score = (matched_sections / len(all_required)) * 54.0 + optional_points
 
         # 2. Check Formatting, Headings, Tables, Figures & Duplicate Headings (40% of total score)
         formatting_results = []
@@ -155,14 +201,18 @@ class TemplateQualityEvaluator:
             }
         )
 
-        # Check D: Figure Captions ("Figure 1", "Figure 2", etc.) (5 pts)
-        figure_captions = re.findall(r"\bFigure\s+\d+", full_text, re.IGNORECASE)
+        # Check D: Figure Captions ("Figure 1", "الشكل 1", etc.) (5 pts)
+        figure_captions = re.findall(
+            r"\bFigure\s+\d+|(?:ال)?شكل\s*(?:\(\s*\d+\s*\)|\d+)",
+            full_text,
+            re.IGNORECASE,
+        )
         has_figures = len(figure_captions) >= 3
         if has_figures:
             format_points += 5.0
         else:
             feedback_items.append(
-                "Add numbered figure captions (e.g., 'Figure 1: ...') below all UML and ER diagrams."
+                "Add numbered figure captions (e.g., 'Figure 1: ...' or 'الشكل 1: ...') below all UML and ER diagrams."
             )
         formatting_results.append(
             {
