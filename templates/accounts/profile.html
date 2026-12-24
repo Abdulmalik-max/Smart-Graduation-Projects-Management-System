@@ -7,16 +7,24 @@
 <header class="border-bottom pb-4 mb-4">
     <div class="row align-items-center g-3">
         <div class="col-auto">
-            <span class="avatar-initials avatar-initials-lg">
-                {{ user.full_name|default:user.email|initials }}
-            </span>
+            {% if user.profile_image %}
+                <img src="{{ user.profile_image.url }}" alt="{{ user.full_name|default:user.email }}"
+                     class="rounded-circle object-fit-cover border shadow-sm" style="width: 64px; height: 64px;">
+            {% else %}
+                <span class="avatar-initials avatar-initials-lg">
+                    {{ user.full_name|default:user.email|initials }}
+                </span>
+            {% endif %}
         </div>
         <div class="col">
             <p class="text-secondary small mb-1">{% blocktrans with name=user.full_name|default:user.email %}Welcome back, {{ name }}{% endblocktrans %}</p>
             <h1 class="h4 fw-bold text-primary mb-1">{{ user.full_name|default:_("Profile") }}</h1>
             <p class="text-secondary small mb-0">{{ user.get_role_display }} — {% trans "Faculty of Computer & Information Technology" %}</p>
         </div>
-        <div class="col-auto">
+        <div class="col-auto d-flex align-items-center gap-2">
+            {% if user.department %}
+                <span class="badge-soft badge-soft-neutral">{{ user.department.name }}</span>
+            {% endif %}
             <span class="badge-soft {% if user.status == 'ACTIVE' %}badge-soft-success{% elif user.status == 'LOCKED' or user.status == 'SUSPENDED' %}badge-soft-danger{% else %}badge-soft-warning{% endif %}">
                 {{ user.get_status_display }}
             </span>
@@ -28,71 +36,89 @@
     <div class="col-lg-4">
         <div class="card">
             <div class="card-header ms-card-header-brand py-3">
-                <h2 class="h6 fw-bold mb-0">{% trans "Account Details" %}</h2>
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-person-badge me-2"></i>{% trans "Account Details" %}</h2>
             </div>
             <div class="card-body small">
                 <dl class="mb-0">
                     <dt class="text-secondary fw-normal">{% trans "Email Address" %}</dt>
-                    <dd class="fw-semibold border-bottom pb-2 mb-2">{{ user.email }}</dd>
+                    <dd class="fw-semibold border-bottom pb-2 mb-2 text-break">{{ user.email }}</dd>
 
                     {% if user.student_id %}
                         <dt class="text-secondary fw-normal">{% trans "Student ID" %}</dt>
                         <dd class="fw-semibold font-monospace border-bottom pb-2 mb-2 tabular-nums">{{ user.student_id }}</dd>
                     {% endif %}
 
-                    {% if user.department %}
-                        <dt class="text-secondary fw-normal">{% trans "Academic Department" %}</dt>
-                        <dd class="fw-semibold border-bottom pb-2 mb-2">{{ user.department.name }}</dd>
+                    <dt class="text-secondary fw-normal">{% trans "Phone Number" %}</dt>
+                    <dd class="fw-semibold border-bottom pb-2 mb-2 tabular-nums">{{ user.phone|default:_("Not set") }}</dd>
+
+                    <dt class="text-secondary fw-normal">{% trans "Academic Department" %}</dt>
+                    <dd class="fw-semibold border-bottom pb-2 mb-2">{{ user.department.name|default:_("Not set") }}</dd>
+
+                    {% if user.role != 'STUDENT' %}
+                        <dt class="text-secondary fw-normal">{% trans "Academic Degree" %}</dt>
+                        <dd class="fw-semibold border-bottom pb-2 mb-2">{{ user.academic_degree|default:_("Not set") }}</dd>
                     {% endif %}
 
                     <dt class="text-secondary fw-normal">{% trans "Academic Role" %}</dt>
-                    <dd class="fw-semibold mb-0">{{ user.get_role_display }}</dd>
+                    <dd class="fw-semibold border-bottom pb-2 mb-2">{{ user.get_role_display }}</dd>
+
+                    <dt class="text-secondary fw-normal">{% trans "Member Since" %}</dt>
+                    <dd class="fw-semibold mb-0 tabular-nums">{{ user.created_at|date:"M d, Y" }}</dd>
                 </dl>
             </div>
         </div>
 
         <div class="card mt-4">
             <div class="card-header">
-                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Role Workspace" %}</h2>
+                <h2 class="h6 fw-bold text-primary mb-0"><i class="bi bi-grid me-2"></i>{% trans "Role Workspace" %}</h2>
             </div>
             <div class="card-body d-grid gap-2 small">
                 {% if user.role == 'STUDENT' %}
-                    <a href="{% url 'projects:team_dashboard' %}" class="btn btn-outline-primary btn-sm text-start">
-                        <i class="bi bi-people me-2"></i>{% trans "Team & Proposal Dashboard" %}
+                    <a href="{% url 'projects:team_dashboard' %}" class="btn btn-outline-primary btn-sm text-start justify-content-between">
+                        <span><i class="bi bi-people me-2"></i>{% trans "Team & Proposal Dashboard" %}</span>
+                        <i class="bi bi-chevron-right ms-rtl-flip opacity-75"></i>
                     </a>
                     {% if nav_student_project %}
-                    <a href="{% url 'projects:milestones_dashboard' nav_student_project.project_id %}" class="btn btn-outline-primary btn-sm text-start">
-                        <i class="bi bi-flag me-2"></i>{% trans "Milestones & Tasks" %}
+                    <a href="{% url 'projects:milestones_dashboard' nav_student_project.project_id %}" class="btn btn-outline-primary btn-sm text-start justify-content-between">
+                        <span><i class="bi bi-flag me-2"></i>{% trans "Milestones & Tasks" %}</span>
+                        <i class="bi bi-chevron-right ms-rtl-flip opacity-75"></i>
                     </a>
-                    <a href="{% url 'projects:document_workspace' nav_student_project.project_id %}" class="btn btn-outline-primary btn-sm text-start">
-                        <i class="bi bi-folder2-open me-2"></i>{% trans "Document Workspace" %}
+                    <a href="{% url 'projects:document_workspace' nav_student_project.project_id %}" class="btn btn-outline-primary btn-sm text-start justify-content-between">
+                        <span><i class="bi bi-folder2-open me-2"></i>{% trans "Document Workspace" %}</span>
+                        <i class="bi bi-chevron-right ms-rtl-flip opacity-75"></i>
                     </a>
                     {% endif %}
                 {% endif %}
                 {% if user.role == 'SUPERVISOR' or user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
-                    <a href="{% url 'projects:proposal_list' %}" class="btn btn-outline-primary btn-sm text-start">
-                        <i class="bi bi-file-earmark-text me-2"></i>{% trans "Proposals Review" %}
+                    <a href="{% url 'projects:proposal_list' %}" class="btn btn-outline-primary btn-sm text-start justify-content-between">
+                        <span><i class="bi bi-file-earmark-text me-2"></i>{% trans "Proposals Review" %}</span>
+                        <i class="bi bi-chevron-right ms-rtl-flip opacity-75"></i>
                     </a>
                 {% endif %}
                 {% if user.role == 'SUPERVISOR' or user.role == 'COMMITTEE' or user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
-                    <a href="{% url 'projects:project_list' %}" class="btn btn-outline-primary btn-sm text-start">
-                        <i class="bi bi-kanban me-2"></i>{% trans "Projects, Milestones & Documents" %}
+                    <a href="{% url 'projects:project_list' %}" class="btn btn-outline-primary btn-sm text-start justify-content-between">
+                        <span><i class="bi bi-kanban me-2"></i>{% trans "Projects, Milestones & Documents" %}</span>
+                        <i class="bi bi-chevron-right ms-rtl-flip opacity-75"></i>
                     </a>
                 {% endif %}
                 {% if user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
-                    <a href="{% url 'projects:coordinator_analytics' %}" class="btn btn-outline-primary btn-sm text-start">
-                        <i class="bi bi-bar-chart me-2"></i>{% trans "Coordinator Analytics & Archive" %}
+                    <a href="{% url 'projects:coordinator_analytics' %}" class="btn btn-outline-primary btn-sm text-start justify-content-between">
+                        <span><i class="bi bi-bar-chart me-2"></i>{% trans "Coordinator Analytics & Archive" %}</span>
+                        <i class="bi bi-chevron-right ms-rtl-flip opacity-75"></i>
                     </a>
                 {% endif %}
                 {% if user.role == 'ADMIN' %}
-                    <a href="{% url 'user_list' %}" class="btn btn-outline-secondary btn-sm text-start">
-                        <i class="bi bi-person-gear me-2"></i>{% trans "User Management" %}
+                    <a href="{% url 'user_list' %}" class="btn btn-outline-secondary btn-sm text-start justify-content-between">
+                        <span><i class="bi bi-person-gear me-2"></i>{% trans "User Management" %}</span>
+                        <i class="bi bi-chevron-right ms-rtl-flip opacity-75"></i>
                     </a>
-                    <a href="{% url 'staff_invite' %}" class="btn btn-outline-secondary btn-sm text-start">
-                        <i class="bi bi-envelope-plus me-2"></i>{% trans "Invite Academic Staff" %}
+                    <a href="{% url 'staff_invite' %}" class="btn btn-outline-secondary btn-sm text-start justify-content-between">
+                        <span><i class="bi bi-envelope-plus me-2"></i>{% trans "Invite Academic Staff" %}</span>
+                        <i class="bi bi-chevron-right ms-rtl-flip opacity-75"></i>
                     </a>
-                    <a href="{% url 'audit_log' %}" class="btn btn-outline-secondary btn-sm text-start">
-                        <i class="bi bi-journal-text me-2"></i>{% trans "System Audit Log" %}
+                    <a href="{% url 'audit_log' %}" class="btn btn-outline-secondary btn-sm text-start justify-content-between">
+                        <span><i class="bi bi-journal-text me-2"></i>{% trans "System Audit Log" %}</span>
+                        <i class="bi bi-chevron-right ms-rtl-flip opacity-75"></i>
                     </a>
                 {% endif %}
             </div>
@@ -102,7 +128,7 @@
     <div class="col-lg-8">
         <div class="card">
             <div class="card-header">
-                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Update Information" %}</h2>
+                <h2 class="h6 fw-bold text-primary mb-0"><i class="bi bi-pencil-square me-2"></i>{% trans "Update Information" %}</h2>
             </div>
             <div class="card-body p-4">
                 {% if form.non_field_errors %}
@@ -113,11 +139,41 @@
                     </div>
                 {% endif %}
 
-                <form method="post" novalidate>
+                <form method="post" enctype="multipart/form-data" novalidate>
                     {% csrf_token %}
+                    <input type="hidden" name="action" value="update_profile">
                     <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.profile_image.id_for_label }}">
+                                {{ form.profile_image.label }}
+                            </label>
+                            <div class="d-flex flex-wrap align-items-center gap-3 p-3 rounded border bg-body-tertiary">
+                                {% if user.profile_image %}
+                                    <img src="{{ user.profile_image.url }}" alt="{{ user.full_name|default:user.email }}"
+                                         class="rounded-circle object-fit-cover border" style="width: 52px; height: 52px;">
+                                {% else %}
+                                    <span class="avatar-initials">
+                                        {{ user.full_name|default:user.email|initials }}
+                                    </span>
+                                {% endif %}
+                                <div class="flex-grow-1 min-w-0">
+                                    {{ form.profile_image }}
+                                    <div class="form-text">{% trans "JPG, PNG, or WebP up to 2 MB." %}</div>
+                                </div>
+                                {% if user.profile_image %}
+                                    <button type="submit" name="action" value="remove_avatar" class="btn btn-sm btn-outline-danger text-nowrap">
+                                        <i class="bi bi-trash me-1"></i>{% trans "Remove" %}
+                                    </button>
+                                {% endif %}
+                            </div>
+                            {% if form.profile_image.errors %}
+                                <div class="text-danger small mt-1">{{ form.profile_image.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
                         {% for field in form %}
-                            <div class="col-md-6">
+                            {% if field.name != 'profile_image' %}
+                            <div class="{% if field.name == 'expertise' %}col-12{% else %}col-md-6{% endif %}">
                                 <label class="form-label" for="{{ field.id_for_label }}">
                                     {{ field.label }}
                                 </label>
@@ -129,12 +185,56 @@
                                     <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
                                 {% endif %}
                             </div>
+                            {% endif %}
                         {% endfor %}
                     </div>
 
                     <div class="border-top mt-4 pt-3 text-end">
                         <button type="submit" class="btn btn-primary px-4 fw-semibold">
-                            {% trans "Save Changes" %}
+                            <i class="bi bi-check2-circle me-1"></i>{% trans "Save Changes" %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0"><i class="bi bi-shield-lock me-2"></i>{% trans "Account Security" %}</h2>
+            </div>
+            <div class="card-body p-4">
+                {% if password_form.non_field_errors %}
+                    <div class="alert ms-alert alert-danger py-2 mb-3" role="alert">
+                        {% for error in password_form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="change_password">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="{{ password_form.old_password.id_for_label }}">{{ password_form.old_password.label }}</label>
+                            {{ password_form.old_password }}
+                            {% if password_form.old_password.errors %}<div class="text-danger small mt-1">{{ password_form.old_password.errors|striptags }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ password_form.new_password1.id_for_label }}">{{ password_form.new_password1.label }}</label>
+                            {{ password_form.new_password1 }}
+                            {% if password_form.new_password1.errors %}<div class="text-danger small mt-1">{{ password_form.new_password1.errors|striptags }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ password_form.new_password2.id_for_label }}">{{ password_form.new_password2.label }}</label>
+                            {{ password_form.new_password2 }}
+                            {% if password_form.new_password2.errors %}<div class="text-danger small mt-1">{{ password_form.new_password2.errors|striptags }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="border-top mt-4 pt-3 text-end">
+                        <button type="submit" class="btn btn-outline-primary px-4 fw-semibold">
+                            <i class="bi bi-key me-1"></i>{% trans "Update Password" %}
                         </button>
                     </div>
                 </form>

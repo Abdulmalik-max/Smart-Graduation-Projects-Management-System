@@ -629,7 +629,7 @@ dl dd {
     border-top: 1px solid var(--ms-border);
 }
 
-.ms-card-header-brand {
+.card-header.ms-card-header-brand {
     background-color: var(--ms-bg-header);
     color: #ffffff;
     border-bottom: 2px solid var(--ms-gold);
@@ -740,6 +740,16 @@ dl dd {
     font-size: 0.8125rem;
     line-height: 1.15rem;
     border-radius: calc(var(--radius) - 2px);
+}
+
+.btn.text-start {
+    justify-content: flex-start;
+    text-align: start;
+}
+
+[dir="rtl"] .ms-rtl-flip {
+    display: inline-block;
+    transform: scaleX(-1);
 }
 
 .btn-lg {
@@ -1011,10 +1021,45 @@ a.badge:hover {
     transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
 }
 
+.form-select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    padding: 0.5rem 2.25rem 0.5rem 0.75rem;
+    background-position: right 0.75rem center;
+    background-size: 14px 10px;
+    height: auto;
+    min-height: 0;
+}
+
+[dir="rtl"] .form-select {
+    padding: 0.5rem 0.75rem 0.5rem 2.25rem;
+    background-position: left 0.75rem center;
+}
+
 .form-control-sm,
 .form-select-sm {
     padding: 0.325rem 0.625rem;
     font-size: 0.8125rem;
+    line-height: 1.15rem;
+}
+
+.form-select-sm {
+    padding: 0.325rem 2rem 0.325rem 0.625rem;
+    background-position: right 0.6rem center;
+    background-size: 12px 9px;
+}
+
+[dir="rtl"] .form-select-sm {
+    padding: 0.325rem 0.625rem 0.325rem 2rem;
+    background-position: left 0.6rem center;
+}
+
+[data-bs-theme="dark"] input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+[data-bs-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,
+[data-bs-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.85);
+    cursor: pointer;
 }
 
 .form-control::placeholder {

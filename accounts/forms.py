@@ -9,9 +9,14 @@ class BootstrapFormMixin:
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field_name, field in self.fields.items():
-            if isinstance(field.widget, forms.CheckboxSelectMultiple):
+            if isinstance(field.widget, (forms.CheckboxSelectMultiple, forms.RadioSelect)):
                 continue
-            css_class = "form-select" if isinstance(field.widget, forms.Select) else "form-control"
+            if isinstance(field.widget, forms.CheckboxInput):
+                css_class = "form-check-input"
+            elif isinstance(field.widget, forms.Select):
+                css_class = "form-select"
+            else:
+                css_class = "form-control"
             field.widget.attrs.setdefault("class", css_class)
 
 
@@ -168,22 +173,57 @@ class StaffInviteForm(BootstrapFormMixin, forms.ModelForm):
 
 
 class ProfileUpdateForm(BootstrapFormMixin, forms.ModelForm):
+    DEPARTMENT_LABELS = {
+        "CS": _("CS — Computer Science"),
+        "IS": _("IS — Information Systems"),
+        "IT": _("IT — Information Technology"),
+        "CYS": _("CYS — Cybersecurity"),
+        "AI": _("AI — Artificial Intelligence"),
+        "DS": _("DS — Data Science"),
+    }
+
     class Meta:
         model = User
-        fields = ["full_name", "phone", "department", "academic_degree", "expertise"]
+        fields = ["profile_image", "full_name", "phone", "department", "academic_degree", "expertise"]
         labels = {
+            "profile_image": _("Profile Photo"),
             "full_name": _("Full Name"),
             "phone": _("Phone Number"),
             "department": _("Department"),
             "academic_degree": _("Academic Degree"),
             "expertise": _("Expertise"),
         }
+        widgets = {
+            "profile_image": forms.FileInput(attrs={"accept": "image/png,image/jpeg,image/webp"}),
+            "full_name": forms.TextInput(attrs={"placeholder": _("Enter your full name")}),
+            "phone": forms.TextInput(attrs={"placeholder": _("e.g., 77xxxxxxx")}),
+            "expertise": forms.Textarea(
+                attrs={
+                    "rows": 3,
+                    "placeholder": _("e.g., Machine Learning, Cloud Computing, Cybersecurity..."),
+                }
+            ),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        if "department" in self.fields:
+            dept_field = self.fields["department"]
+            dept_field.empty_label = _("Select Department")
+            dept_field.label_from_instance = lambda obj: self.DEPARTMENT_LABELS.get(obj.name, obj.name)
         if self.instance and self.instance.role == User.Role.STUDENT:
             self.fields.pop("academic_degree", None)
             self.fields.pop("expertise", None)
+
+    def clean_profile_image(self):
+        image = self.cleaned_data.get("profile_image")
+        if image and hasattr(image, "size"):
+            if image.size > 2 * 1024 * 1024:
+                raise forms.ValidationError(_("Profile photo must be 2 MB or smaller."))
+            ext = image.name.rsplit(".", 1)[-1].lower() if "." in image.name else ""
+            if ext not in {"jpg", "jpeg", "png", "webp"}:
+                raise forms.ValidationError(_("Please upload a JPG, PNG, or WebP image."))
+        return image
 
 
 class AdminUserUpdateForm(BootstrapFormMixin, forms.ModelForm):

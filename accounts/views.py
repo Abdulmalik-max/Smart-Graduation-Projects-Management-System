@@ -5,9 +5,9 @@ import csv
 from django.core.paginator import Paginator
 from django.http import HttpResponse
 from django.contrib import messages
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import SetPasswordForm
+from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm
 from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
 from django.db.models import Q
@@ -216,25 +216,65 @@ def logout_view(request):
 
 
 # ********************* Profile *********************
+def _build_password_change_form(user, data=None):
+    pw_form = PasswordChangeForm(user, data)
+    for field in pw_form.fields.values():
+        field.widget.attrs.setdefault("class", "form-control")
+    return pw_form
+
+
 @login_required
 def profile_view(request):
-    if request.method == "POST":
-        form = ProfileUpdateForm(request.POST, instance=request.user)
-        if form.is_valid():
-            form.save()
-            log_audit(
-                user=request.user,
-                action="PROFILE_UPDATED",
-                entity_type="User",
-                entity_id=request.user.user_id,
-                request=request,
-            )
-            messages.success(request, "Profile updated successfully.")
-            return redirect("profile")
-    else:
-        form = ProfileUpdateForm(instance=request.user)
+    form = ProfileUpdateForm(instance=request.user)
+    password_form = _build_password_change_form(request.user)
 
-    return render(request, "accounts/profile.html", {"form": form})
+    if request.method == "POST":
+        action = request.POST.get("action", "update_profile")
+        if action == "remove_avatar":
+            if request.user.profile_image:
+                request.user.profile_image.delete(save=True)
+                log_audit(
+                    user=request.user,
+                    action="PROFILE_AVATAR_REMOVED",
+                    entity_type="User",
+                    entity_id=request.user.user_id,
+                    request=request,
+                )
+                messages.success(request, "Profile photo removed.")
+            return redirect("profile")
+        if action == "change_password":
+            password_form = _build_password_change_form(request.user, request.POST)
+            if password_form.is_valid():
+                user = password_form.save()
+                update_session_auth_hash(request, user)
+                log_audit(
+                    user=request.user,
+                    action="PASSWORD_CHANGED",
+                    entity_type="User",
+                    entity_id=request.user.user_id,
+                    request=request,
+                )
+                messages.success(request, "Password updated successfully.")
+                return redirect("profile")
+        else:
+            form = ProfileUpdateForm(request.POST, request.FILES, instance=request.user)
+            if form.is_valid():
+                form.save()
+                log_audit(
+                    user=request.user,
+                    action="PROFILE_UPDATED",
+                    entity_type="User",
+                    entity_id=request.user.user_id,
+                    request=request,
+                )
+                messages.success(request, "Profile updated successfully.")
+                return redirect("profile")
+
+    return render(
+        request,
+        "accounts/profile.html",
+        {"form": form, "password_form": password_form},
+    )
 
 
 logger = logging.getLogger(__name__)

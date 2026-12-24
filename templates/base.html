@@ -62,7 +62,7 @@
             </button>
 
             <div class="collapse navbar-collapse" id="mainNav">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1 align-items-lg-center">
+                <ul class="navbar-nav me-auto me-lg-3 mb-2 mb-lg-0 gap-1 align-items-lg-center">
                     <li class="nav-item">
                         <a class="nav-link {% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'landing' %}active{% endif %}"
                             href="{% url 'landing' %}">{% trans "Home" %}</a>
@@ -261,16 +261,26 @@
                     <div class="dropdown">
                         <button class="btn btn-neutral btn-sm dropdown-toggle d-flex align-items-center gap-2 rounded-pill pe-3 ps-1 py-1"
                             type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            {% if user.profile_image %}
+                            <img src="{{ user.profile_image.url }}" alt="{{ user.full_name|default:user.email }}"
+                                 class="rounded-circle object-fit-cover" style="width: 28px; height: 28px;">
+                            {% else %}
                             <span class="avatar-initials avatar-initials-sm">
                                 {{ user.full_name|default:user.email|initials }}
                             </span>
+                            {% endif %}
                             <span class="ms-user-name">{{ user.full_name|default:user.email }}</span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow-sm border">
                             <li class="px-3 py-2 border-bottom d-flex align-items-center gap-2">
+                                {% if user.profile_image %}
+                                <img src="{{ user.profile_image.url }}" alt="{{ user.full_name|default:user.email }}"
+                                     class="rounded-circle object-fit-cover" style="width: 36px; height: 36px;">
+                                {% else %}
                                 <span class="avatar-initials">
                                     {{ user.full_name|default:user.email|initials }}
                                 </span>
+                                {% endif %}
                                 <div class="min-w-0">
                                     <div class="fw-semibold small text-truncate">{{ user.full_name|default:user.email }}</div>
                                     <div class="text-secondary small text-truncate">{{ user.email }}</div>

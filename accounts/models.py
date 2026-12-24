@@ -68,6 +68,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     username = models.CharField(max_length=100, unique=True, blank=True, null=True)
     full_name = models.CharField(max_length=255)
     phone = models.CharField(max_length=13, blank=True)
+    profile_image = models.ImageField(upload_to="avatars/", blank=True, null=True)
     department = models.ForeignKey(Department, on_delete=models.SET_NULL, related_name='users', null=True, blank=True)
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.STUDENT)
     status = models.CharField(max_length=25, choices=Status.choices, default=Status.PENDING_VERIFICATION)
