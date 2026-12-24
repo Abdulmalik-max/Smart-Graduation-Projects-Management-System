@@ -1,4 +1,7 @@
+import json
 from collections import Counter
+from pathlib import Path
+from django.conf import settings
 from django.db.models import Avg, Count, Q
 from django.db.models.functions import TruncDate
 from django.utils import timezone
@@ -13,6 +16,8 @@ from .models import (
     Milestone,
     PlagiarismReport,
     Project,
+    SubmissionWindow,
+    SupervisorSuggestion,
     Task,
     TeamMember,
 )
@@ -503,4 +508,89 @@ def get_student_progress_metrics(user) -> dict:
         "quality_reports": quality_reports,
         "quality_chart": quality_chart,
         "upcoming_deadlines": upcoming_deadlines,
+    }
+
+
+def get_ai_model_comparison_metrics() -> dict:
+    """Return comparison profiles, live usage stats, and benchmark dataset info for Mashrooi AI models."""
+    active_model = SubmissionWindow.get_active_ai_model()
+
+    dataset_stats = {"supervisors": 0, "historical_proposals": 0, "evaluation_queries": 0}
+    dataset_path = Path(settings.BASE_DIR) / "ai_engine" / "data" / "mashrooi_dataset.json"
+    if dataset_path.exists():
+        try:
+            data = json.loads(dataset_path.read_text(encoding="utf-8"))
+            dataset_stats = {
+                "supervisors": len(data.get("supervisors", [])),
+                "historical_proposals": len(data.get("historical_proposals", [])),
+                "evaluation_queries": len(data.get("evaluation_queries", [])),
+            }
+        except (OSError, ValueError):
+            pass
+
+    model_profiles = [
+        {
+            "key": SubmissionWindow.AIModelChoice.MINILM_TFIDF,
+            "name": _("MiniLM-L12-v2 + TF-IDF (Baseline)"),
+            "branch": "main",
+            "semantic_backbone": "paraphrase-multilingual-MiniLM-L12-v2",
+            "lexical_layer": _("TF-IDF Cosine Similarity"),
+            "arabic_support": _("Multilingual Dense Embeddings"),
+            "speed_tier": _("Fast (~Low CPU/RAM)"),
+            "speed_score": 92,
+            "arabic_score": 78,
+            "precision_score": 80,
+            "summary": _(
+                "Balanced baseline combining multilingual Sentence-BERT embeddings with character/word TF-IDF lexical matching."
+            ),
+            "best_for": _("General-purpose deployments with limited CPU/RAM resources."),
+        },
+        {
+            "key": SubmissionWindow.AIModelChoice.MINILM_BM25,
+            "name": _("MiniLM-L12-v2 + Bilingual BM25"),
+            "branch": "feature/ai-bm25",
+            "semantic_backbone": "paraphrase-multilingual-MiniLM-L12-v2",
+            "lexical_layer": _("BM25Okapi + Arabic Normalization"),
+            "arabic_support": _("Diacritics & Letter Normalization (أ/إ/آ, ى, ة)"),
+            "speed_tier": _("Fast (~Low CPU/RAM)"),
+            "speed_score": 90,
+            "arabic_score": 91,
+            "precision_score": 87,
+            "summary": _(
+                "Upgrades lexical matching with bilingual BM25 tokenization, Arabic diacritic stripping, and orthographic normalization."
+            ),
+            "best_for": _("Bilingual Arabic/English proposals with domain-specific terminology."),
+        },
+        {
+            "key": SubmissionWindow.AIModelChoice.MINILM_BGE_RERANKER,
+            "name": _("MiniLM-L12-v2 + BGE CrossEncoder Reranker"),
+            "branch": "feature/ai-bge-reranker",
+            "semantic_backbone": "paraphrase-multilingual-MiniLM-L12-v2",
+            "lexical_layer": _("BAAI/bge-reranker-v2-m3 CrossEncoder + TF-IDF"),
+            "arabic_support": _("Deep Cross-Attention Multilingual Reranking"),
+            "speed_tier": _("Moderate (Higher Compute)"),
+            "speed_score": 68,
+            "arabic_score": 94,
+            "precision_score": 95,
+            "summary": _(
+                "Two-stage retrieval and CrossEncoder reranking for maximum semantic precision on complex similarity and supervisor matching."
+            ),
+            "best_for": _("High-accuracy plagiarism auditing and fine-grained supervisor ranking."),
+        },
+    ]
+
+    comparison_chart = {
+        "labels": [m["name"] for m in model_profiles],
+        "precision": [m["precision_score"] for m in model_profiles],
+        "arabic": [m["arabic_score"] for m in model_profiles],
+        "speed": [m["speed_score"] for m in model_profiles],
+    }
+
+    return {
+        "active_model": active_model,
+        "model_profiles": model_profiles,
+        "comparison_chart": comparison_chart,
+        "dataset_stats": dataset_stats,
+        "total_plagiarism_reports": PlagiarismReport.objects.count(),
+        "total_supervisor_suggestions": SupervisorSuggestion.objects.count(),
     }

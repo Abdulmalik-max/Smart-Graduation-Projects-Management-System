@@ -927,6 +927,16 @@ a.badge:hover {
 /* --------------------------------------------------------------------------
    Tables (shadcn/ui Data Table)
    -------------------------------------------------------------------------- */
+.table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.card > .table-responsive {
+    border-bottom-left-radius: var(--radius);
+    border-bottom-right-radius: var(--radius);
+}
+
 .table {
     --bs-table-bg: transparent;
     --bs-table-color: var(--foreground);
@@ -934,6 +944,7 @@ a.badge:hover {
     --bs-table-hover-bg: var(--ms-bg-hover);
     font-size: 0.875rem;
     margin-bottom: 0;
+    width: 100%;
 }
 
 .table > thead > tr > th {
@@ -946,6 +957,7 @@ a.badge:hover {
     padding: 0.65rem 0.875rem;
     border-bottom: 1px solid var(--border);
     white-space: nowrap;
+    vertical-align: middle;
 }
 
 [dir="rtl"] .table > thead > tr > th {
@@ -954,11 +966,21 @@ a.badge:hover {
     font-size: 0.8rem;
 }
 
+[dir="rtl"] .table th:not(.text-end):not(.text-center),
+[dir="rtl"] .table td:not(.text-end):not(.text-center) {
+    text-align: start;
+}
+
 .table > tbody > tr > td {
     padding: 0.85rem 1rem;
     vertical-align: middle;
     border-color: var(--border);
+    overflow-wrap: break-word;
     transition: background-color 150ms ease;
+}
+
+.table > tbody > tr:last-child > td {
+    border-bottom-width: 0;
 }
 
 .table-sm > thead > tr > th,
@@ -1055,6 +1077,37 @@ a.badge:hover {
     border-radius: 0.5rem;
     border-width: 1px;
     font-size: 0.875rem;
+}
+
+.ms-alert.alert-dismissible {
+    padding-inline: 1rem;
+}
+
+.ms-alert.alert-dismissible .btn-close {
+    position: static;
+    padding: 0.5rem;
+    margin: 0;
+    margin-inline-start: auto;
+    flex-shrink: 0;
+}
+
+[dir="rtl"] .alert-dismissible {
+    padding-right: 1rem;
+    padding-left: 3rem;
+}
+
+[dir="rtl"] .alert-dismissible .btn-close {
+    right: auto;
+    left: 0;
+}
+
+[dir="rtl"] .ms-alert.alert-dismissible {
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+[data-bs-theme="dark"] .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
 }
 
 /* --------------------------------------------------------------------------

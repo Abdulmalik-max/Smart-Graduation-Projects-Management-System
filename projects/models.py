@@ -14,20 +14,35 @@ def generate_unique_team_code(length=8):
 
 class SubmissionWindow(models.Model):
     """
-        - Configures proposal submission deadlines and AI plagiarism threshold.
+        - Configures proposal submission deadlines, AI plagiarism threshold, and active AI model.
     """
+    class AIModelChoice(models.TextChoices):
+        MINILM_TFIDF = "MINILM_TFIDF", _("MiniLM-L12-v2 + TF-IDF (Baseline)")
+        MINILM_BM25 = "MINILM_BM25", _("MiniLM-L12-v2 + Bilingual BM25")
+        MINILM_BGE_RERANKER = "MINILM_BGE_RERANKER", _("MiniLM-L12-v2 + BGE CrossEncoder Reranker")
+
     window_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     academic_year = models.CharField(max_length=20, default="2026-2027")
     proposal_deadline = models.DateTimeField()
     min_team_members = models.PositiveSmallIntegerField(default=2)
     max_team_members = models.PositiveSmallIntegerField(default=5)
     plagiarism_flag_threshold = models.FloatField(default=35.0)
+    active_ai_model = models.CharField(
+        max_length=40,
+        choices=AIModelChoice.choices,
+        default=AIModelChoice.MINILM_TFIDF,
+    )
     is_active = models.BooleanField(default=True)
 
     @classmethod
     def get_active_flag_threshold(cls) -> float:
         window = cls.objects.filter(is_active=True).first() or cls.objects.first()
         return float(window.plagiarism_flag_threshold) if window else 35.0
+
+    @classmethod
+    def get_active_ai_model(cls) -> str:
+        window = cls.objects.filter(is_active=True).first() or cls.objects.first()
+        return window.active_ai_model if window else cls.AIModelChoice.MINILM_TFIDF
 
     def is_open(self):
         return self.is_active and timezone.now() <= self.proposal_deadline

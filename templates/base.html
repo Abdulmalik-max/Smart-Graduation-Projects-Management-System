@@ -117,7 +117,7 @@
                     </li>
                     {% elif user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
                     <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'coordinator_analytics' or request.resolver_match.url_name == 'ai_quality_analytics' or request.resolver_match.url_name == 'evaluation_analytics' %}active{% endif %}"
+                        <a class="nav-link {% if request.resolver_match.url_name == 'coordinator_analytics' or request.resolver_match.url_name == 'ai_quality_analytics' or request.resolver_match.url_name == 'ai_model_comparison' or request.resolver_match.url_name == 'evaluation_analytics' %}active{% endif %}"
                             href="{% url 'projects:coordinator_analytics' %}">{% trans "Analytics" %}</a>
                     </li>
                     {% if nav_coordinator_settings_url %}

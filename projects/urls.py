@@ -65,6 +65,7 @@ urlpatterns = [
     path("<uuid:project_id>/archive/", views.archive_project_view, name="archive_project"),
     path("coordinator/analytics/", views.coordinator_analytics_view, name="coordinator_analytics"),
     path("analytics/ai-quality/", analytics_views.ai_quality_analytics_view, name="ai_quality_analytics"),
+    path("analytics/ai-models/", analytics_views.ai_model_comparison_view, name="ai_model_comparison"),
     path("analytics/evaluations/", analytics_views.evaluation_analytics_view, name="evaluation_analytics"),
     path("analytics/supervisor/", analytics_views.supervisor_analytics_view, name="supervisor_analytics"),
     path("analytics/my-progress/", analytics_views.student_analytics_view, name="student_analytics"),

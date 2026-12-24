@@ -11,6 +11,7 @@ from PIL import Image
 
 from accounts.models import Department, User
 from projects.analytics_services import (
+    get_ai_model_comparison_metrics,
     get_ai_quality_metrics,
     get_evaluation_defense_metrics,
     get_student_progress_metrics,
@@ -29,6 +30,7 @@ from projects.models import (
     PlagiarismReport,
     Project,
     Proposal,
+    SubmissionWindow,
     Task,
     Team,
     TeamMember,
@@ -453,3 +455,81 @@ class AnalyticsAccessAndMetricsTests(TestCase):
         self.assertEqual(stu_metrics["milestone_completion_pct"], 50.0)
         self.assertEqual(stu_metrics["task_counts"], {"TODO": 1, "IN_PROGRESS": 1, "DONE": 1})
         self.assertEqual(stu_metrics["quality_chart"]["scores"], [65.0, 85.0])
+
+
+class AIModelComparisonTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            email="admin_ai@su.edu.ye",
+            full_name="Admin AI",
+            password="Password123!",
+            role=User.Role.ADMIN,
+            status=User.Status.ACTIVE,
+        )
+        self.coordinator = User.objects.create_user(
+            email="coord_ai@su.edu.ye",
+            full_name="Coord AI",
+            password="Password123!",
+            role=User.Role.COORDINATOR,
+            status=User.Status.ACTIVE,
+        )
+        self.student = User.objects.create_user(
+            email="stud_ai@su.edu.ye",
+            full_name="Student AI",
+            password="Password123!",
+            role=User.Role.STUDENT,
+            status=User.Status.ACTIVE,
+        )
+        self.window = SubmissionWindow.objects.create(
+            proposal_deadline=timezone.now() + timedelta(days=14),
+            is_active=True,
+        )
+
+    def test_comparison_metrics_returns_all_three_models(self):
+        metrics = get_ai_model_comparison_metrics()
+        self.assertEqual(metrics["active_model"], SubmissionWindow.AIModelChoice.MINILM_TFIDF)
+        self.assertEqual(len(metrics["model_profiles"]), 3)
+        keys = {m["key"] for m in metrics["model_profiles"]}
+        self.assertEqual(
+            keys,
+            {
+                SubmissionWindow.AIModelChoice.MINILM_TFIDF,
+                SubmissionWindow.AIModelChoice.MINILM_BM25,
+                SubmissionWindow.AIModelChoice.MINILM_BGE_RERANKER,
+            },
+        )
+
+    def test_admin_can_select_active_ai_model_and_non_admin_cannot(self):
+        url = reverse("projects:ai_model_comparison")
+
+        # Student cannot access GET or POST
+        self.client.force_login(self.student)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertEqual(
+            self.client.post(url, {"active_ai_model": SubmissionWindow.AIModelChoice.MINILM_BM25}).status_code,
+            403,
+        )
+
+        # Coordinator cannot POST to change model
+        self.client.force_login(self.coordinator)
+        self.assertEqual(
+            self.client.post(url, {"active_ai_model": SubmissionWindow.AIModelChoice.MINILM_BM25}).status_code,
+            403,
+        )
+
+        # Admin can POST to select model
+        self.client.force_login(self.admin)
+        resp = self.client.post(
+            url,
+            {"active_ai_model": SubmissionWindow.AIModelChoice.MINILM_BGE_RERANKER},
+        )
+        self.assertEqual(resp.status_code, 302)
+        self.window.refresh_from_db()
+        self.assertEqual(
+            self.window.active_ai_model,
+            SubmissionWindow.AIModelChoice.MINILM_BGE_RERANKER,
+        )
+        self.assertEqual(
+            SubmissionWindow.get_active_ai_model(),
+            SubmissionWindow.AIModelChoice.MINILM_BGE_RERANKER,
+        )

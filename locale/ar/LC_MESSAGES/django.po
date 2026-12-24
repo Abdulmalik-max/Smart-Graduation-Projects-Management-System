@@ -2355,3 +2355,120 @@ msgstr "الوزن"
 
 msgid "You are currently offline"
 msgstr "أنت غير متصل بالإنترنت حالياً"
+
+msgid "AI Models Comparison"
+msgstr "مقارنة نماذج الذكاء الاصطناعي"
+
+msgid "AI Models Comparison & Selection"
+msgstr "مقارنة واختيار نماذج الذكاء الاصطناعي"
+
+msgid "AI Models Comparison | Mashrooi"
+msgstr "مقارنة نماذج الذكاء الاصطناعي | مشروعي"
+
+msgid "Active AI model updated to %(model)s."
+msgstr "تم تحديث نموذج الذكاء الاصطناعي النشط إلى %(model)s."
+
+msgid "Arabic & Bilingual Support"
+msgstr "الدعم العربي وثنائي اللغة"
+
+msgid "Arabic Normalization"
+msgstr "تطبيع النصوص العربية"
+
+msgid "Available"
+msgstr "متاح"
+
+msgid "BAAI/bge-reranker-v2-m3 CrossEncoder + TF-IDF"
+msgstr "إعادة ترتيب BAAI/bge-reranker-v2-m3 + TF-IDF"
+
+msgid "BM25Okapi + Arabic Normalization"
+msgstr "BM25Okapi + تطبيع النصوص العربية"
+
+msgid "Benchmark Dataset:"
+msgstr "مجموعة بيانات القياس:"
+
+msgid "Best for:"
+msgstr "الأنسب لـ:"
+
+msgid "Bilingual Arabic/English proposals with domain-specific terminology."
+msgstr "المقترحات ثنائية اللغة (عربي/إنجليزي) ذات المصطلحات التخصصية."
+
+msgid "Currently Active"
+msgstr "نشط حالياً"
+
+msgid "Deep Cross-Attention Multilingual Reranking"
+msgstr "إعادة ترتيب متعدد اللغات بالانتباه المتقاطع العميق"
+
+msgid "Diacritics & Letter Normalization (أ/إ/آ, ى, ة)"
+msgstr "إزالة التشكيل وتطبيع الحروف (أ/إ/آ، ى، ة)"
+
+msgid "Evaluation Queries in Benchmark"
+msgstr "استعلامات التقييم في مجموعة القياس"
+
+msgid "Fast (~Low CPU/RAM)"
+msgstr "سريع (استهلاك منخفض للمعالج والذاكرة)"
+
+msgid "General-purpose deployments with limited CPU/RAM resources."
+msgstr "البيئات العامة ذات موارد المعالج والذاكرة المحدودة."
+
+msgid "High-accuracy plagiarism auditing and fine-grained supervisor ranking."
+msgstr "تدقيق التشابه عالي الدقة وترتيب المشرفين بدقة متقدمة."
+
+msgid "Inference Speed"
+msgstr "سرعة الاستدلال"
+
+msgid "Invalid AI model selection."
+msgstr "اختيار نموذج ذكاء اصطناعي غير صالح."
+
+msgid "Lexical / Reranking Layer"
+msgstr "الطبقة المعجمية / إعادة الترتيب"
+
+msgid "MiniLM-L12-v2 + BGE CrossEncoder Reranker"
+msgstr "MiniLM-L12-v2 + معيد الترتيب BGE CrossEncoder"
+
+msgid "MiniLM-L12-v2 + Bilingual BM25"
+msgstr "MiniLM-L12-v2 + BM25 ثنائي اللغة"
+
+msgid "MiniLM-L12-v2 + TF-IDF (Baseline)"
+msgstr "MiniLM-L12-v2 + TF-IDF (الأساسي)"
+
+msgid "Model"
+msgstr "النموذج"
+
+msgid "Model Capability Comparison"
+msgstr "مقارنة قدرات النماذج"
+
+msgid "Moderate (Higher Compute)"
+msgstr "متوسط (حسابات أعلى)"
+
+msgid "Multilingual Dense Embeddings"
+msgstr "تضمينات دلالية كثيفة متعددة اللغات"
+
+msgid "Plagiarism Reports Generated"
+msgstr "تقارير التشابه المُنشأة"
+
+msgid "Select Model"
+msgstr "اختيار النموذج"
+
+msgid "Select the active production model below."
+msgstr "اختر نموذج الإنتاج النشط أدناه."
+
+msgid "Semantic Backbone"
+msgstr "العمود الدلالي الأساسي"
+
+msgid "Semantic Precision"
+msgstr "الدقة الدلالية"
+
+msgid "Speed & Footprint"
+msgstr "السرعة واستهلاك الموارد"
+
+msgid "Supervisor Suggestions Generated"
+msgstr "اقتراحات المشرفين المُنشأة"
+
+msgid "System AI Telemetry"
+msgstr "قياسات الذكاء الاصطناعي للنظام"
+
+msgid "TF-IDF Cosine Similarity"
+msgstr "تشابه جيب التمام TF-IDF"
+
+msgid "Technical Architecture Comparison"
+msgstr "مقارنة البنية التقنية"
