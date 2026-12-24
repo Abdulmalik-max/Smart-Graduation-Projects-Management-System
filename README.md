@@ -6,13 +6,14 @@
 
 ## Key Features
 
-- **Role-Based Accounts & Security**: Supports `Student`, `Supervisor`, `Committee Member`, `Coordinator`, and `Administrator` roles with email-based authentication, staff invitation/activation links, password reset, temporary lockout after 3 failed login attempts, and an `AuditLog`.
+- **Role-Based Operational Dashboards (`/dashboard/`)**: Tailored daily command centers for `Student`, `Supervisor`, `Committee Member`, `Coordinator`, and `Administrator` roles. Coordinator/Admin dashboards surface an exception-first Live Action Queue with clickable KPIs, 1-click actions (proposal approval, advisor assignment/reassignment, automated reminders), an advisor workload & capacity tracker, and a 7-day defense & milestone schedule.
+- **Role-Based Accounts & Security**: Supports `Student`, `Supervisor`, `Committee Member`, `Coordinator`, and `Administrator` roles with email-based authentication, `@role_required` access enforcement across all pages and dashboards, staff invitation/activation links, password reset, temporary lockout after 3 failed login attempts, and an `AuditLog`.
 - **Team Formation & Proposals**: Configurable `SubmissionWindow` deadlines, team creation/joining via unique `TM-XXXXXXXX` codes, proposal submission/resubmission, and coordinator/supervisor review workflows.
 - **AI Plagiarism & Duplication Detection**: Compares proposals (title, domain, abstract, and extracted `.pdf`/`.docx` attachments) against historical proposals using multilingual Sentence-BERT (`paraphrase-multilingual-MiniLM-L12-v2`) and TF-IDF similarity, highlighting matching sentences.
 - **AI Supervisor Matching**: Ranks eligible supervisors by semantic similarity to the proposal, academic degree, and remaining supervision capacity.
 - **Milestones & Task Tracking**: Project milestones with weighted progress tracking, task assignments, and automated deadline reminders (`send_deadline_reminders`).
-- **Document Versioning & Template Quality Evaluation**: Versioned document workspace with threaded feedback and automated `.docx` compliance scoring (`TemplateQualityEvaluator`) against required front matter and chapter sections.
-- **Conflict-Free Defense Scheduling & Rubric Grading**: Automated room, supervisor, and committee availability checks with alternative slot suggestions (`ConflictFreeDefenseScheduler`), plus rubric-based project evaluation.
+- **Document Versioning & Template Quality Evaluation**: Versioned document workspace with threaded feedback and automated `.docx` compliance scoring (`TemplateQualityEvaluator`) covering front matter, cross-reference lists (`List of Figures`, `List of Tables`, `List of Abbreviations`), Chapters 1–7, prototype-screen appendices, and references.
+- **Conflict-Free Defense Scheduling & Interactive Rubric Grading**: Automated room, supervisor, and committee availability checks with alternative slot suggestions (`ConflictFreeDefenseScheduler`), plus an interactive rubric evaluation workspace with synchronized sliders, live total/standing preview, and project snapshot context.
 - **Bilingual Interface**: Full English (`en`) and Arabic (`ar`) localization via Django i18n.
 
 ---

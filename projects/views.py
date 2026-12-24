@@ -178,6 +178,7 @@ def landing_page_view(request):
 #   TEAM MANAGEMENT DASHBOARD, CREATE, JOIN & MANAGE MEMBERS
 # =========================================================================
 @login_required
+@role_required(User.Role.STUDENT)
 def team_dashboard_view(request):
     team = get_student_active_team(request.user)
     pending_requests = TeamMember.objects.filter(
@@ -322,6 +323,7 @@ def join_team_view(request):
 
 
 @login_required
+@role_required(User.Role.STUDENT, User.Role.COORDINATOR, User.Role.ADMIN)
 def manage_team_member_view(request, team_id):
     """
         - Add/approve/remove members and designate team leader.
@@ -1139,7 +1141,16 @@ def supervisor_matching_view(request, proposal_id):
 
 @login_required
 def evaluate_project_view(request, project_id):
-    project = get_object_or_404(Project, project_id=project_id)
+    project = get_object_or_404(
+        Project.objects.select_related(
+            "proposal", "team", "supervisor", "defense_schedule"
+        ).prefetch_related(
+            "team__memberships__user",
+            "milestones",
+            "evaluations__evaluator",
+        ),
+        project_id=project_id,
+    )
     is_evaluator = (
         request.user.role
         in [User.Role.COMMITTEE, User.Role.SUPERVISOR, User.Role.COORDINATOR, User.Role.ADMIN]
@@ -1172,6 +1183,7 @@ def evaluate_project_view(request, project_id):
 
             evaluation.scores = scores
             evaluation.comments = form.cleaned_data.get("comments", "")
+            evaluation.save(update_fields=["scores", "comments"])
             evaluation.calculate_total()
 
             log_audit(
@@ -1185,12 +1197,75 @@ def evaluate_project_view(request, project_id):
             messages.success(request, f"Evaluation saved successfully! Total Score: {evaluation.total_score}/100.")
             return redirect("projects:milestones_dashboard", project_id=project.project_id)
     else:
-        form = RubricEvaluationForm(rubric_criteria=rubric.criteria, initial_scores=evaluation.scores, initial={"comments": evaluation.comments})
+        form = RubricEvaluationForm(
+            rubric_criteria=rubric.criteria,
+            initial_scores=evaluation.scores,
+            initial={"comments": evaluation.comments},
+        )
+
+    criterion_rows = []
+    rubric_max_total = 0.0
+    for criterion in rubric.criteria:
+        name = criterion["name"]
+        max_score = float(criterion.get("max_score", 25))
+        rubric_max_total += max_score
+        criterion_rows.append(
+            {
+                "name": name,
+                "description": criterion.get("description", ""),
+                "max_score": max_score,
+                "field": form[name],
+            }
+        )
+
+    approved_members = [
+        m.user
+        for m in project.team.memberships.all()
+        if m.status == TeamMember.Status.APPROVED
+    ]
+    milestones = list(project.milestones.all())
+    completed_milestones_count = sum(
+        1 for m in milestones if m.status == Milestone.Status.COMPLETED
+    )
+    latest_doc_version = (
+        DocumentVersion.objects.select_related("document", "quality_report")
+        .filter(document__project=project)
+        .order_by("-uploaded_at")
+        .first()
+    )
+    latest_quality_report = (
+        getattr(latest_doc_version, "quality_report", None)
+        if latest_doc_version
+        else None
+    )
+    peer_evaluations = [
+        ev
+        for ev in project.evaluations.all()
+        if ev.evaluator_id != request.user.user_id and ev.total_score > 0
+    ]
+    peer_avg_score = (
+        round(sum(ev.total_score for ev in peer_evaluations) / len(peer_evaluations), 1)
+        if peer_evaluations
+        else None
+    )
 
     return render(
         request,
         "projects/evaluate_project.html",
-        {"project": project, "form": form, "evaluation": evaluation, "rubric": rubric}
+        {
+            "project": project,
+            "form": form,
+            "evaluation": evaluation,
+            "rubric": rubric,
+            "criterion_rows": criterion_rows,
+            "rubric_max_total": rubric_max_total or 100.0,
+            "approved_members": approved_members,
+            "completed_milestones_count": completed_milestones_count,
+            "total_milestones_count": len(milestones),
+            "latest_quality_report": latest_quality_report,
+            "peer_evaluations": peer_evaluations,
+            "peer_avg_score": peer_avg_score,
+        },
     )
 
 

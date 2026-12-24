@@ -336,3 +336,57 @@ class OperationalDashboardTests(TestCase):
         )
         self.assertEqual(resp_remind.status_code, 302)
         self.assertGreater(Notification.objects.count(), before_notifs)
+
+    def test_evaluate_project_view_renders_enhanced_ui_and_saves_scores(self):
+        from projects.models import Evaluation
+        from projects.views import evaluate_project_view
+
+        team = Team.objects.create(name="Eval Team", leader=self.student)
+        TeamMember.objects.create(team=team, user=self.student, status=TeamMember.Status.APPROVED)
+        proposal = Proposal.objects.create(
+            team=team,
+            title="Enhanced Eval Project",
+            abstract="Abstract",
+            domain="AI",
+            status=Proposal.Status.APPROVED,
+        )
+        project = Project.objects.create(
+            proposal=proposal,
+            team=team,
+            supervisor=self.supervisor,
+            status=Project.Status.IN_PROGRESS,
+        )
+        defense = Defense.objects.create(
+            project=project,
+            defense_date=date.today() + timedelta(days=3),
+            defense_time=time(11, 0),
+            room="Hall B",
+            scheduled_by=self.coordinator,
+        )
+        DefenseCommittee.objects.create(defense=defense, member=self.committee)
+
+        req_get = self.factory.get(reverse("projects:evaluate_project", args=[project.project_id]))
+        req_get.user = self.committee
+        req_get.session = self.client.session
+        req_get._messages = FallbackStorage(req_get)
+        resp_get = evaluate_project_view(req_get, project.project_id)
+        self.assertEqual(resp_get.status_code, 200)
+        self.assertContains(resp_get, "liveTotalScore")
+        self.assertContains(resp_get, "criterion-slider")
+        self.assertContains(resp_get, "Enhanced Eval Project")
+
+        self.client.force_login(self.committee)
+        resp_post = self.client.post(
+            reverse("projects:evaluate_project", args=[project.project_id]),
+            {
+                "Documentation & Quality": "22.5",
+                "System Implementation": "31.0",
+                "Presentation & Demo": "18.0",
+                "Q&A & Defense": "17.5",
+                "comments": "Well executed defense.",
+            },
+        )
+        self.assertEqual(resp_post.status_code, 302)
+        ev = Evaluation.objects.get(project=project, evaluator=self.committee)
+        self.assertEqual(ev.total_score, 89.0)
+        self.assertEqual(ev.comments, "Well executed defense.")

@@ -4,35 +4,297 @@
 {% block title %}{% trans "Project Evaluation | Mashrooi" %}{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center py-2">
-    <div class="col-lg-8">
-        <div class="card">
-            <div class="card-header ms-card-header-brand py-3 d-flex justify-content-between align-items-center gap-2">
-                <h1 class="h5 fw-bold mb-0">{% trans "Rubric-Based Project Evaluation" %}</h1>
-                <a href="{% url 'projects:milestones_dashboard' project.project_id %}" class="btn btn-sm btn-outline-light">
-                    {% trans "Back to Milestones" %}
-                </a>
-            </div>
-            <div class="card-body p-4">
-                <p class="text-secondary small mb-4">
-                    {% trans "Project:" %} <strong>{{ project.proposal.title }}</strong> · {% trans "Evaluator:" %} {{ request.user.full_name }}
-                </p>
+<!-- Header -->
+<header class="border-bottom pb-4 mb-4 d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                {{ rubric.title }} ({{ rubric.academic_year }})
+            </span>
+            {% if project.defense_schedule %}
+            <span class="badge bg-body-tertiary text-secondary border tabular-nums">
+                <i class="bi bi-calendar-event me-1"></i>{{ project.defense_schedule.defense_date|date:"M d, Y" }} · {{ project.defense_schedule.room }}
+            </span>
+            {% endif %}
+        </div>
+        <h1 class="h4 fw-bold text-primary mb-1" dir="auto">{{ project.proposal.title }}</h1>
+        <p class="text-secondary small mb-0" dir="auto">
+            {% trans "Team" %}: <strong>{{ project.team.name }}</strong>
+            {% if project.supervisor %} · {% trans "Supervisor" %}: {{ project.supervisor.full_name }}{% endif %}
+            · {% trans "Evaluator" %}: {{ request.user.full_name }}
+        </p>
+    </div>
 
-                <form method="post" novalidate>
-                    {% csrf_token %}
-                    {% for field in form %}
-                        <div class="mb-3">
-                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-                            {{ field }}
-                            {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors|striptags }}</div>{% endif %}
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'projects:document_workspace' project.project_id %}" class="btn btn-sm btn-neutral">
+            <i class="bi bi-folder2-open me-1"></i>{% trans "Documents" %}
+        </a>
+        <a href="{% url 'projects:milestones_dashboard' project.project_id %}" class="btn btn-sm btn-neutral">
+            <i class="bi bi-flag me-1"></i>{% trans "Milestones" %}
+        </a>
+        <a href="{% url 'projects:project_list' %}" class="btn btn-sm btn-outline-secondary">
+            {% trans "All Projects" %}
+        </a>
+    </div>
+</header>
+
+<form method="post" novalidate id="evaluationForm">
+    {% csrf_token %}
+    <div class="row g-4 align-items-start">
+        <!-- Left Column: Interactive Rubric Criteria & Feedback -->
+        <div class="col-lg-8">
+            <div class="d-flex flex-column gap-3">
+                {% for row in criterion_rows %}
+                <div class="card shadow-xs evaluation-criterion-card" data-max="{{ row.max_score }}">
+                    <div class="card-body p-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                            <div class="min-w-0">
+                                <label class="form-label fw-bold text-primary mb-1" for="{{ row.field.id_for_label }}" dir="auto">
+                                    {{ row.name }}
+                                </label>
+                                {% if row.description %}
+                                <p class="text-secondary small mb-0" dir="auto">{{ row.description }}</p>
+                                {% endif %}
+                            </div>
+                            <span class="badge bg-primary-subtle text-primary tabular-nums fs-6">
+                                <span class="criterion-current-val">0</span> / {{ row.max_score|floatformat:0 }}
+                            </span>
                         </div>
-                    {% endfor %}
-                    <button type="submit" class="btn btn-beam btn-beam-rect w-100 py-2 fw-semibold mt-3">
-                        <i class="bi bi-check2-square me-1"></i>{% trans "Submit Scores & Calculate Total" %}
-                    </button>
-                </form>
+
+                        <div class="row g-3 align-items-center mt-1">
+                            <div class="col-sm-8">
+                                <input type="range"
+                                       class="form-range criterion-slider"
+                                       min="0"
+                                       max="{{ row.max_score }}"
+                                       step="0.5"
+                                       value="{{ row.field.value|default:0 }}"
+                                       aria-label="{{ row.name }}">
+                                <div class="progress" style="height: 5px;">
+                                    <div class="progress-bar bg-primary criterion-progress" role="progressbar" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="input-group input-group-sm">
+                                    {{ row.field }}
+                                    <span class="input-group-text tabular-nums">/ {{ row.max_score|floatformat:0 }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-1 mt-3">
+                            <button type="button" class="btn btn-xs btn-neutral preset-score-btn" data-ratio="0.5">
+                                {% trans "Fair (50%)" %}
+                            </button>
+                            <button type="button" class="btn btn-xs btn-neutral preset-score-btn" data-ratio="0.75">
+                                {% trans "Good (75%)" %}
+                            </button>
+                            <button type="button" class="btn btn-xs btn-neutral preset-score-btn" data-ratio="0.9">
+                                {% trans "Very Good (90%)" %}
+                            </button>
+                            <button type="button" class="btn btn-xs btn-outline-primary preset-score-btn" data-ratio="1">
+                                {% trans "Full Marks (100%)" %}
+                            </button>
+                        </div>
+
+                        {% if row.field.errors %}
+                        <div class="text-danger small mt-2">{{ row.field.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+
+                <!-- Comments & Quick Feedback Chips -->
+                <div class="card shadow-xs">
+                    <div class="card-body p-4">
+                        <label class="form-label fw-bold text-primary mb-2" for="{{ form.comments.id_for_label }}">
+                            {{ form.comments.label }}
+                        </label>
+                        <div class="d-flex flex-wrap gap-1 mb-2">
+                            <button type="button" class="btn btn-xs btn-neutral comment-chip"
+                                    data-snippet="{% trans 'Strong system architecture and clean implementation.' %}">
+                                + {% trans "Strong architecture" %}
+                            </button>
+                            <button type="button" class="btn btn-xs btn-neutral comment-chip"
+                                    data-snippet="{% trans 'Well-structured documentation following the template.' %}">
+                                + {% trans "Clean documentation" %}
+                            </button>
+                            <button type="button" class="btn btn-xs btn-neutral comment-chip"
+                                    data-snippet="{% trans 'Confident defense presentation and clear Q&A responses.' %}">
+                                + {% trans "Clear defense" %}
+                            </button>
+                            <button type="button" class="btn btn-xs btn-neutral comment-chip"
+                                    data-snippet="{% trans 'Expand testing coverage and edge-case validation.' %}">
+                                + {% trans "Expand testing" %}
+                            </button>
+                        </div>
+                        <div dir="auto">{{ form.comments }}</div>
+                        {% if form.comments.errors %}
+                        <div class="text-danger small mt-2">{{ form.comments.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Sticky Live Score Summary & Project Context -->
+        <div class="col-lg-4">
+            <div class="position-sticky" style="top: 1.5rem;">
+                <!-- Live Score Summary -->
+                <div class="card shadow-xs ms-card-accent-primary mb-4">
+                    <div class="card-body p-4 text-center">
+                        <div class="small text-secondary text-uppercase fw-semibold mb-1">{% trans "Live Total Score" %}</div>
+                        <div class="display-4 fw-bold text-primary tabular-nums mb-1">
+                            <span id="liveTotalScore">0.0</span>
+                            <span class="fs-5 text-secondary fw-normal">/ {{ rubric_max_total|floatformat:0 }}</span>
+                        </div>
+                        <div class="mb-3">
+                            <span id="liveGradeBadge" class="badge bg-secondary-subtle text-secondary fs-6">—</span>
+                        </div>
+                        <div class="progress mb-3" style="height: 8px;">
+                            <div id="liveTotalProgress" class="progress-bar bg-primary" role="progressbar" style="width: 0%;"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-beam btn-beam-rect w-100 py-2 fw-semibold">
+                            <i class="bi bi-check2-square me-1"></i>{% trans "Submit Scores & Calculate Total" %}
+                        </button>
+                        {% if evaluation.total_score > 0 %}
+                        <div class="small text-secondary mt-2 tabular-nums">
+                            {% trans "Last saved:" %} {{ evaluation.total_score|floatformat:1 }} / {{ rubric_max_total|floatformat:0 }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Project Context Snapshot -->
+                <div class="card shadow-xs">
+                    <div class="card-header">
+                        <h2 class="h6 fw-bold text-primary mb-0">{% trans "Project Snapshot" %}</h2>
+                    </div>
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                            <span class="small text-secondary">{% trans "Milestones Completed" %}</span>
+                            <span class="fw-semibold small tabular-nums">{{ completed_milestones_count }} / {{ total_milestones_count }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                            <span class="small text-secondary">{% trans "Latest Doc Quality" %}</span>
+                            {% if latest_quality_report %}
+                            <span class="badge {% if latest_quality_report.is_compliant %}bg-success-subtle text-success{% else %}bg-warning-subtle text-dark{% endif %} tabular-nums">
+                                {{ latest_quality_report.quality_score|floatformat:1 }}%
+                            </span>
+                            {% else %}
+                            <span class="small text-muted">{% trans "Not evaluated" %}</span>
+                            {% endif %}
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                            <span class="small text-secondary">{% trans "Peer Evaluations" %}</span>
+                            {% if peer_avg_score is not None %}
+                            <span class="fw-semibold small tabular-nums">{{ peer_avg_score }} ({% blocktrans count c=peer_evaluations|length %}{{ c }} score{% plural %}{{ c }} scores{% endblocktrans %})</span>
+                            {% else %}
+                            <span class="small text-muted">{% trans "None yet" %}</span>
+                            {% endif %}
+                        </div>
+                        <div class="pt-2">
+                            <div class="small text-secondary mb-1">{% trans "Team Members" %}</div>
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for member in approved_members %}
+                                <span class="badge bg-body-tertiary text-body border" dir="auto">{{ member.full_name }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-</div>
+</form>
+
+<script>
+    (function () {
+        var maxTotal = parseFloat("{{ rubric_max_total }}") || 100;
+        var cards = document.querySelectorAll(".evaluation-criterion-card");
+        var totalEl = document.getElementById("liveTotalScore");
+        var totalProgress = document.getElementById("liveTotalProgress");
+        var gradeBadge = document.getElementById("liveGradeBadge");
+
+        function resolveStanding(pct) {
+            if (pct >= 90) return { label: "A+ · {% trans 'Excellent' %}", cls: "bg-success-subtle text-success" };
+            if (pct >= 80) return { label: "A · {% trans 'Very Good' %}", cls: "bg-primary-subtle text-primary" };
+            if (pct >= 70) return { label: "B · {% trans 'Good' %}", cls: "bg-info-subtle text-info" };
+            if (pct >= 60) return { label: "C · {% trans 'Satisfactory' %}", cls: "bg-warning-subtle text-dark" };
+            return { label: "F · {% trans 'Needs Improvement' %}", cls: "bg-danger-subtle text-danger" };
+        }
+
+        function updateAllTotals() {
+            var total = 0;
+            cards.forEach(function (card) {
+                var numInput = card.querySelector("input[type='number']");
+                var slider = card.querySelector(".criterion-slider");
+                var currentBadge = card.querySelector(".criterion-current-val");
+                var bar = card.querySelector(".criterion-progress");
+                var max = parseFloat(card.dataset.max) || 25;
+
+                var val = parseFloat(numInput.value);
+                if (isNaN(val)) val = 0;
+                val = Math.max(0, Math.min(max, val));
+
+                if (slider) slider.value = val;
+                if (currentBadge) currentBadge.textContent = Number.isInteger(val) ? val : val.toFixed(1);
+                if (bar) bar.style.width = ((val / max) * 100).toFixed(1) + "%";
+
+                total += val;
+            });
+
+            var pct = maxTotal > 0 ? Math.min(100, (total / maxTotal) * 100) : 0;
+            if (totalEl) totalEl.textContent = total.toFixed(1);
+            if (totalProgress) totalProgress.style.width = pct.toFixed(1) + "%";
+
+            if (gradeBadge) {
+                var standing = resolveStanding(pct);
+                gradeBadge.textContent = standing.label;
+                gradeBadge.className = "badge fs-6 " + standing.cls;
+            }
+        }
+
+        cards.forEach(function (card) {
+            var numInput = card.querySelector("input[type='number']");
+            var slider = card.querySelector(".criterion-slider");
+            var max = parseFloat(card.dataset.max) || 25;
+
+            if (slider && numInput) {
+                slider.addEventListener("input", function () {
+                    numInput.value = slider.value;
+                    updateAllTotals();
+                });
+                numInput.addEventListener("input", function () {
+                    updateAllTotals();
+                });
+            }
+
+            card.querySelectorAll(".preset-score-btn").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    var ratio = parseFloat(btn.dataset.ratio) || 0;
+                    var computed = Math.round(max * ratio * 2) / 2;
+                    numInput.value = computed;
+                    updateAllTotals();
+                });
+            });
+        });
+
+        var commentsBox = document.getElementById("{{ form.comments.id_for_label }}");
+        document.querySelectorAll(".comment-chip").forEach(function (chip) {
+            chip.addEventListener("click", function () {
+                if (!commentsBox) return;
+                var snippet = chip.dataset.snippet || "";
+                if (!snippet) return;
+                commentsBox.value = commentsBox.value.trim()
+                    ? commentsBox.value.trim() + "\n" + snippet
+                    : snippet;
+                commentsBox.focus();
+            });
+        });
+
+        updateAllTotals();
+    })();
+</script>
 {% endblock %}
