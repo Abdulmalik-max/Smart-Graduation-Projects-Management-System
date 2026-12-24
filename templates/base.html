@@ -8,6 +8,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="{% trans "Mashrooi — Academic Graduation Projects Management System, Faculty of Computer and Information Technology, Sana'a University." %}">
+    <meta name="theme-color" content="#0f766e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="{% trans 'Mashrooi' %}">
+    <link rel="manifest" href="{% static 'manifest.webmanifest' %}">
+    <link rel="apple-touch-icon" href="{% static 'img/pwa-192.png' %}">
     <title>{% block title %}{% trans "Mashrooi | Graduation Projects Portal — Sana'a University" %}{% endblock %}</title>
 
     <script>
@@ -95,9 +100,24 @@
                             href="{% url 'projects:project_list' %}">{% trans "Projects" %}</a>
                     </li>
                     {% endif %}
-                    {% if user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
+                    {% if user.role == 'STUDENT' %}
                     <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'coordinator_analytics' %}active{% endif %}"
+                        <a class="nav-link {% if request.resolver_match.url_name == 'student_analytics' %}active{% endif %}"
+                            href="{% url 'projects:student_analytics' %}">{% trans "Analytics" %}</a>
+                    </li>
+                    {% elif user.role == 'SUPERVISOR' %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'supervisor_analytics' %}active{% endif %}"
+                            href="{% url 'projects:supervisor_analytics' %}">{% trans "Analytics" %}</a>
+                    </li>
+                    {% elif user.role == 'COMMITTEE' %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'evaluation_analytics' %}active{% endif %}"
+                            href="{% url 'projects:evaluation_analytics' %}">{% trans "Analytics" %}</a>
+                    </li>
+                    {% elif user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'coordinator_analytics' or request.resolver_match.url_name == 'ai_quality_analytics' or request.resolver_match.url_name == 'evaluation_analytics' %}active{% endif %}"
                             href="{% url 'projects:coordinator_analytics' %}">{% trans "Analytics" %}</a>
                     </li>
                     {% if nav_coordinator_settings_url %}
@@ -167,6 +187,15 @@
                         aria-label="{% trans 'Toggle color theme' %}"
                         title="{% trans 'Toggle color theme' %}">
                         <i class="bi bi-moon" id="themeToggleIcon"></i>
+                    </button>
+
+                    <!-- PWA Install Button (shown only when browser fires beforeinstallprompt) -->
+                    <button type="button" id="pwaInstallBtn"
+                        class="ms-header-utility-btn d-none"
+                        aria-label="{% trans 'Install App' %}"
+                        title="{% trans 'Install Mashrooi App' %}">
+                        <i class="bi bi-download"></i>
+                        <span class="d-none d-xl-inline">{% trans "Install" %}</span>
                     </button>
 
                     {% if user.is_authenticated %}
@@ -414,7 +443,25 @@
                             </a>
                         </li>
                         {% endif %}
-                        {% if user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
+                        {% if user.role == 'STUDENT' %}
+                        <li>
+                            <a href="{% url 'projects:student_analytics' %}" class="ms-footer-link">
+                                <i class="bi bi-bar-chart"></i><span>{% trans "Analytics" %}</span>
+                            </a>
+                        </li>
+                        {% elif user.role == 'SUPERVISOR' %}
+                        <li>
+                            <a href="{% url 'projects:supervisor_analytics' %}" class="ms-footer-link">
+                                <i class="bi bi-bar-chart"></i><span>{% trans "Analytics" %}</span>
+                            </a>
+                        </li>
+                        {% elif user.role == 'COMMITTEE' %}
+                        <li>
+                            <a href="{% url 'projects:evaluation_analytics' %}" class="ms-footer-link">
+                                <i class="bi bi-bar-chart"></i><span>{% trans "Analytics" %}</span>
+                            </a>
+                        </li>
+                        {% elif user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
                         <li>
                             <a href="{% url 'projects:coordinator_analytics' %}" class="ms-footer-link">
                                 <i class="bi bi-bar-chart"></i><span>{% trans "Analytics" %}</span>
@@ -491,6 +538,44 @@
                 if (icon) icon.classList.replace("bi-eye-slash", "bi-eye");
             }
         }
+
+        // PWA Service Worker Registration & Install Prompt
+        (function () {
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", function () {
+                    navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});
+                });
+            }
+
+            var deferredPrompt = null;
+            var installBtn = document.getElementById("pwaInstallBtn");
+            if (!installBtn) return;
+
+            window.addEventListener("beforeinstallprompt", function (event) {
+                event.preventDefault();
+                deferredPrompt = event;
+                installBtn.classList.remove("d-none");
+            });
+
+            installBtn.addEventListener("click", function () {
+                if (!deferredPrompt) return;
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice
+                    .then(function () {
+                        deferredPrompt = null;
+                        installBtn.classList.add("d-none");
+                    })
+                    .catch(function () {
+                        deferredPrompt = null;
+                        installBtn.classList.add("d-none");
+                    });
+            });
+
+            window.addEventListener("appinstalled", function () {
+                deferredPrompt = null;
+                installBtn.classList.add("d-none");
+            });
+        })();
     </script>
     {% block extra_js %}{% endblock %}
 </body>

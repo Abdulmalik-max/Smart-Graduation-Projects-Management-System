@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "AI & Quality Analytics | Mashrooi" %}{% endblock %}
+
+{% block content %}
+{% include "includes/analytics_nav.html" %}
+
+<header class="border-bottom pb-4 mb-4">
+    <h1 class="h4 fw-bold text-primary mb-1">{% trans "AI Similarity & Document Quality Analytics" %}</h1>
+    <p class="text-secondary small mb-0">{% trans "Monitor proposal similarity distributions, flagged submissions, and automated .docx template compliance." %}</p>
+</header>
+
+<!-- Summary KPI Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-xs p-4 h-100 ms-card-accent-primary">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-primary text-white rounded-circle flex-shrink-0">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div>
+                    <div class="small text-secondary mb-1">{% trans "Average Similarity" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ avg_similarity }}%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-xs p-4 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-danger text-white rounded-circle flex-shrink-0">
+                    <i class="bi bi-flag"></i>
+                </div>
+                <div>
+                    <div class="small text-secondary mb-1">{% trans "Flagged Proposals" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ flagged_pct }}%</div>
+                    <div class="small text-secondary tabular-nums">{{ flagged_count }} / {{ total_plagiarism_reports }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-xs p-4 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-info text-white rounded-circle flex-shrink-0">
+                    <i class="bi bi-file-earmark-check"></i>
+                </div>
+                <div>
+                    <div class="small text-secondary mb-1">{% trans "Avg Document Quality" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ avg_quality_score }}%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-xs p-4 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-success text-white rounded-circle flex-shrink-0">
+                    <i class="bi bi-check2-circle"></i>
+                </div>
+                <div>
+                    <div class="small text-secondary mb-1">{% trans "Template Compliance" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ compliance_rate }}%</div>
+                    <div class="small text-secondary tabular-nums">{{ compliant_count }} / {{ total_quality_reports }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Similarity Score Distribution" %}</h2>
+            </div>
+            <div class="card-body">
+                {% if total_plagiarism_reports > 0 %}
+                <div style="height: 260px;">
+                    <canvas id="similarityDistChart" aria-label="{% trans 'Similarity Score Distribution' %}"></canvas>
+                </div>
+                {% else %}
+                <div class="empty-state py-5">
+                    <span class="empty-state-icon"><i class="bi bi-bar-chart"></i></span>
+                    <div class="empty-state-title">{% trans "No similarity reports yet" %}</div>
+                    <p class="empty-state-copy mb-0">{% trans "Similarity distributions will appear once proposals are analyzed." %}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Document Quality Trend" %}</h2>
+            </div>
+            <div class="card-body">
+                {% if quality_trend_chart.labels %}
+                <div style="height: 260px;">
+                    <canvas id="qualityTrendChart" aria-label="{% trans 'Document Quality Trend' %}"></canvas>
+                </div>
+                {% else %}
+                <div class="empty-state py-5">
+                    <span class="empty-state-icon"><i class="bi bi-graph-up"></i></span>
+                    <div class="empty-state-title">{% trans "No quality evaluations yet" %}</div>
+                    <p class="empty-state-copy mb-0">{% trans "Quality trends will appear once .docx documents are evaluated." %}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Flagged Proposals & Recurring Issues -->
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Flagged Proposals" %}</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead>
+                        <tr>
+                            <th>{% trans "Proposal" %}</th>
+                            <th>{% trans "Team" %}</th>
+                            <th class="text-end">{% trans "Similarity" %}</th>
+                            <th class="text-end">{% trans "Action" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rep in flagged_proposals %}
+                        <tr>
+                            <td class="fw-semibold">{{ rep.proposal.title }}</td>
+                            <td class="text-secondary">{{ rep.proposal.team.name }}</td>
+                            <td class="text-end tabular-nums">
+                                <span class="badge-soft badge-soft-danger">{{ rep.overall_similarity|floatformat:1 }}%</span>
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'projects:plagiarism_report' rep.proposal.proposal_id %}" class="btn btn-sm btn-outline-primary">
+                                    {% trans "Inspect" %}
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4">
+                                <div class="empty-state py-4">
+                                    <span class="empty-state-icon"><i class="bi bi-shield-check"></i></span>
+                                    <div class="empty-state-title">{% trans "No flagged proposals" %}</div>
+                                    <p class="empty-state-copy mb-0">{% trans "All checked proposals are currently below the similarity flag threshold." %}</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Recurring Formatting & Structural Issues" %}</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0 small">
+                    <thead>
+                        <tr>
+                            <th>{% trans "Issue" %}</th>
+                            <th>{% trans "Category" %}</th>
+                            <th class="text-end">{% trans "Occurrences" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for issue in recurring_issues %}
+                        <tr>
+                            <td class="fw-medium">{{ issue.name }}</td>
+                            <td>
+                                <span class="badge-soft {% if issue.category == 'Formatting' %}badge-soft-warning{% else %}badge-soft-info{% endif %}">
+                                    {{ issue.category }}
+                                </span>
+                            </td>
+                            <td class="text-end tabular-nums fw-semibold">{{ issue.count }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3">
+                                <div class="empty-state py-4">
+                                    <span class="empty-state-icon"><i class="bi bi-check2-all"></i></span>
+                                    <div class="empty-state-title">{% trans "No recurring issues detected" %}</div>
+                                    <p class="empty-state-copy mb-0">{% trans "Formatting and structural issues will be summarized here after document checks." %}</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ similarity_chart|json_script:"similarityChartData" }}
+{{ quality_trend_chart|json_script:"qualityTrendChartData" }}
+<script src="{% static 'js/chart.umd.min.js' %}"></script>
+<script>
+    (function () {
+        if (typeof Chart === "undefined") return;
+        var isDark = document.documentElement.getAttribute("data-bs-theme") === "dark";
+        var isRtl = document.documentElement.getAttribute("dir") === "rtl";
+        var textColor = isDark ? "#cbd5e1" : "#475569";
+        var gridColor = isDark ? "rgba(148, 163, 184, 0.15)" : "rgba(100, 116, 139, 0.12)";
+
+        var simEl = document.getElementById("similarityChartData");
+        var simCanvas = document.getElementById("similarityDistChart");
+        if (simEl && simCanvas) {
+            var simData = JSON.parse(simEl.textContent);
+            new Chart(simCanvas, {
+                type: "bar",
+                data: {
+                    labels: simData.labels,
+                    datasets: [{
+                        label: "{% trans 'Proposals' %}",
+                        data: simData.counts,
+                        backgroundColor: ["#0f766e", "#d4a853", "#dc2626"],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { rtl: isRtl } },
+                    scales: {
+                        x: { ticks: { color: textColor }, grid: { display: false } },
+                        y: { beginAtZero: true, position: isRtl ? "right" : "left", ticks: { precision: 0, color: textColor }, grid: { color: gridColor } }
+                    }
+                }
+            });
+        }
+
+        var trendEl = document.getElementById("qualityTrendChartData");
+        var trendCanvas = document.getElementById("qualityTrendChart");
+        if (trendEl && trendCanvas) {
+            var trendData = JSON.parse(trendEl.textContent);
+            new Chart(trendCanvas, {
+                type: "line",
+                data: {
+                    labels: trendData.labels,
+                    datasets: [{
+                        label: "{% trans 'Average Score (%)' %}",
+                        data: trendData.scores,
+                        borderColor: isDark ? "#14b8a6" : "#0f766e",
+                        backgroundColor: isDark ? "rgba(20, 184, 166, 0.16)" : "rgba(15, 118, 110, 0.12)",
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: textColor } }, tooltip: { rtl: isRtl } },
+                    scales: {
+                        x: { ticks: { color: textColor }, grid: { display: false } },
+                        y: { min: 0, max: 100, position: isRtl ? "right" : "left", ticks: { color: textColor }, grid: { color: gridColor } }
+                    }
+                }
+            });
+        }
+    })();
+</script>
+{% endblock %}

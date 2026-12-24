@@ -4,6 +4,7 @@
 {% block title %}{% trans "Coordinator Analytics & Archive | Mashrooi" %}{% endblock %}
 
 {% block content %}
+{% include "includes/analytics_nav.html" %}
 <header class="border-bottom pb-4 mb-4 d-flex flex-wrap justify-content-between align-items-end gap-3">
     <div>
         <p class="text-secondary small mb-1">{% blocktrans with name=user.full_name|default:user.email %}Welcome back, {{ name }}{% endblocktrans %}</p>

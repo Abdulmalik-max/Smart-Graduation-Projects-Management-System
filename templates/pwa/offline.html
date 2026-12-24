@@ -1,0 +1,59 @@
+{% load static i18n %}
+{% get_current_language as CURRENT_LANG %}
+{% get_current_language_bidi as IS_RTL %}
+<!DOCTYPE html>
+<html lang="{{ CURRENT_LANG|default:'en' }}" dir="{% if IS_RTL %}rtl{% else %}ltr{% endif %}" id="htmlRoot" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f766e">
+    <title>{% trans "Offline | Mashrooi" %}</title>
+    <script>
+        (function () {
+            try {
+                var stored = localStorage.getItem("mashrooi_theme");
+                var theme = (stored === "dark" || stored === "light")
+                    ? stored
+                    : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+                document.documentElement.setAttribute("data-bs-theme", theme);
+            } catch (e) {
+                document.documentElement.setAttribute("data-bs-theme", "light");
+            }
+        })();
+    </script>
+    <link href="{% static 'vendor/fonts.css' %}" rel="stylesheet">
+    <link href="{% static 'vendor/webpixels/all.css' %}" rel="stylesheet">
+    {% if IS_RTL %}
+    <link href="{% static 'css/bootstrap.rtl.min.css' %}" rel="stylesheet">
+    {% endif %}
+    <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet">
+    <link href="{% static 'css/mashrooi.css' %}" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-vh-100 justify-content-center align-items-center p-3">
+    <main class="container" style="max-width: 520px;">
+        <div class="card shadow-sm p-4 p-md-5 text-center ms-card-accent-primary">
+            <div class="d-flex justify-content-center mb-3">
+                <img src="{% static 'img/logo-light.png' %}" alt="{% trans 'Mashrooi' %}" width="56" height="56" class="ms-logo-light rounded">
+                <img src="{% static 'img/logo-dark.png' %}" alt="{% trans 'Mashrooi' %}" width="56" height="56" class="ms-logo-dark rounded">
+            </div>
+            <div class="mb-3">
+                <span class="icon icon-shape icon-lg rounded-circle bg-warning-subtle text-warning">
+                    <i class="bi bi-wifi-off fs-4"></i>
+                </span>
+            </div>
+            <h1 class="h4 fw-bold text-primary mb-2">{% trans "You are currently offline" %}</h1>
+            <p class="text-secondary small mb-4">
+                {% trans "Mashrooi cannot reach the server right now. Check your internet connection and try again to access your graduation project workspace." %}
+            </p>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <button type="button" class="btn btn-primary btn-sm px-4" onclick="window.location.reload()">
+                    <i class="bi bi-arrow-clockwise me-1"></i>{% trans "Retry Connection" %}
+                </button>
+                <a href="/" class="btn btn-neutral btn-sm px-4">
+                    <i class="bi bi-house me-1"></i>{% trans "Home" %}
+                </a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

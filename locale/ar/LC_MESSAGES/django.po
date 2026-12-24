@@ -2022,3 +2022,336 @@ msgstr "مطابقة المشرفين"
 
 msgid "Document Quality Check"
 msgstr "فحص جودة المستند"
+
+msgid "0–15% (Low)"
+msgstr "0–15% (منخفض)"
+
+msgid "15–35% (Moderate)"
+msgstr "15–35% (متوسط)"
+
+msgid "35%+ (High)"
+msgstr "35%+ (مرتفع)"
+
+msgid "60–69 (D)"
+msgstr "60–69 (مقبول)"
+
+msgid "70–79 (C)"
+msgstr "70–79 (جيد)"
+
+msgid "80–89 (B)"
+msgstr "80–89 (جيد جداً)"
+
+msgid "90–100 (A)"
+msgstr "90–100 (ممتاز)"
+
+msgid "< 60 (F)"
+msgstr "< 60 (راسب)"
+
+msgid "AI & Quality Analytics"
+msgstr "تحليلات الذكاء الاصطناعي والجودة"
+
+msgid "AI & Quality Analytics | Mashrooi"
+msgstr "تحليلات الذكاء الاصطناعي والجودة | مشروعي"
+
+msgid "AI Similarity & Document Quality Analytics"
+msgstr "تحليلات التشابه بالذكاء الاصطناعي وجودة الوثائق"
+
+msgid "Add tasks inside your milestones to track work distribution."
+msgstr "أضف مهاماً داخل المراحل لتتبع توزيع العمل."
+
+msgid "All caught up"
+msgstr "لا توجد مراجعات معلقة"
+
+msgid "All checked proposals are currently below the similarity flag threshold."
+msgstr "جميع المقترحات المفحوصة حالياً دون حد التنبيه للتشابه."
+
+msgid "All scheduled milestones are either completed or no milestones have been added."
+msgstr "جميع المراحل المجدولة مكتملة أو لم تتم إضافة مراحل بعد."
+
+msgid "Analytics Navigation"
+msgstr "تنقل التحليلات"
+
+msgid "Assigned graduation projects will appear here."
+msgstr "ستظهر مشاريع التخرج المسندة إليك هنا."
+
+msgid "Average Score"
+msgstr "متوسط الدرجات"
+
+msgid "Average Score (%)"
+msgstr "متوسط الدرجة (%)"
+
+msgid "Average Score per Rubric Criterion"
+msgstr "متوسط الدرجات لكل معيار تقييم"
+
+msgid "Average Similarity"
+msgstr "متوسط التشابه"
+
+msgid "Average Total Score"
+msgstr "متوسط الدرجة الإجمالية"
+
+msgid "Avg Document Quality"
+msgstr "متوسط جودة الوثائق"
+
+msgid "Category"
+msgstr "الفئة"
+
+msgid "Completed Milestones"
+msgstr "المراحل المكتملة"
+
+msgid "Completed vs. scheduled defense statistics will appear here."
+msgstr "ستظهر إحصائيات المناقشات المكتملة مقابل المجدولة هنا."
+
+msgid "Completion (%)"
+msgstr "نسبة الإنجاز (%)"
+
+msgid "Coordinator Analytics"
+msgstr "تحليلات المنسق"
+
+msgid "Criterion averages will appear once evaluations are submitted."
+msgstr "ستظهر متوسطات المعايير بمجرد تقديم التقييمات."
+
+msgid "Defense Completion"
+msgstr "اكتمال المناقشات"
+
+msgid "Defense Completion Statistics"
+msgstr "إحصائيات اكتمال المناقشات"
+
+msgid "Department Score Comparisons"
+msgstr "مقارنة درجات الأقسام"
+
+msgid "Department averages will appear once projects are evaluated."
+msgstr "ستظهر متوسطات الأقسام بمجرد تقييم المشاريع."
+
+msgid "Document"
+msgstr "الوثيقة"
+
+msgid "Document Quality Progression"
+msgstr "تطور جودة الوثائق"
+
+msgid "Document Quality Trend"
+msgstr "اتجاه جودة الوثائق"
+
+msgid "Evaluations"
+msgstr "التقييمات"
+
+msgid "Evaluations & Defenses Analytics"
+msgstr "تحليلات التقييمات والمناقشات"
+
+msgid "Evaluations & Defenses Analytics | Mashrooi"
+msgstr "تحليلات التقييمات والمناقشات | مشروعي"
+
+msgid "Final Grade Distribution"
+msgstr "توزيع الدرجات النهائية"
+
+msgid "Flagged Proposals"
+msgstr "المقترحات المبلّغ عنها"
+
+msgid "Formatting"
+msgstr "التنسيق"
+
+msgid "Formatting and structural issues will be summarized here after document checks."
+msgstr "سيتم تلخيص مشكلات التنسيق والهيكلية هنا بعد فحص الوثائق."
+
+msgid "Go to Team Dashboard"
+msgstr "الانتقال إلى لوحة الفريق"
+
+msgid "Grade distribution will populate as project evaluations are recorded."
+msgstr "سيتم عرض توزيع الدرجات عند تسجيل تقييمات المشاريع."
+
+msgid "Inspect"
+msgstr "معاينة"
+
+msgid "Install"
+msgstr "تثبيت"
+
+msgid "Install App"
+msgstr "تثبيت التطبيق"
+
+msgid "Install Mashrooi App"
+msgstr "تثبيت تطبيق مشروعي"
+
+msgid "Institutional rubric criteria averages, final grade distributions, department comparisons, and defense completion tracking."
+msgstr "متوسطات معايير التقييم المؤسسية، وتوزيع الدرجات النهائية، ومقارنات الأقسام، ومتابعة اكتمال المناقشات."
+
+msgid "Issue"
+msgstr "المشكلة"
+
+msgid "Mashrooi cannot reach the server right now. Check your internet connection and try again to access your graduation project workspace."
+msgstr "تعذّر على مشروعي الوصول إلى الخادم حالياً. تحقق من اتصالك بالإنترنت وحاول مرة أخرى للوصول إلى مساحة عمل مشروع التخرج."
+
+msgid "Milestone Completion"
+msgstr "اكتمال المراحل"
+
+msgid "Milestone completion rates will appear once projects are assigned to you."
+msgstr "ستظهر نسب اكتمال المراحل بمجرد إسناد المشاريع إليك."
+
+msgid "Monitor proposal similarity distributions, flagged submissions, and automated .docx template compliance."
+msgstr "متابعة توزيع نسب التشابه للمقترحات، والمقترحات المبلّغ عنها، والالتزام الآلي بقالب الوثائق."
+
+msgid "My Progress Analytics | Mashrooi"
+msgstr "تحليلات تقدمي | مشروعي"
+
+msgid "My Project Progress Analytics"
+msgstr "تحليلات تقدم مشروعي"
+
+msgid "Needs Attention"
+msgstr "يتطلب متابعة"
+
+msgid "No active graduation project yet"
+msgstr "لا يوجد مشروع تخرج نشط بعد"
+
+msgid "No defenses scheduled yet"
+msgstr "لم تُجدول مناقشات بعد"
+
+msgid "No department comparison data"
+msgstr "لا توجد بيانات مقارنة للأقسام"
+
+msgid "No document quality reports yet"
+msgstr "لا توجد تقارير جودة وثائق بعد"
+
+msgid "No flagged proposals"
+msgstr "لا توجد مقترحات مبلّغ عنها"
+
+msgid "No grade data yet"
+msgstr "لا توجد بيانات درجات بعد"
+
+msgid "No quality evaluations yet"
+msgstr "لا توجد تقييمات جودة بعد"
+
+msgid "No recurring issues detected"
+msgstr "لم يتم رصد مشكلات متكررة"
+
+msgid "No rubric evaluations yet"
+msgstr "لا توجد تقييمات معايير بعد"
+
+msgid "No similarity reports yet"
+msgstr "لا توجد تقارير تشابه بعد"
+
+msgid "No supervised projects"
+msgstr "لا توجد مشاريع مشرف عليها"
+
+msgid "No supervised projects yet"
+msgstr "لا توجد مشاريع مشرف عليها بعد"
+
+msgid "No tasks created yet"
+msgstr "لم تُنشأ مهام بعد"
+
+msgid "No upcoming deadlines"
+msgstr "لا توجد مواعيد نهائية قادمة"
+
+msgid "Occurrences"
+msgstr "التكرار"
+
+msgid "Offline | Mashrooi"
+msgstr "غير متصل | مشروعي"
+
+msgid "On Track"
+msgstr "في المسار الصحيح"
+
+msgid "Overdue Milestones"
+msgstr "المراحل المتأخرة"
+
+msgid "Pending Document Reviews"
+msgstr "مراجعات الوثائق المعلقة"
+
+msgid "Pending Review Queue"
+msgstr "قائمة المراجعات المعلقة"
+
+msgid "Project"
+msgstr "المشروع"
+
+msgid "Project Milestone Progress"
+msgstr "تقدم مراحل المشروع"
+
+msgid "Projects Needing Attention"
+msgstr "مشاريع تتطلب متابعة"
+
+msgid "Proposal"
+msgstr "المقترح"
+
+msgid "Quality Score (%)"
+msgstr "درجة الجودة (%)"
+
+msgid "Quality trends will appear once .docx documents are evaluated."
+msgstr "ستظهر اتجاهات الجودة بمجرد تقييم ملفات الوورد."
+
+msgid "Recurring Formatting & Structural Issues"
+msgstr "مشكلات التنسيق والهيكلية المتكررة"
+
+msgid "Remaining Milestones"
+msgstr "المراحل المتبقية"
+
+msgid "Retry Connection"
+msgstr "إعادة المحاولة"
+
+msgid "Scheduled / Rescheduled"
+msgstr "مجدولة / معاد جدولتها"
+
+msgid "Showing rubric scores, grade distributions, and defense statistics for your assigned defense committees."
+msgstr "عرض درجات المعايير وتوزيع الدرجات وإحصائيات المناقشات للجان المسندة إليك."
+
+msgid "Similarity Score Distribution"
+msgstr "توزيع نسب التشابه"
+
+msgid "Similarity distributions will appear once proposals are analyzed."
+msgstr "سيظهر توزيع نسب التشابه بمجرد تحليل المقترحات."
+
+msgid "Structural"
+msgstr "الهيكلية"
+
+msgid "Student Progress Analytics"
+msgstr "تحليلات تقدم الطالب"
+
+msgid "Supervised Projects Overview"
+msgstr "نظرة عامة على المشاريع المشرف عليها"
+
+msgid "Supervision Workload"
+msgstr "عبء الإشراف"
+
+msgid "Supervisor Analytics"
+msgstr "تحليلات المشرف"
+
+msgid "Supervisor Analytics | Mashrooi"
+msgstr "تحليلات المشرف | مشروعي"
+
+msgid "Task Status Breakdown"
+msgstr "توزيع حالات المهام"
+
+msgid "Template Compliance"
+msgstr "الالتزام بالقالب"
+
+msgid "There are no document versions awaiting your feedback."
+msgstr "لا توجد إصدارات وثائق بانتظار ملاحظاتك."
+
+msgid "Total Evaluations"
+msgstr "إجمالي التقييمات"
+
+msgid "Track supervision capacity, milestone completion across your projects, pending document reviews, and upcoming deadlines."
+msgstr "تتبع طاقة الإشراف، واكتمال المراحل عبر مشاريعك، ومراجعات الوثائق المعلقة، والمواعيد النهائية القادمة."
+
+msgid "Unnamed Criterion"
+msgstr "معيار غير مسمى"
+
+msgid "Unnamed Section"
+msgstr "قسم غير مسمى"
+
+msgid "Upcoming Deadlines"
+msgstr "المواعيد النهائية القادمة"
+
+msgid "Upcoming Milestone Deadlines"
+msgstr "المواعيد النهائية القادمة للمراحل"
+
+msgid "Upcoming milestone due dates will appear here."
+msgstr "ستظهر تواريخ استحقاق المراحل القادمة هنا."
+
+msgid "Upload .docx versions in the Document Workspace to see quality progression."
+msgstr "ارفع إصدارات .docx في مساحة عمل الوثائق لعرض تطور الجودة."
+
+msgid "Version"
+msgstr "الإصدار"
+
+msgid "Weight"
+msgstr "الوزن"
+
+msgid "You are currently offline"
+msgstr "أنت غير متصل بالإنترنت حالياً"

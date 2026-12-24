@@ -1,0 +1,48 @@
+{% load i18n %}
+{% with current_url=request.resolver_match.url_name %}
+<nav aria-label="{% trans 'Analytics Navigation' %}" class="mb-4">
+    <ul class="nav nav-pills gap-2 flex-wrap">
+        {% if user.role == 'STUDENT' %}
+        <li class="nav-item">
+            <a class="nav-link btn-sm {% if current_url == 'student_analytics' %}active{% else %}bg-body-tertiary text-body{% endif %}"
+                href="{% url 'projects:student_analytics' %}">
+                <i class="bi bi-graph-up-arrow me-1"></i>{% trans "Student Progress Analytics" %}
+            </a>
+        </li>
+        {% elif user.role == 'SUPERVISOR' %}
+        <li class="nav-item">
+            <a class="nav-link btn-sm {% if current_url == 'supervisor_analytics' %}active{% else %}bg-body-tertiary text-body{% endif %}"
+                href="{% url 'projects:supervisor_analytics' %}">
+                <i class="bi bi-person-workspace me-1"></i>{% trans "Supervisor Analytics" %}
+            </a>
+        </li>
+        {% elif user.role == 'COMMITTEE' %}
+        <li class="nav-item">
+            <a class="nav-link btn-sm {% if current_url == 'evaluation_analytics' %}active{% else %}bg-body-tertiary text-body{% endif %}"
+                href="{% url 'projects:evaluation_analytics' %}">
+                <i class="bi bi-award me-1"></i>{% trans "Evaluations & Defenses Analytics" %}
+            </a>
+        </li>
+        {% elif user.role == 'COORDINATOR' or user.role == 'ADMIN' %}
+        <li class="nav-item">
+            <a class="nav-link btn-sm {% if current_url == 'coordinator_analytics' %}active{% else %}bg-body-tertiary text-body{% endif %}"
+                href="{% url 'projects:coordinator_analytics' %}">
+                <i class="bi bi-kanban me-1"></i>{% trans "Coordinator Analytics" %}
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link btn-sm {% if current_url == 'ai_quality_analytics' %}active{% else %}bg-body-tertiary text-body{% endif %}"
+                href="{% url 'projects:ai_quality_analytics' %}">
+                <i class="bi bi-shield-check me-1"></i>{% trans "AI & Quality Analytics" %}
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link btn-sm {% if current_url == 'evaluation_analytics' %}active{% else %}bg-body-tertiary text-body{% endif %}"
+                href="{% url 'projects:evaluation_analytics' %}">
+                <i class="bi bi-award me-1"></i>{% trans "Evaluations & Defenses Analytics" %}
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endwith %}

@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "Evaluations & Defenses Analytics | Mashrooi" %}{% endblock %}
+
+{% block content %}
+{% include "includes/analytics_nav.html" %}
+
+<header class="border-bottom pb-4 mb-4">
+    <h1 class="h4 fw-bold text-primary mb-1">{% trans "Evaluations & Defenses Analytics" %}</h1>
+    <p class="text-secondary small mb-0">
+        {% if is_committee_scoped %}
+        {% trans "Showing rubric scores, grade distributions, and defense statistics for your assigned defense committees." %}
+        {% else %}
+        {% trans "Institutional rubric criteria averages, final grade distributions, department comparisons, and defense completion tracking." %}
+        {% endif %}
+    </p>
+</header>
+
+<!-- KPI Row -->
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-xs p-4 h-100 ms-card-accent-primary">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-primary text-white rounded-circle flex-shrink-0">
+                    <i class="bi bi-clipboard-check"></i>
+                </div>
+                <div>
+                    <div class="small text-secondary mb-1">{% trans "Total Evaluations" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ total_evaluations }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-xs p-4 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-info text-white rounded-circle flex-shrink-0">
+                    <i class="bi bi-award"></i>
+                </div>
+                <div>
+                    <div class="small text-secondary mb-1">{% trans "Average Total Score" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ avg_total_score }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-xs p-4 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-success text-white rounded-circle flex-shrink-0">
+                    <i class="bi bi-calendar2-check"></i>
+                </div>
+                <div>
+                    <div class="small text-secondary mb-1">{% trans "Defense Completion" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ defense_completion_rate }}%</div>
+                    <div class="small text-secondary tabular-nums">{{ completed_defenses }} / {{ total_defenses }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-xs p-4 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-warning text-dark rounded-circle flex-shrink-0">
+                    <i class="bi bi-calendar2-week"></i>
+                </div>
+                <div>
+                    <div class="small text-secondary mb-1">{% trans "Scheduled Defenses" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ scheduled_defenses }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 1 -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Average Score per Rubric Criterion" %}</h2>
+            </div>
+            <div class="card-body">
+                {% if rubric_chart.labels %}
+                <div style="height: 260px;">
+                    <canvas id="rubricBreakdownChart" aria-label="{% trans 'Average Score per Rubric Criterion' %}"></canvas>
+                </div>
+                {% else %}
+                <div class="empty-state py-5">
+                    <span class="empty-state-icon"><i class="bi bi-list-check"></i></span>
+                    <div class="empty-state-title">{% trans "No rubric evaluations yet" %}</div>
+                    <p class="empty-state-copy mb-0">{% trans "Criterion averages will appear once evaluations are submitted." %}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Final Grade Distribution" %}</h2>
+            </div>
+            <div class="card-body">
+                {% if total_evaluations > 0 %}
+                <div style="height: 260px;">
+                    <canvas id="gradeDistributionChart" aria-label="{% trans 'Final Grade Distribution' %}"></canvas>
+                </div>
+                {% else %}
+                <div class="empty-state py-5">
+                    <span class="empty-state-icon"><i class="bi bi-bar-chart"></i></span>
+                    <div class="empty-state-title">{% trans "No grade data yet" %}</div>
+                    <p class="empty-state-copy mb-0">{% trans "Grade distribution will populate as project evaluations are recorded." %}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts & Department Comparison Row -->
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Defense Completion Statistics" %}</h2>
+            </div>
+            <div class="card-body">
+                {% if total_defenses > 0 %}
+                <div style="height: 240px;">
+                    <canvas id="defenseCompletionChart" aria-label="{% trans 'Defense Completion Statistics' %}"></canvas>
+                </div>
+                {% else %}
+                <div class="empty-state py-5">
+                    <span class="empty-state-icon"><i class="bi bi-calendar2"></i></span>
+                    <div class="empty-state-title">{% trans "No defenses scheduled yet" %}</div>
+                    <p class="empty-state-copy mb-0">{% trans "Completed vs. scheduled defense statistics will appear here." %}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Department Score Comparisons" %}</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead>
+                        <tr>
+                            <th>{% trans "Department" %}</th>
+                            <th class="text-end">{% trans "Evaluations" %}</th>
+                            <th class="text-end">{% trans "Average Score" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dept in department_comparisons %}
+                        <tr>
+                            <td class="fw-semibold">{{ dept.department }}</td>
+                            <td class="text-end tabular-nums">{{ dept.eval_count }}</td>
+                            <td class="text-end tabular-nums">
+                                <span class="badge-soft badge-soft-primary">{{ dept.avg_score }}</span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3">
+                                <div class="empty-state py-4">
+                                    <span class="empty-state-icon"><i class="bi bi-building"></i></span>
+                                    <div class="empty-state-title">{% trans "No department comparison data" %}</div>
+                                    <p class="empty-state-copy mb-0">{% trans "Department averages will appear once projects are evaluated." %}</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ rubric_chart|json_script:"rubricChartData" }}
+{{ grade_chart|json_script:"gradeChartData" }}
+{{ defense_chart|json_script:"defenseChartData" }}
+<script src="{% static 'js/chart.umd.min.js' %}"></script>
+<script>
+    (function () {
+        if (typeof Chart === "undefined") return;
+        var isDark = document.documentElement.getAttribute("data-bs-theme") === "dark";
+        var isRtl = document.documentElement.getAttribute("dir") === "rtl";
+        var textColor = isDark ? "#cbd5e1" : "#475569";
+        var gridColor = isDark ? "rgba(148, 163, 184, 0.15)" : "rgba(100, 116, 139, 0.12)";
+
+        var rubricEl = document.getElementById("rubricChartData");
+        var rubricCanvas = document.getElementById("rubricBreakdownChart");
+        if (rubricEl && rubricCanvas) {
+            var rubricData = JSON.parse(rubricEl.textContent);
+            new Chart(rubricCanvas, {
+                type: "bar",
+                data: {
+                    labels: rubricData.labels,
+                    datasets: [{
+                        label: "{% trans 'Average Score' %}",
+                        data: rubricData.scores,
+                        backgroundColor: isDark ? "#14b8a6" : "#0f766e",
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { rtl: isRtl } },
+                    scales: {
+                        x: { ticks: { color: textColor }, grid: { display: false } },
+                        y: { beginAtZero: true, position: isRtl ? "right" : "left", ticks: { color: textColor }, grid: { color: gridColor } }
+                    }
+                }
+            });
+        }
+
+        var gradeEl = document.getElementById("gradeChartData");
+        var gradeCanvas = document.getElementById("gradeDistributionChart");
+        if (gradeEl && gradeCanvas) {
+            var gradeData = JSON.parse(gradeEl.textContent);
+            new Chart(gradeCanvas, {
+                type: "bar",
+                data: {
+                    labels: gradeData.labels,
+                    datasets: [{
+                        label: "{% trans 'Evaluations' %}",
+                        data: gradeData.counts,
+                        backgroundColor: ["#0f766e", "#0ea5e9", "#d4a853", "#f59e0b", "#dc2626"],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { rtl: isRtl } },
+                    scales: {
+                        x: { ticks: { color: textColor }, grid: { display: false } },
+                        y: { beginAtZero: true, position: isRtl ? "right" : "left", ticks: { precision: 0, color: textColor }, grid: { color: gridColor } }
+                    }
+                }
+            });
+        }
+
+        var defEl = document.getElementById("defenseChartData");
+        var defCanvas = document.getElementById("defenseCompletionChart");
+        if (defEl && defCanvas) {
+            var defData = JSON.parse(defEl.textContent);
+            new Chart(defCanvas, {
+                type: "doughnut",
+                data: {
+                    labels: defData.labels,
+                    datasets: [{
+                        data: defData.counts,
+                        backgroundColor: ["#0f766e", "#d4a853", "#dc2626"],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: "bottom", labels: { color: textColor } },
+                        tooltip: { rtl: isRtl }
+                    }
+                }
+            });
+        }
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "Supervisor Analytics | Mashrooi" %}{% endblock %}
+
+{% block content %}
+{% include "includes/analytics_nav.html" %}
+
+<header class="border-bottom pb-4 mb-4">
+    <h1 class="h4 fw-bold text-primary mb-1">{% trans "Supervisor Analytics" %}</h1>
+    <p class="text-secondary small mb-0">{% trans "Track supervision capacity, milestone completion across your projects, pending document reviews, and upcoming deadlines." %}</p>
+</header>
+
+<!-- KPI Row -->
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-xs p-4 h-100 ms-card-accent-primary">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-primary text-white rounded-circle flex-shrink-0">
+                    <i class="bi bi-kanban"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <div class="small text-secondary mb-1">{% trans "Supervision Workload" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ active_projects_count }} / {{ max_capacity }}</div>
+                    <div class="progress mt-2" style="height: 6px;">
+                        <div class="progress-bar {% if workload_pct >= 90 %}bg-danger{% else %}bg-primary{% endif %}"
+                            role="progressbar"
+                            style="width: {{ workload_pct }}%;"
+                            aria-valuenow="{{ workload_pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-xs p-4 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-success text-white rounded-circle flex-shrink-0">
+                    <i class="bi bi-check2-square"></i>
+                </div>
+                <div>
+                    <div class="small text-secondary mb-1">{% trans "Milestone Completion" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ overall_milestone_rate }}%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-xs p-4 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-warning text-dark rounded-circle flex-shrink-0">
+                    <i class="bi bi-chat-left-text"></i>
+                </div>
+                <div>
+                    <div class="small text-secondary mb-1">{% trans "Pending Document Reviews" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ pending_feedback_count }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-xs p-4 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-danger text-white rounded-circle flex-shrink-0">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+                <div>
+                    <div class="small text-secondary mb-1">{% trans "Projects Needing Attention" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ attention_projects|length }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart & Pending Review Queue -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Project Milestone Progress" %}</h2>
+            </div>
+            <div class="card-body">
+                {% if progress_chart.labels %}
+                <div style="height: 260px;">
+                    <canvas id="supervisorProgressChart" aria-label="{% trans 'Project Milestone Progress' %}"></canvas>
+                </div>
+                {% else %}
+                <div class="empty-state py-5">
+                    <span class="empty-state-icon"><i class="bi bi-kanban"></i></span>
+                    <div class="empty-state-title">{% trans "No supervised projects yet" %}</div>
+                    <p class="empty-state-copy mb-0">{% trans "Milestone completion rates will appear once projects are assigned to you." %}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Pending Review Queue" %}</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead>
+                        <tr>
+                            <th>{% trans "Document" %}</th>
+                            <th>{% trans "Project" %}</th>
+                            <th class="text-end">{% trans "Version" %}</th>
+                            <th class="text-end">{% trans "Action" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ver in pending_feedback_versions %}
+                        <tr>
+                            <td class="fw-semibold">{{ ver.document.title }}</td>
+                            <td class="text-secondary">{{ ver.document.project.proposal.title|truncatechars:32 }}</td>
+                            <td class="text-end tabular-nums">v{{ ver.version_number }}</td>
+                            <td class="text-end">
+                                <a href="{% url 'projects:document_workspace' ver.document.project.project_id %}" class="btn btn-sm btn-outline-primary">
+                                    {% trans "Review" %}
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4">
+                                <div class="empty-state py-4">
+                                    <span class="empty-state-icon"><i class="bi bi-check2-circle"></i></span>
+                                    <div class="empty-state-title">{% trans "All caught up" %}</div>
+                                    <p class="empty-state-copy mb-0">{% trans "There are no document versions awaiting your feedback." %}</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Projects Requiring Attention & Upcoming Deadlines -->
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Supervised Projects Overview" %}</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead>
+                        <tr>
+                            <th>{% trans "Project" %}</th>
+                            <th>{% trans "Team" %}</th>
+                            <th class="text-end">{% trans "Milestones" %}</th>
+                            <th class="text-end">{% trans "Status" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in project_progress %}
+                        <tr>
+                            <td class="fw-semibold">
+                                <a href="{% url 'projects:milestones_dashboard' item.project.project_id %}" class="text-decoration-none">
+                                    {{ item.project.proposal.title|truncatechars:40 }}
+                                </a>
+                            </td>
+                            <td class="text-secondary">{{ item.project.team.name }}</td>
+                            <td class="text-end tabular-nums">{{ item.completed_milestones }} / {{ item.total_milestones }} ({{ item.completion_pct }}%)</td>
+                            <td class="text-end">
+                                {% if item.overdue_milestones > 0 %}
+                                <span class="badge-soft badge-soft-danger">{% trans "Overdue" %}</span>
+                                {% elif item.has_pending_review or item.has_quality_issue %}
+                                <span class="badge-soft badge-soft-warning">{% trans "Needs Attention" %}</span>
+                                {% else %}
+                                <span class="badge-soft badge-soft-success">{% trans "On Track" %}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4">
+                                <div class="empty-state py-4">
+                                    <span class="empty-state-icon"><i class="bi bi-folder2"></i></span>
+                                    <div class="empty-state-title">{% trans "No supervised projects" %}</div>
+                                    <p class="empty-state-copy mb-0">{% trans "Assigned graduation projects will appear here." %}</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Upcoming Deadlines" %}</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0 small">
+                    <thead>
+                        <tr>
+                            <th>{% trans "Milestone" %}</th>
+                            <th>{% trans "Project" %}</th>
+                            <th class="text-end">{% trans "Due Date" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in upcoming_deadlines %}
+                        <tr>
+                            <td class="fw-medium">{{ m.title }}</td>
+                            <td class="text-secondary">{{ m.project.proposal.title|truncatechars:26 }}</td>
+                            <td class="text-end tabular-nums">{{ m.due_date|date:"Y-m-d" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3">
+                                <div class="empty-state py-4">
+                                    <span class="empty-state-icon"><i class="bi bi-calendar-check"></i></span>
+                                    <div class="empty-state-title">{% trans "No upcoming deadlines" %}</div>
+                                    <p class="empty-state-copy mb-0">{% trans "Upcoming milestone due dates will appear here." %}</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ progress_chart|json_script:"supervisorProgressData" }}
+<script src="{% static 'js/chart.umd.min.js' %}"></script>
+<script>
+    (function () {
+        if (typeof Chart === "undefined") return;
+        var isDark = document.documentElement.getAttribute("data-bs-theme") === "dark";
+        var isRtl = document.documentElement.getAttribute("dir") === "rtl";
+        var textColor = isDark ? "#cbd5e1" : "#475569";
+        var gridColor = isDark ? "rgba(148, 163, 184, 0.15)" : "rgba(100, 116, 139, 0.12)";
+
+        var el = document.getElementById("supervisorProgressData");
+        var canvas = document.getElementById("supervisorProgressChart");
+        if (el && canvas) {
+            var data = JSON.parse(el.textContent);
+            new Chart(canvas, {
+                type: "bar",
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: "{% trans 'Completion (%)' %}",
+                        data: data.percentages,
+                        backgroundColor: isDark ? "#14b8a6" : "#0f766e",
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { rtl: isRtl } },
+                    scales: {
+                        x: { ticks: { color: textColor }, grid: { display: false } },
+                        y: { min: 0, max: 100, position: isRtl ? "right" : "left", ticks: { color: textColor }, grid: { color: gridColor } }
+                    }
+                }
+            });
+        }
+    })();
+</script>
+{% endblock %}
