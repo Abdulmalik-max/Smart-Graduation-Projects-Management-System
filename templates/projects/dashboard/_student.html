@@ -1,0 +1,256 @@
+{% load i18n %}
+
+<!-- KPI Row -->
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-xs p-4 h-100 ms-card-accent-primary">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-primary text-white rounded-circle flex-shrink-0">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="small text-secondary mb-1">{% trans "Team Status" %}</div>
+                    {% if team and is_approved_member %}
+                    <div class="fw-bold text-truncate" dir="auto">{{ team.name }}</div>
+                    <div class="small text-secondary tabular-nums">{{ team.approved_members_count }} {% trans "members" %}</div>
+                    {% elif team %}
+                    <div class="fw-bold text-warning">{% trans "Join Pending" %}</div>
+                    {% else %}
+                    <div class="fw-bold text-secondary">{% trans "No Team Yet" %}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-xs p-4 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-info text-white rounded-circle flex-shrink-0">
+                    <i class="bi bi-file-earmark-text"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="small text-secondary mb-1">{% trans "Latest Proposal" %}</div>
+                    {% if latest_proposal %}
+                    <div class="fw-bold">{{ latest_proposal.get_status_display }}</div>
+                    <div class="small text-secondary text-truncate" dir="auto">{{ latest_proposal.title }}</div>
+                    {% else %}
+                    <div class="fw-bold text-secondary">{% trans "Not Submitted" %}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-xs p-4 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-warning text-dark rounded-circle flex-shrink-0">
+                    <i class="bi bi-list-task"></i>
+                </div>
+                <div>
+                    <div class="small text-secondary mb-1">{% trans "Open Tasks" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ open_tasks|length }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-xs p-4 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-danger text-white rounded-circle flex-shrink-0">
+                    <i class="bi bi-exclamation-circle"></i>
+                </div>
+                <div>
+                    <div class="small text-secondary mb-1">{% trans "Overdue Milestones" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ overdue_milestones|length }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if not team or not is_approved_member %}
+<div class="card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2 class="h6 fw-bold text-primary mb-1">{% trans "Get Started with Your Graduation Team" %}</h2>
+            <p class="text-secondary small mb-0">
+                {% if team %}
+                {% trans "Your request to join the team is pending approval from the team leader." %}
+                {% else %}
+                {% trans "Create a new graduation team or join an existing team using a team code." %}
+                {% endif %}
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            {% if not team %}
+            <a href="{% url 'projects:create_team' %}" class="btn btn-sm btn-primary">{% trans "Create Team" %}</a>
+            <a href="{% url 'projects:join_team' %}" class="btn btn-sm btn-neutral">{% trans "Join Team" %}</a>
+            {% else %}
+            <a href="{% url 'projects:team_dashboard' %}" class="btn btn-sm btn-neutral">{% trans "View Team Status" %}</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if is_team_leader and pending_join_requests %}
+<div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <i class="bi bi-person-plus me-1"></i>
+        {% blocktrans count counter=pending_join_requests|length %}
+        You have {{ counter }} pending team join request awaiting your review.
+        {% plural %}
+        You have {{ counter }} pending team join requests awaiting your review.
+        {% endblocktrans %}
+    </div>
+    <a href="{% url 'projects:team_dashboard' %}" class="btn btn-sm btn-primary">{% trans "Review Requests" %}</a>
+</div>
+{% endif %}
+
+{% if latest_proposal and latest_proposal.status == 'REVISION_REQUIRED' %}
+<div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <i class="bi bi-arrow-repeat me-1"></i>
+        {% trans "Your proposal requires revision before final approval." %}
+    </div>
+    <a href="{% url 'projects:resubmit_proposal' latest_proposal.proposal_id %}" class="btn btn-sm btn-warning">
+        {% trans "Resubmit Proposal" %}
+    </a>
+</div>
+{% elif team and is_approved_member and not latest_proposal and submission_is_open %}
+<div class="alert alert-primary d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <i class="bi bi-send me-1"></i>
+        {% trans "The proposal submission window is open. Submit your team's proposal before the deadline." %}
+    </div>
+    <a href="{% url 'projects:submit_proposal' %}" class="btn btn-sm btn-primary">{% trans "Submit Proposal" %}</a>
+</div>
+{% endif %}
+
+{% if project %}
+<div class="row g-4">
+    <!-- Milestones & Tasks -->
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Actionable Milestones & Tasks" %}</h2>
+                <a href="{% url 'projects:milestones_dashboard' project.project_id %}" class="btn btn-xs btn-neutral">
+                    {% trans "Open Milestones" %}
+                </a>
+            </div>
+            <div class="card-body">
+                {% if overdue_milestones %}
+                <div class="mb-3">
+                    <div class="small fw-semibold text-danger mb-2">{% trans "Overdue Milestones" %}</div>
+                    <ul class="list-group list-group-flush">
+                        {% for m in overdue_milestones %}
+                        <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                            <span class="small fw-medium" dir="auto">{{ m.title }}</span>
+                            <span class="badge bg-danger-subtle text-danger tabular-nums">{{ m.due_date|date:"M d" }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                {% if upcoming_milestones %}
+                <div class="mb-3">
+                    <div class="small fw-semibold text-primary mb-2">{% trans "Due Within 7 Days" %}</div>
+                    <ul class="list-group list-group-flush">
+                        {% for m in upcoming_milestones %}
+                        <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                            <span class="small fw-medium" dir="auto">{{ m.title }}</span>
+                            <span class="badge bg-warning-subtle text-dark tabular-nums">{{ m.due_date|date:"M d" }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <div>
+                    <div class="small fw-semibold text-secondary mb-2">{% trans "My Open Tasks" %}</div>
+                    {% if open_tasks %}
+                    <ul class="list-group list-group-flush">
+                        {% for task in open_tasks %}
+                        <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                            <div class="min-w-0">
+                                <div class="small fw-medium text-truncate" dir="auto">{{ task.title }}</div>
+                                <div class="text-muted" style="font-size: 0.75rem;" dir="auto">{{ task.milestone.title }}</div>
+                            </div>
+                            <span class="badge bg-body-tertiary text-body border flex-shrink-0">{{ task.get_status_display }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="text-secondary small mb-0">{% trans "No open tasks assigned to you right now." %}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Documents & Defense -->
+    <div class="col-lg-6">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Recent Document Versions" %}</h2>
+                <a href="{% url 'projects:document_workspace' project.project_id %}" class="btn btn-xs btn-neutral">
+                    {% trans "Document Workspace" %}
+                </a>
+            </div>
+            <div class="card-body">
+                {% if recent_doc_versions %}
+                <ul class="list-group list-group-flush">
+                    {% for ver in recent_doc_versions %}
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                        <div class="min-w-0">
+                            <div class="small fw-medium text-truncate" dir="auto">
+                                {{ ver.document.title }} (v{{ ver.version_number }})
+                            </div>
+                            <div class="text-muted" style="font-size: 0.75rem;">
+                                {{ ver.uploaded_at|date:"M d, Y" }} · {{ ver.feedback_count }} {% trans "feedback" %}
+                            </div>
+                        </div>
+                        {% if ver.quality_report %}
+                        <span class="badge {% if ver.quality_report.is_compliant %}bg-success-subtle text-success{% else %}bg-warning-subtle text-dark{% endif %} tabular-nums">
+                            {{ ver.quality_report.quality_score|floatformat:0 }}%
+                        </span>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-secondary small mb-0">{% trans "No document versions uploaded yet." %}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Defense Schedule" %}</h2>
+            </div>
+            <div class="card-body">
+                {% if upcoming_defense %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-semibold">{{ upcoming_defense.defense_date|date:"M d, Y" }} · {{ upcoming_defense.defense_time|time:"H:i" }}</span>
+                    <span class="badge bg-primary-subtle text-primary">{{ upcoming_defense.get_status_display }}</span>
+                </div>
+                <div class="small text-secondary mb-2">
+                    <i class="bi bi-geo-alt me-1"></i><span dir="auto">{{ upcoming_defense.room }}</span>
+                </div>
+                {% if project.supervisor %}
+                <div class="small text-secondary">
+                    <i class="bi bi-person-badge me-1"></i>{% trans "Supervisor" %}: <span dir="auto">{{ project.supervisor.full_name }}</span>
+                </div>
+                {% endif %}
+                {% else %}
+                <p class="text-secondary small mb-0">{% trans "Your defense has not been scheduled yet." %}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}

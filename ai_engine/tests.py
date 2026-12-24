@@ -280,6 +280,9 @@ class TestBilingualDocQualityEvaluator:
             "Supervisor Certification",
             "Examiner Committee",
             "Table of Contents",
+            "List of Figures",
+            "List of Tables",
+            "List of Abbreviations",
             "Chapter 1: Introduction",
             "1.1 Overview",
             "1.2 Problem Statement",
@@ -294,8 +297,24 @@ class TestBilingualDocQualityEvaluator:
             "3.3 Functional & Non-Functional Requirements",
             "3.4 Scenarios",
             "3.5 Use Case Diagram",
-            "Chapter 4: Implementation & Testing",
-            "Chapter 5: Conclusion & Future Work",
+            "Chapter 4: Project Design",
+            "4.1 Overview",
+            "4.2 Database Building",
+            "4.3 System Interfaces",
+            "Chapter 5: Implementation and Test",
+            "5.1 Overview",
+            "5.2 Implementation",
+            "5.3 Testing",
+            "Chapter 6: Results and Discussions",
+            "6.1 Introduction",
+            "6.2 Results",
+            "6.3 Discussions",
+            "Chapter 7: Conclusions and Recommendations",
+            "7.1 Introduction",
+            "7.2 Conclusions",
+            "7.3 Recommendations",
+            "Appendices: e-library prototype, chat prototype, student list prototype, profile prototype, account-request prototype",
+            "References",
         ]
         figures = ["Figure 1: Architecture", "Figure 2: Use Case", "Figure 3: Results"]
         dv = self._make_doc_version(tmp_path, settings, "en_thesis.docx", sections, figures, "academic")
@@ -307,11 +326,20 @@ class TestBilingualDocQualityEvaluator:
         assert all({"criterion", "passed", "detail"}.issubset(item.keys()) for item in report.formatting_checks)
         assert isinstance(report.feedback_summary, list) and len(report.feedback_summary) >= 1
 
-        ch4 = next(s for s in report.section_checks if "Chapter 4" in s["section"])
-        ch5 = next(s for s in report.section_checks if "Chapter 5" in s["section"])
+        for marker in (
+            "List of Figures",
+            "List of Tables",
+            "List of Abbreviations",
+            "Chapter 4: Project Design",
+            "Chapter 5: Implementation and Test",
+            "Chapter 6: Results and Discussions",
+            "Chapter 7: Conclusions and Recommendations",
+            "Appendices",
+            "References",
+        ):
+            match = next(s for s in report.section_checks if marker in s["section"])
+            assert match["present"] is True, f"Expected {marker} to be present"
         fig_check = next(f for f in report.formatting_checks if "Figure Captions" in f["criterion"])
-        assert ch4["present"] is True
-        assert ch5["present"] is True
         assert fig_check["passed"] is True
 
     def test_arabic_final_thesis_docx_with_arabic_figures_and_chapters(self, tmp_path, settings):
@@ -323,6 +351,9 @@ class TestBilingualDocQualityEvaluator:
             "شهادة المشرف",
             "لجنة المناقشة",
             "فهرس المحتويات",
+            "فهرس الأشكال",
+            "فهرس الجداول",
+            "قائمة الاختصارات",
             "الفصل الأول: المقدمة",
             "نبذة عامة",
             "مشكلة الدراسة",
@@ -337,8 +368,24 @@ class TestBilingualDocQualityEvaluator:
             "المتطلبات الوظيفية",
             "السيناريوهات",
             "مخطط حالة الاستخدام",
-            "الفصل الرابع: التنفيذ والاختبار",
-            "الفصل الخامس: الخاتمة والعمل المستقبلي",
+            "الفصل الرابع: تصميم المشروع",
+            "نظرة عامة على التصميم",
+            "بناء قاعدة البيانات",
+            "واجهات النظام",
+            "الفصل الخامس: التنفيذ والاختبار",
+            "نظرة عامة على التنفيذ",
+            "تطوير النظام",
+            "حالات الاختبار",
+            "الفصل السادس: النتائج والمناقشة",
+            "مقدمة النتائج",
+            "النتائج",
+            "مناقشة النتائج",
+            "الفصل السابع: الاستنتاجات والتوصيات",
+            "مقدمة الاستنتاجات",
+            "الاستنتاجات",
+            "التوصيات",
+            "الملاحق: النماذج الأولية",
+            "قائمة المراجع",
         ]
         figures = ["الشكل 1: المعمارية", "الشكل 2: حالة الاستخدام", "الشكل 3: النتائج"]
         dv = self._make_doc_version(tmp_path, settings, "ar_thesis.docx", sections, figures, "تخرج")
@@ -346,10 +393,9 @@ class TestBilingualDocQualityEvaluator:
 
         assert report.is_compliant is True
         assert report.quality_score == 100.0
-        ch4 = next(s for s in report.section_checks if "Chapter 4" in s["section"])
-        ch5 = next(s for s in report.section_checks if "Chapter 5" in s["section"])
+        for marker in ("Chapter 4", "Chapter 5", "Chapter 6", "Chapter 7", "Appendices", "References"):
+            match = next(s for s in report.section_checks if marker in s["section"])
+            assert match["present"] is True
         fig_check = next(f for f in report.formatting_checks if "Figure Captions" in f["criterion"])
-        assert ch4["present"] is True
-        assert ch5["present"] is True
         assert fig_check["passed"] is True
         assert "3 figure captions detected" in fig_check["detail"]

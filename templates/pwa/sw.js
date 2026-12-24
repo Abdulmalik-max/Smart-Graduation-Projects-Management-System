@@ -24,6 +24,7 @@ const SENSITIVE_PATH_PREFIXES = [
     "/logout/",
     "/register/",
     "/profile/",
+    "/dashboard/",
     "/analytics/",
     "/coordinator/",
     "/proposals/",

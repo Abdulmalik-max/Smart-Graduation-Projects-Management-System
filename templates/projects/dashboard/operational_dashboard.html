@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Operational Dashboard | Mashrooi" %}{% endblock %}
+
+{% block content %}
+<header class="border-bottom pb-4 mb-4 d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                {{ user.get_role_display }}
+            </span>
+            {% if user.department %}
+            <span class="badge bg-body-tertiary text-secondary border">
+                {{ user.department.name }}
+            </span>
+            {% endif %}
+            {% if submission_window %}
+            <span class="badge {% if submission_is_open %}bg-success-subtle text-success border border-success-subtle{% else %}bg-secondary-subtle text-secondary border{% endif %}">
+                <i class="bi {% if submission_is_open %}bi-unlock{% else %}bi-lock{% endif %} me-1"></i>
+                {% if submission_is_open %}{% trans "Submissions Open" %}{% else %}{% trans "Submissions Closed" %}{% endif %}
+                ({{ submission_window.proposal_deadline|date:"M d, Y" }})
+            </span>
+            {% endif %}
+        </div>
+        <h1 class="h4 fw-bold text-primary mb-1" dir="auto">
+            {% blocktrans with name=user.full_name|default:user.email %}Welcome back, {{ name }}{% endblocktrans %}
+        </h1>
+        <p class="text-secondary small mb-0">
+            {% trans "Your daily operational overview: pending actions, upcoming deadlines, and quick shortcuts." %}
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        {% if user.role == 'STUDENT' %}
+        <a href="{% url 'projects:team_dashboard' %}" class="btn btn-sm btn-neutral">
+            <i class="bi bi-people me-1"></i>{% trans "My Team" %}
+        </a>
+        <a href="{% url 'projects:student_analytics' %}" class="btn btn-sm btn-primary">
+            <i class="bi bi-graph-up-arrow me-1"></i>{% trans "Analytics" %}
+        </a>
+        {% elif user.role == 'SUPERVISOR' %}
+        <a href="{% url 'projects:proposal_list' %}" class="btn btn-sm btn-neutral">
+            <i class="bi bi-file-earmark-text me-1"></i>{% trans "Proposals" %}
+        </a>
+        <a href="{% url 'projects:project_list' %}" class="btn btn-sm btn-neutral">
+            <i class="bi bi-kanban me-1"></i>{% trans "Projects" %}
+        </a>
+        <a href="{% url 'projects:supervisor_analytics' %}" class="btn btn-sm btn-primary">
+            <i class="bi bi-graph-up-arrow me-1"></i>{% trans "Analytics" %}
+        </a>
+        {% elif user.role == 'COMMITTEE' %}
+        <a href="{% url 'projects:project_list' %}" class="btn btn-sm btn-neutral">
+            <i class="bi bi-kanban me-1"></i>{% trans "Projects" %}
+        </a>
+        <a href="{% url 'projects:evaluation_analytics' %}" class="btn btn-sm btn-primary">
+            <i class="bi bi-award me-1"></i>{% trans "Analytics" %}
+        </a>
+        {% elif user.role == 'COORDINATOR' %}
+        <a href="{% url 'projects:proposal_list' %}" class="btn btn-sm btn-neutral">
+            <i class="bi bi-file-earmark-text me-1"></i>{% trans "Proposals" %}
+        </a>
+        <a href="{% url 'projects:coordinator_settings' %}" class="btn btn-sm btn-neutral">
+            <i class="bi bi-sliders me-1"></i>{% trans "Settings" %}
+        </a>
+        <a href="{% url 'projects:coordinator_analytics' %}" class="btn btn-sm btn-primary">
+            <i class="bi bi-graph-up-arrow me-1"></i>{% trans "Analytics" %}
+        </a>
+        {% elif user.role == 'ADMIN' %}
+        <a href="{% url 'user_list' %}" class="btn btn-sm btn-neutral">
+            <i class="bi bi-people me-1"></i>{% trans "Users" %}
+        </a>
+        <a href="{% url 'audit_log' %}" class="btn btn-sm btn-neutral">
+            <i class="bi bi-journal-text me-1"></i>{% trans "Audit Log" %}
+        </a>
+        <a href="{% url 'projects:coordinator_analytics' %}" class="btn btn-sm btn-primary">
+            <i class="bi bi-graph-up-arrow me-1"></i>{% trans "Analytics" %}
+        </a>
+        {% endif %}
+    </div>
+</header>
+
+{% if dashboard_role == 'STUDENT' %}
+    {% include "projects/dashboard/_student.html" %}
+{% elif dashboard_role == 'SUPERVISOR' %}
+    {% include "projects/dashboard/_supervisor.html" %}
+{% elif dashboard_role == 'COMMITTEE' %}
+    {% include "projects/dashboard/_committee.html" %}
+{% elif dashboard_role == 'COORDINATOR' %}
+    {% include "projects/dashboard/_coordinator.html" %}
+{% elif dashboard_role == 'ADMIN' %}
+    {% include "projects/dashboard/_admin.html" %}
+{% endif %}
+
+<!-- Recent Notifications -->
+<div class="card mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+            <h2 class="h6 fw-bold text-primary mb-0">
+                <i class="bi bi-bell me-1"></i>{% trans "Recent Notifications" %}
+            </h2>
+            {% if unread_notifications_count > 0 %}
+            <span class="badge rounded-pill bg-danger tabular-nums">{{ unread_notifications_count }}</span>
+            {% endif %}
+        </div>
+        {% if unread_notifications_count > 0 %}
+        <form method="post" action="{% url 'projects:mark_all_notifications_read' %}" class="m-0">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="btn btn-sm btn-neutral">{% trans "Mark all read" %}</button>
+        </form>
+        {% endif %}
+    </div>
+    <div class="card-body p-0">
+        {% if recent_notifications %}
+        <div class="list-group list-group-flush">
+            {% for notif in recent_notifications %}
+            <div class="list-group-item d-flex justify-content-between align-items-start gap-3 {% if not notif.is_read %}bg-body-tertiary{% endif %}">
+                <div class="min-w-0">
+                    <div class="fw-semibold small" dir="auto">{{ notif.title }}</div>
+                    <div class="text-secondary small" dir="auto">{{ notif.message }}</div>
+                    <div class="text-muted mt-1" style="font-size: 0.75rem;">
+                        {{ notif.created_at|timesince }} {% trans "ago" %}
+                    </div>
+                </div>
+                {% if not notif.is_read %}
+                <form method="post" action="{% url 'projects:mark_notification_read' notif.notification_id %}" class="m-0 flex-shrink-0">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn btn-xs btn-outline-primary">{% trans "Mark read" %}</button>
+                </form>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="p-4 text-center text-secondary small">
+            {% trans "You are all caught up. No notifications yet." %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

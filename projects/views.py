@@ -115,14 +115,7 @@ def _unauthorized_project_redirect(user):
 
 
 def _get_landing_dashboard_url(user):
-    role_route_map = {
-        User.Role.STUDENT: "projects:team_dashboard",
-        User.Role.SUPERVISOR: "projects:project_list",
-        User.Role.COMMITTEE: "projects:project_list",
-        User.Role.COORDINATOR: "projects:proposal_list",
-        User.Role.ADMIN: "user_list",
-    }
-    return reverse(role_route_map.get(user.role, "profile"))
+    return reverse("projects:operational_dashboard")
 
 
 def landing_page_view(request):

@@ -1,5 +1,5 @@
 from django.urls import path
-from . import analytics_views, views
+from . import analytics_views, dashboard_views, views
 
 app_name = "projects"
 
@@ -60,6 +60,24 @@ urlpatterns = [
 
     # Conflict-Free Defense Scheduling
     path("<uuid:project_id>/schedule-defense/", views.schedule_defense_view, name="schedule_defense"),
+
+    # Operational Dashboard
+    path("dashboard/", dashboard_views.operational_dashboard_view, name="operational_dashboard"),
+    path(
+        "dashboard/actions/approve-proposal/<uuid:proposal_id>/",
+        dashboard_views.dashboard_approve_proposal_view,
+        name="dashboard_approve_proposal",
+    ),
+    path(
+        "dashboard/actions/assign-advisor/<uuid:project_id>/",
+        dashboard_views.dashboard_assign_advisor_view,
+        name="dashboard_assign_advisor",
+    ),
+    path(
+        "dashboard/actions/send-reminder/",
+        dashboard_views.dashboard_send_reminder_view,
+        name="dashboard_send_reminder",
+    ),
 
     # Project Archiving & Coordinator Analytics Dashboard
     path("<uuid:project_id>/archive/", views.archive_project_view, name="archive_project"),

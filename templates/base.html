@@ -69,6 +69,10 @@
                     </li>
                     {% if user.is_authenticated %}
                     <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'operational_dashboard' %}active{% endif %}"
+                            href="{% url 'projects:operational_dashboard' %}">{% trans "Dashboard" %}</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"
                             href="{% url 'profile' %}">{% trans "Profile" %}</a>
                     </li>
@@ -415,6 +419,11 @@
                             </a>
                         </li>
                         {% if user.is_authenticated %}
+                        <li>
+                            <a href="{% url 'projects:operational_dashboard' %}" class="ms-footer-link">
+                                <i class="bi bi-speedometer2"></i><span>{% trans "Dashboard" %}</span>
+                            </a>
+                        </li>
                         <li>
                             <a href="{% url 'profile' %}" class="ms-footer-link">
                                 <i class="bi bi-person"></i><span>{% trans "Profile" %}</span>

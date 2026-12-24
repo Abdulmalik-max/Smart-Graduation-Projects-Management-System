@@ -1,0 +1,191 @@
+{% load i18n %}
+
+<!-- KPI Row -->
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-xs p-4 h-100 ms-card-accent-primary">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-primary text-white rounded-circle flex-shrink-0">
+                    <i class="bi bi-kanban"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <div class="small text-secondary mb-1">{% trans "Active Supervision" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ active_projects_count }} / {{ max_capacity }}</div>
+                    <div class="progress mt-2" style="height: 6px;">
+                        <div class="progress-bar {% if workload_pct >= 90 %}bg-danger{% else %}bg-primary{% endif %}"
+                             role="progressbar" style="width: {{ workload_pct }}%;"
+                             aria-valuenow="{{ workload_pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-xs p-4 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-warning text-dark rounded-circle flex-shrink-0">
+                    <i class="bi bi-chat-left-text"></i>
+                </div>
+                <div>
+                    <div class="small text-secondary mb-1">{% trans "Docs Awaiting Review" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ pending_doc_reviews|length }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-xs p-4 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-danger text-white rounded-circle flex-shrink-0">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+                <div>
+                    <div class="small text-secondary mb-1">{% trans "Overdue Milestones" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ overdue_milestones|length }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-xs p-4 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-info text-white rounded-circle flex-shrink-0">
+                    <i class="bi bi-calendar-event"></i>
+                </div>
+                <div>
+                    <div class="small text-secondary mb-1">{% trans "Upcoming Defenses" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ upcoming_defenses|length }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Pending Document Reviews -->
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Document Review Queue" %}</h2>
+            </div>
+            <div class="card-body">
+                {% if pending_doc_reviews %}
+                <ul class="list-group list-group-flush">
+                    {% for ver in pending_doc_reviews %}
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                        <div class="min-w-0">
+                            <div class="small fw-semibold text-truncate" dir="auto">
+                                {{ ver.document.project.proposal.title }}
+                            </div>
+                            <div class="text-secondary small text-truncate" dir="auto">
+                                {{ ver.document.title }} (v{{ ver.version_number }}) · {{ ver.uploaded_at|date:"M d" }}
+                            </div>
+                        </div>
+                        <a href="{% url 'projects:document_workspace' ver.document.project.project_id %}"
+                           class="btn btn-xs btn-primary flex-shrink-0">{% trans "Review" %}</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-secondary small mb-0">{% trans "No document versions waiting for your feedback." %}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Overdue & Upcoming Milestones -->
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Milestone Watchlist" %}</h2>
+            </div>
+            <div class="card-body">
+                {% if overdue_milestones or upcoming_milestones %}
+                <ul class="list-group list-group-flush">
+                    {% for m in overdue_milestones %}
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                        <div class="min-w-0">
+                            <div class="small fw-semibold text-truncate" dir="auto">{{ m.title }}</div>
+                            <div class="text-secondary small text-truncate" dir="auto">{{ m.project.proposal.title }}</div>
+                        </div>
+                        <a href="{% url 'projects:milestones_dashboard' m.project.project_id %}"
+                           class="badge bg-danger-subtle text-danger text-decoration-none tabular-nums flex-shrink-0">
+                            {% trans "Overdue" %}: {{ m.due_date|date:"M d" }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                    {% for m in upcoming_milestones %}
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                        <div class="min-w-0">
+                            <div class="small fw-semibold text-truncate" dir="auto">{{ m.title }}</div>
+                            <div class="text-secondary small text-truncate" dir="auto">{{ m.project.proposal.title }}</div>
+                        </div>
+                        <a href="{% url 'projects:milestones_dashboard' m.project.project_id %}"
+                           class="badge bg-warning-subtle text-dark text-decoration-none tabular-nums flex-shrink-0">
+                            {{ m.due_date|date:"M d" }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-secondary small mb-0">{% trans "No overdue or due-soon milestones across your projects." %}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Proposals & Upcoming Defenses -->
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Department Proposals in Review" %}</h2>
+                <a href="{% url 'projects:proposal_list' %}" class="btn btn-xs btn-neutral">{% trans "All Proposals" %}</a>
+            </div>
+            <div class="card-body">
+                {% if pending_proposals %}
+                <ul class="list-group list-group-flush">
+                    {% for prop in pending_proposals %}
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                        <div class="min-w-0">
+                            <div class="small fw-semibold text-truncate" dir="auto">{{ prop.title }}</div>
+                            <div class="text-secondary small" dir="auto">{{ prop.team.name }}</div>
+                        </div>
+                        <a href="{% url 'projects:review_proposal' prop.proposal_id %}"
+                           class="btn btn-xs btn-neutral flex-shrink-0">{% trans "Inspect" %}</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-secondary small mb-0">{% trans "No pending proposals in your department." %}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Upcoming Defenses" %}</h2>
+            </div>
+            <div class="card-body">
+                {% if upcoming_defenses %}
+                <ul class="list-group list-group-flush">
+                    {% for d in upcoming_defenses %}
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                        <div class="min-w-0">
+                            <div class="small fw-semibold text-truncate" dir="auto">{{ d.project.proposal.title }}</div>
+                            <div class="text-secondary small" dir="auto">{{ d.room }} · {{ d.project.team.name }}</div>
+                        </div>
+                        <span class="badge bg-primary-subtle text-primary tabular-nums flex-shrink-0">
+                            {{ d.defense_date|date:"M d" }} {{ d.defense_time|time:"H:i" }}
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-secondary small mb-0">{% trans "No upcoming defenses scheduled." %}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>

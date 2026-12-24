@@ -55,26 +55,144 @@ class TemplateQualityEvaluator:
     ]
 
     OPTIONAL_FINAL_CHAPTERS = [
+        # Cross-reference structure
         (
-            "Chapter 4: Implementation & Testing",
+            "List of Figures",
+            [r"list\s+of\s+figures", r"فهرس\s+الأشكال", r"قائمة\s+الأشكال"],
+        ),
+        (
+            "List of Tables",
+            [r"list\s+of\s+tables", r"فهرس\s+الجداول", r"قائمة\s+الجداول"],
+        ),
+        (
+            "List of Abbreviations",
             [
-                r"chapter\s*4",
-                r"implementation\s*(?:&|and)?\s*testing",
+                r"list\s+of\s+abbreviations",
+                r"list\s+of\s+acronyms",
+                r"قائمة\s+الاختصارات",
+                r"قائمة\s+المصطلحات",
+            ],
+        ),
+        # Chapter 4: Project Design
+        (
+            "Chapter 4: Project Design",
+            [r"chapter\s*4", r"project\s+design", r"الفصل\s+الرابع", r"تصميم\s+المشروع"],
+        ),
+        (
+            "4.1 Overview (Project Design)",
+            [r"4\.1\s*overview", r"design\s+overview", r"نظرة\s+عامة\s+على\s+التصميم"],
+        ),
+        (
+            "4.2 Database Building",
+            [
+                r"database\s+building",
+                r"database\s+design",
+                r"بناء\s+قاعدة\s+البيانات",
+                r"تصميم\s+قاعدة\s+البيانات",
+            ],
+        ),
+        (
+            "4.3 System Interfaces (UI Screenshots)",
+            [
+                r"system\s+interfaces",
+                r"user\s+interfaces?",
+                r"screenshots",
+                r"واجهات\s+النظام",
+                r"لقطات\s+الشاشة",
+            ],
+        ),
+        # Chapter 5: Implementation and Test
+        (
+            "Chapter 5: Implementation and Test",
+            [
+                r"chapter\s*5",
+                r"implementation\s+(?:and|&)\s+test(?:ing)?",
                 r"system\s+implementation",
-                r"الفصل\s+الرابع",
+                r"الفصل\s+الخامس",
                 r"التنفيذ\s+والاختبار",
             ],
         ),
         (
-            "Chapter 5: Conclusion & Future Work",
+            "5.1 Overview (Implementation)",
+            [r"5\.1\s*overview", r"implementation\s+overview", r"نظرة\s+عامة\s+على\s+التنفيذ"],
+        ),
+        (
+            "5.2 Implementation",
+            [r"5\.2\s*implementation", r"\bimplementation\b", r"التنفيذ", r"تطوير\s+النظام"],
+        ),
+        (
+            "5.3 Testing",
+            [r"5\.3\s*testing", r"\btesting\b", r"test\s+cases", r"الاختبار", r"حالات\s+الاختبار"],
+        ),
+        # Chapter 6: Results and Discussions
+        (
+            "Chapter 6: Results and Discussions",
             [
-                r"chapter\s*5",
-                r"conclusion\s*(?:&|and)?\s*future\s+work",
+                r"chapter\s*6",
+                r"results\s+(?:and|&)\s+discussions?",
+                r"الفصل\s+السادس",
+                r"النتائج\s+والمناقشة",
+            ],
+        ),
+        (
+            "6.1 Introduction (Results)",
+            [r"6\.1\s*introduction", r"results\s+introduction", r"مقدمة\s+النتائج"],
+        ),
+        (
+            "6.2 Results",
+            [r"6\.2\s*results", r"\bresults\b", r"النتائج"],
+        ),
+        (
+            "6.3 Discussions",
+            [r"6\.3\s*discussions?", r"\bdiscussions?\b", r"المناقشة", r"مناقشة\s+النتائج"],
+        ),
+        # Chapter 7: Conclusions and Recommendations
+        (
+            "Chapter 7: Conclusions and Recommendations",
+            [
+                r"chapter\s*7",
+                r"conclusions?\s+(?:and|&)\s+recommendations?",
                 r"future\s+work",
-                r"الفصل\s+الخامس",
-                r"الخاتمة",
+                r"الفصل\s+السابع",
+                r"الاستنتاجات\s+والتوصيات",
+            ],
+        ),
+        (
+            "7.1 Introduction (Conclusions)",
+            [r"7\.1\s*introduction", r"conclusions?\s+introduction", r"مقدمة\s+الاستنتاجات"],
+        ),
+        (
+            "7.2 Conclusions",
+            [r"7\.2\s*conclusions?", r"\bconclusions?\b", r"الاستنتاجات", r"الخاتمة"],
+        ),
+        (
+            "7.3 Recommendations",
+            [
+                r"7\.3\s*recommendations?",
+                r"\brecommendations?\b",
+                r"التوصيات",
                 r"العمل\s+المستقبلي",
             ],
+        ),
+        # Back matter
+        (
+            "Appendices (Prototype Screens: E-Library, Chat, Student List, Profile, Account-Request)",
+            [
+                r"\bappendices\b",
+                r"\bappendix\b",
+                r"prototype",
+                r"e-?library\s+prototype",
+                r"chat\s+prototype",
+                r"student\s+list\s+prototype",
+                r"profile\s+prototype",
+                r"account-?request\s+prototype",
+                r"الملاحق",
+                r"النماذج\s+الأولية",
+            ],
+        ),
+        (
+            "References",
+            [r"\breferences\b", r"\bbibliography\b", r"المراجع", r"قائمة\s+المراجع"],
         ),
     ]
 

@@ -1,0 +1,102 @@
+{% load i18n %}
+
+<!-- KPI Row -->
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-4">
+        <div class="card shadow-xs p-4 h-100 ms-card-accent-primary">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-primary text-white rounded-circle flex-shrink-0">
+                    <i class="bi bi-calendar-check"></i>
+                </div>
+                <div>
+                    <div class="small text-secondary mb-1">{% trans "Upcoming Defenses" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ upcoming_defenses|length }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <div class="card shadow-xs p-4 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-warning text-dark rounded-circle flex-shrink-0">
+                    <i class="bi bi-clipboard-check"></i>
+                </div>
+                <div>
+                    <div class="small text-secondary mb-1">{% trans "Evaluations Due" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ pending_evaluations|length }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <div class="card shadow-xs p-4 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon icon-shape bg-success text-white rounded-circle flex-shrink-0">
+                    <i class="bi bi-award"></i>
+                </div>
+                <div>
+                    <div class="small text-secondary mb-1">{% trans "Recent Evaluations" %}</div>
+                    <div class="ms-kpi-value tabular-nums">{{ recent_evaluations|length }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "Pending Project Evaluations" %}</h2>
+            </div>
+            <div class="card-body">
+                {% if pending_evaluations %}
+                <ul class="list-group list-group-flush">
+                    {% for proj in pending_evaluations %}
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                        <div class="min-w-0">
+                            <div class="small fw-semibold text-truncate" dir="auto">{{ proj.proposal.title }}</div>
+                            <div class="text-secondary small" dir="auto">
+                                {{ proj.team.name }}
+                                {% if proj.defense_schedule %}· {{ proj.defense_schedule.defense_date|date:"M d" }}{% endif %}
+                            </div>
+                        </div>
+                        <a href="{% url 'projects:evaluate_project' proj.project_id %}"
+                           class="btn btn-xs btn-primary flex-shrink-0">{% trans "Evaluate" %}</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-secondary small mb-0">{% trans "All assigned project evaluations are complete." %}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h2 class="h6 fw-bold text-primary mb-0">{% trans "My Upcoming Defense Sessions" %}</h2>
+            </div>
+            <div class="card-body">
+                {% if upcoming_defenses %}
+                <ul class="list-group list-group-flush">
+                    {% for d in upcoming_defenses %}
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                        <div class="min-w-0">
+                            <div class="small fw-semibold text-truncate" dir="auto">{{ d.project.proposal.title }}</div>
+                            <div class="text-secondary small" dir="auto">{{ d.room }} · {{ d.project.team.name }}</div>
+                        </div>
+                        <span class="badge bg-primary-subtle text-primary tabular-nums flex-shrink-0">
+                            {{ d.defense_date|date:"M d" }} {{ d.defense_time|time:"H:i" }}
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-secondary small mb-0">{% trans "No upcoming defenses assigned to you." %}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>

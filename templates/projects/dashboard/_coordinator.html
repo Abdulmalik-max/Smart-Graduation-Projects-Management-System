@@ -1,0 +1,345 @@
+{% load static i18n %}
+
+<!-- 1. Clickable Operational KPIs -->
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <a href="?issue=unassigned#live-action-queue" class="text-decoration-none d-block h-100">
+            <div class="card shadow-xs p-4 h-100 {% if issue_filter == 'unassigned' %}border-primary border-2{% else %}ms-card-accent-primary{% endif %}">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="icon icon-shape bg-warning text-dark rounded-circle flex-shrink-0">
+                        <i class="bi bi-person-exclamation"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="small text-secondary mb-1">{% trans "Unassigned Students / Teams" %}</div>
+                        <div class="ms-kpi-value tabular-nums text-body">{{ unassigned_total_count }}</div>
+                        <div class="small text-secondary tabular-nums">
+                            {{ unassigned_students_count }} {% trans "students" %} · {{ unassigned_projects_count }} {% trans "teams" %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <a href="?issue=proposals#live-action-queue" class="text-decoration-none d-block h-100">
+            <div class="card shadow-xs p-4 h-100 {% if issue_filter == 'proposals' %}border-primary border-2{% endif %}">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="icon icon-shape bg-primary text-white rounded-circle flex-shrink-0">
+                        <i class="bi bi-inbox"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="small text-secondary mb-1">{% trans "Pending Proposal Approvals" %}</div>
+                        <div class="ms-kpi-value tabular-nums text-body">{{ pending_proposals_count }}</div>
+                        {% if flagged_proposals_count > 0 %}
+                        <div class="small text-danger tabular-nums">{{ flagged_proposals_count }} {% trans "similarity flagged" %}</div>
+                        {% else %}
+                        <div class="small text-secondary">{% trans "Click to triage" %}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <a href="?issue=overdue#live-action-queue" class="text-decoration-none d-block h-100">
+            <div class="card shadow-xs p-4 h-100 {% if issue_filter == 'overdue' %}border-primary border-2{% endif %}">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="icon icon-shape bg-danger text-white rounded-circle flex-shrink-0">
+                        <i class="bi bi-exclamation-circle"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="small text-secondary mb-1">{% trans "Overdue Deliverables (24–72h)" %}</div>
+                        <div class="ms-kpi-value tabular-nums text-body">{{ overdue_deliverables_24_72h_count }}</div>
+                        <div class="small text-secondary tabular-nums">{{ overdue_milestones_count }} {% trans "total overdue" %}</div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <a href="?issue=defenses#live-action-queue" class="text-decoration-none d-block h-100">
+            <div class="card shadow-xs p-4 h-100 {% if issue_filter == 'defenses' %}border-primary border-2{% endif %}">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="icon icon-shape bg-info text-white rounded-circle flex-shrink-0">
+                        <i class="bi bi-calendar-plus"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="small text-secondary mb-1">{% trans "Unscheduled Defenses" %}</div>
+                        <div class="ms-kpi-value tabular-nums text-body">{{ unscheduled_defenses_count }}</div>
+                        <div class="small text-secondary">{% trans "Missing date, room, or jury" %}</div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- 2. Centerpiece: Live Action Queue (Exceptions Only) -->
+<div class="card mb-4" id="live-action-queue">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2 class="h6 fw-bold text-primary mb-1">
+                <i class="bi bi-lightning-charge me-1"></i>{% trans "Live Action Queue" %}
+                <span class="badge bg-primary-subtle text-primary tabular-nums ms-1">{{ action_queue|length }}</span>
+            </h2>
+            <p class="text-secondary small mb-0">
+                {% trans "Showing only teams and items needing intervention today. Progressing teams are hidden." %}
+            </p>
+        </div>
+
+        <form method="get" class="d-flex flex-wrap gap-2 align-items-center">
+            <input type="hidden" name="issue" value="{{ issue_filter }}">
+            <input type="search" name="q" value="{{ search_query }}" class="form-control form-control-sm"
+                   placeholder="{% trans 'Filter by team, advisor, or issue...' %}" style="min-width: 220px;">
+            <button type="submit" class="btn btn-sm btn-neutral">{% trans "Filter" %}</button>
+            {% if issue_filter != 'all' or search_query %}
+            <a href="{% url 'projects:operational_dashboard' %}#live-action-queue" class="btn btn-sm btn-outline-secondary">
+                {% trans "Reset" %}
+            </a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="px-3 py-2 border-bottom bg-body-tertiary d-flex flex-wrap gap-2">
+        <a href="?issue=all#live-action-queue"
+           class="btn btn-xs {% if issue_filter == 'all' %}btn-primary{% else %}btn-neutral{% endif %}">{% trans "All Exceptions" %}</a>
+        <a href="?issue=overdue#live-action-queue"
+           class="btn btn-xs {% if issue_filter == 'overdue' %}btn-primary{% else %}btn-neutral{% endif %}">{% trans "Missed Milestones" %}</a>
+        <a href="?issue=proposals#live-action-queue"
+           class="btn btn-xs {% if issue_filter == 'proposals' %}btn-primary{% else %}btn-neutral{% endif %}">{% trans "Pending Proposals" %}</a>
+        <a href="?issue=unassigned#live-action-queue"
+           class="btn btn-xs {% if issue_filter == 'unassigned' %}btn-primary{% else %}btn-neutral{% endif %}">{% trans "Unassigned" %}</a>
+        <a href="?issue=defenses#live-action-queue"
+           class="btn btn-xs {% if issue_filter == 'defenses' %}btn-primary{% else %}btn-neutral{% endif %}">{% trans "Unscheduled Defenses" %}</a>
+        <a href="?issue=overload#live-action-queue"
+           class="btn btn-xs {% if issue_filter == 'overload' %}btn-primary{% else %}btn-neutral{% endif %}">{% trans "Advisor Overload" %}</a>
+        <a href="?issue=grades#live-action-queue"
+           class="btn btn-xs {% if issue_filter == 'grades' %}btn-primary{% else %}btn-neutral{% endif %}">{% trans "Missing Grades" %}</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>{% trans "Team Name" %}</th>
+                    <th>{% trans "Advisor" %}</th>
+                    <th>{% trans "Issue Type" %}</th>
+                    <th class="text-center">{% trans "Days Overdue" %}</th>
+                    <th class="text-end">{% trans "Action" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in action_queue %}
+                <tr>
+                    <td>
+                        <a href="{{ item.detail_url }}" class="fw-semibold text-decoration-none text-body d-block" dir="auto">
+                            {{ item.team_name }}
+                        </a>
+                        <div class="small text-secondary text-truncate" style="max-width: 280px;" dir="auto">
+                            {{ item.project_title }}{% if item.context_note %} · {{ item.context_note }}{% endif %}
+                        </div>
+                    </td>
+                    <td class="small" dir="auto">{{ item.advisor_name }}</td>
+                    <td>
+                        <span class="badge {{ item.badge_class }}">{{ item.issue_label }}</span>
+                    </td>
+                    <td class="text-center tabular-nums">
+                        {% if item.days_overdue is not None %}
+                        <span class="fw-semibold {% if item.days_overdue > 0 %}text-danger{% else %}text-secondary{% endif %}">
+                            {{ item.days_overdue }}
+                        </span>
+                        {% else %}
+                        <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if item.action_type == 'approve_proposal' %}
+                        <div class="d-inline-flex gap-1">
+                            <form method="post" action="{% url 'projects:dashboard_approve_proposal' item.target_id %}" class="m-0">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <button type="submit" class="btn btn-xs btn-success">
+                                    <i class="bi bi-check2 me-1"></i>{% trans "Approve" %}
+                                </button>
+                            </form>
+                            <a href="{{ item.detail_url }}" class="btn btn-xs btn-neutral">{% trans "Review" %}</a>
+                        </div>
+                        {% elif item.action_type == 'assign_advisor' %}
+                        <form method="post" action="{% url 'projects:dashboard_assign_advisor' item.target_id %}"
+                              class="d-inline-flex align-items-center gap-1 m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <select name="supervisor_id" class="form-select form-select-sm" style="width: 165px;" required
+                                    aria-label="{% trans 'Select Advisor' %}">
+                                <option value="">{% trans "Select advisor..." %}</option>
+                                {% for adv in available_advisors %}
+                                <option value="{{ adv.user_id }}" {% if adv.user_id|stringformat:"s" == item.advisor_id %}selected{% endif %}>
+                                    {{ adv.full_name|default:adv.email }} ({{ adv.assigned_count }}/5)
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-xs btn-primary">{% trans "Assign" %}</button>
+                        </form>
+                        {% elif item.action_type == 'send_reminder' %}
+                        <form method="post" action="{% url 'projects:dashboard_send_reminder' %}" class="d-inline m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="target_type" value="{{ item.target_type }}">
+                            <input type="hidden" name="target_id" value="{{ item.target_id }}">
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="btn btn-xs btn-warning text-dark">
+                                <i class="bi bi-bell me-1"></i>{% trans "Send Reminder" %}
+                            </button>
+                        </form>
+                        {% elif item.action_type == 'schedule_defense' %}
+                        <a href="{{ item.detail_url }}" class="btn btn-xs btn-info text-white">
+                            <i class="bi bi-calendar-event me-1"></i>{% trans "Schedule" %}
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-5 text-secondary">
+                        <i class="bi bi-check-circle fs-4 d-block mb-2 text-success"></i>
+                        {% trans "No exceptions match this filter. All surfaced operations are on track." %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 3. Advisor Workload & Capacity Tracker + 4. Next 7 Days Schedule -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold text-primary mb-0">
+                    <i class="bi bi-bar-chart-steps me-1"></i>{% trans "Advisor Workload & Capacity Tracker" %}
+                </h2>
+                <span class="badge bg-body-tertiary text-secondary border tabular-nums">
+                    {% trans "Max" %}: {{ advisor_workload_chart.max_capacity }} {% trans "teams" %}
+                </span>
+            </div>
+            <div class="card-body">
+                {% if advisor_workload_chart.labels %}
+                <div style="height: 290px;">
+                    <canvas id="advisorWorkloadChart" aria-label="{% trans 'Advisor Workload & Capacity Tracker' %}"></canvas>
+                </div>
+                {% else %}
+                <p class="text-secondary small mb-0">{% trans "No active supervisors found." %}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold text-primary mb-0">
+                    <i class="bi bi-calendar-week me-1"></i>{% trans "Upcoming Defenses & Milestones (Next 7 Days)" %}
+                </h2>
+                <span class="badge bg-primary-subtle text-primary tabular-nums">{{ schedule_agenda|length }}</span>
+            </div>
+            <div class="card-body p-0" style="max-height: 330px; overflow-y: auto;">
+                {% if schedule_agenda %}
+                <ul class="list-group list-group-flush">
+                    {% for item in schedule_agenda %}
+                    <li class="list-group-item d-flex justify-content-between align-items-start gap-2">
+                        <div class="min-w-0">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="badge bg-body-tertiary text-body border tabular-nums">
+                                    {{ item.date|date:"D M d" }} · {{ item.time_str }}
+                                </span>
+                                <span class="badge {{ item.readiness_class }}">{{ item.readiness_label }}</span>
+                            </div>
+                            <a href="{{ item.url }}" class="small fw-semibold text-decoration-none text-body d-block text-truncate" dir="auto">
+                                {{ item.title }}
+                            </a>
+                            <div class="small text-secondary" dir="auto">
+                                {{ item.team_name }} · {{ item.room }}
+                                {% if item.jury_names %}
+                                · {% trans "Jury" %}: {{ item.jury_names|join:", " }}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="p-4 text-center text-secondary small">
+                    {% trans "No defenses or milestones scheduled in the next 7 days." %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ advisor_workload_chart|json_script:"advisorWorkloadData" }}
+<script src="{% static 'js/chart.umd.min.js' %}"></script>
+<script>
+    (function () {
+        if (typeof Chart === "undefined") return;
+        var el = document.getElementById("advisorWorkloadData");
+        var canvas = document.getElementById("advisorWorkloadChart");
+        if (!el || !canvas) return;
+
+        var data = JSON.parse(el.textContent);
+        if (!data.labels || !data.labels.length) return;
+
+        var isDark = document.documentElement.getAttribute("data-bs-theme") === "dark";
+        var isRtl = document.documentElement.getAttribute("dir") === "rtl";
+        var textColor = isDark ? "#cbd5e1" : "#475569";
+        var gridColor = isDark ? "rgba(148, 163, 184, 0.15)" : "rgba(100, 116, 139, 0.12)";
+        var barColors = data.overloaded.map(function (flag) {
+            return flag ? "#dc2626" : (isDark ? "#14b8a6" : "#0f766e");
+        });
+
+        new Chart(canvas, {
+            type: "bar",
+            data: {
+                labels: data.labels,
+                datasets: [{
+                    label: "{% trans 'Active Teams' %}",
+                    data: data.counts,
+                    backgroundColor: barColors,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        rtl: isRtl,
+                        callbacks: {
+                            label: function (ctx) {
+                                return ctx.parsed.x + " / " + data.max_capacity + " {% trans 'teams' %}";
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        suggestedMax: data.max_capacity + 1,
+                        ticks: { stepSize: 1, color: textColor },
+                        grid: { color: gridColor }
+                    },
+                    y: {
+                        position: isRtl ? "right" : "left",
+                        ticks: { color: textColor },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    })();
+</script>
